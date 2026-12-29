@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:multiview_desktop/multiview_desktop.dart' hide Display;
 import 'package:windows_spike/output_view.dart';
 
@@ -104,6 +105,7 @@ class SpikeController extends ChangeNotifier {
   int _residentMegabytes() => ProcessInfo.currentRss ~/ (1024 * 1024);
 
   Future<void> _open(String displayId) async {
+    final operatorFocus = FocusManager.instance.primaryFocus;
     final created = Completer<int>();
     unawaited(
       openWindow(
@@ -125,6 +127,8 @@ class SpikeController extends ChangeNotifier {
       'viewId': MultiViewDesktop.fromId(id).internalViewId,
       'displayId': displayId,
     });
+    await SchedulerBinding.instance.endOfFrame;
+    operatorFocus?.requestFocus();
   }
 
   Future<void> _close(String displayId) async {

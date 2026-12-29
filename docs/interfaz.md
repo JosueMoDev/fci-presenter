@@ -5,7 +5,7 @@ Distribución en escritorio:
 | Zona | Contenido |
 |---|---|
 | Menú lateral | Presentar, Canciones, Biblia, Anuncios, Orden del culto, Fechas y Ajustes |
-| Arriba | Vista previa: lo mismo que ven las pantallas de salida, con su estado de conexión |
+| Arriba | Una vista previa por pantalla de salida, con su nombre, su proporción real y su estado de conexión |
 | Centro | Contenido abierto, como lista numerada de líneas o versículos. El que está en vivo queda resaltado |
 | Abajo, siempre visible | Anterior, Siguiente, Sin texto y Negro |
 

@@ -24,7 +24,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Puede hacer clic en cualquier fragmento, en cualquier orden y las veces que quiera.
 - El fragmento que está en pantalla se distingue claramente dentro del panel.
 - Con el teclado puede pasar al fragmento anterior o al siguiente.
-- Al pulsar el número de una línea, esa línea se proyecta directamente.
+- Al escribir el número de una línea, esa línea se proyecta. Si el número puede ser el inicio de otro mayor, espera `Enter`.
 - Pantalla en negro y ocultar texto dejando el fondo.
 - Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo.
 - Las pantallas se conectan a la computadora y la app las detecta. No se proyecta por navegador, enlace ni código QR.
