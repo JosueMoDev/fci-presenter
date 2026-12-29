@@ -1,0 +1,74 @@
+# Proyección
+
+Es la decisión central del sistema.
+
+## Contrato
+
+No hay diapositivas. Hay un contenido abierto, que solo ve el operador, y un fragmento en vivo, que ve la congregación.
+
+```
+Song | BibleChapter | Announcement
+              |
+              v
+   ProjectableContent          completo, en el panel del operador
+              |
+              |  clic en un fragmento
+              v
+           Fragment            uno solo, en las pantallas
+```
+
+| Contenido | Fragmento que se proyecta |
+|---|---|
+| Canción | Una línea, según los espacios en blanco de la letra |
+| Capítulo de la Biblia | Un versículo |
+| Anuncio | El anuncio |
+
+- `ProjectableContent`: origen, título, tema y lista de fragmentos en su orden natural.
+- `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional.
+- `ProjectionState`: fragmento en vivo, contenido al que pertenece, modo (`normal`, `black`, `textHidden`) y tema.
+- El contenido abierto en el panel no forma parte de `ProjectionState`. Se puede abrir otra canción mientras sigue en vivo una línea de la anterior.
+
+Agregar un módulo significa exponer su contenido como `ProjectableContent`. El motor no cambia.
+
+## Comandos
+
+El estado solo cambia con comandos:
+
+| Comando | Efecto |
+|---|---|
+| `Project` | Pone en vivo el fragmento indicado. Es lo que produce un clic |
+| `Next`, `Previous` | Pone en vivo el fragmento vecino, dentro del contenido que está en vivo |
+| `SetMode` | Cambia entre normal, negro y texto oculto |
+
+- Cada comando lleva su origen: `operator` y, en el futuro, `lyricFollower` o `remote`.
+- El operador siempre tiene prioridad sobre los demás orígenes.
+- El motor es una función pura: `(estado, comando) → estado`. Se prueba sin interfaz.
+
+El seguimiento automático de la letra será otro emisor de `Project`. No necesitará cambios en el motor ni en las salidas.
+
+## Salidas
+
+- Solo dibujan `ProjectionState`. No consultan datos ni toman decisiones.
+- `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.
+- Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable.
+- Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
+- Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
+- Con una sola pantalla, la salida nunca tapa el panel del operador.
+
+## Rendimiento y confiabilidad
+
+Son requisitos con prueba, no recomendaciones.
+
+| Requisito | Meta |
+|---|---|
+| Del clic al fragmento en pantalla | Menos de 100 ms |
+| Resultados de búsqueda local | Menos de 150 ms con 5 000 canciones |
+| Memoria en una sesión de 3 horas | Se estabiliza; no crece de forma continua |
+
+- Los degradados se dibujan por código. No se guardan como imagen.
+- Al importar una imagen se crea una copia ajustada a las salidas. Nunca se proyecta la original.
+- Solo permanecen en memoria el fondo actual y el siguiente.
+- Importar, descargar, indexar y migrar se hace fuera del hilo de la interfaz.
+- Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.
+- Una imagen dañada o una falla de red no cambia lo que está en vivo.
+- La sesión se guarda en cada cambio y se recupera al abrir la app.

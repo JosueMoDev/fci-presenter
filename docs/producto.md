@@ -1,0 +1,100 @@
+# Producto
+
+Qué problema resuelve la app y qué hace cada módulo.
+
+## Por qué existe
+
+Durante un culto, una persona opera la proyección en tiempo real mientras otros cantan o predican. De ahí salen los problemas que esta app resuelve:
+
+| Problema | Respuesta de diseño |
+|---|---|
+| Quien visita la iglesia no se sabe las canciones | Letra grande y legible desde cualquier asiento |
+| Piden una canción y el operador no recuerda el título | Buscar por cualquier frase de la letra |
+| La predicación cita un versículo sin aviso | Llegar a cualquier versículo en segundos, solo con el teclado |
+| Un error se ve frente a toda la congregación | Abrir o buscar contenido nunca cambia la pantalla; solo cambia al hacer clic en lo que se quiere proyectar |
+| No hay presupuesto para servidores | Todo corre y se guarda en el dispositivo |
+| No siempre opera la misma persona | Se puede usar sin capacitación técnica |
+
+## Proyección
+
+Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se proyecta.
+
+- El operador ve el contenido completo en su panel: toda la letra de la canción o todo el capítulo de la Biblia.
+- Hace clic en una línea de la canción o en un versículo, y solo ese fragmento se proyecta. Nunca se proyectan dos a la vez.
+- Puede hacer clic en cualquier fragmento, en cualquier orden y las veces que quiera.
+- El fragmento que está en pantalla se distingue claramente dentro del panel.
+- Con el teclado puede pasar al fragmento anterior o al siguiente.
+- Al pulsar el número de una línea, esa línea se proyecta directamente.
+- Pantalla en negro y ocultar texto dejando el fondo.
+- Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo.
+- Las pantallas se conectan a la computadora y la app las detecta. No se proyecta por navegador, enlace ni código QR.
+- La salida se adapta a cualquier tamaño, resolución, proporción y tasa de refresco.
+- La interfaz del operador se adapta a escritorio, tablet y teléfono.
+
+## Cancionero
+
+- Escribir una letra o pegarla en un solo campo de texto.
+- Un espacio en blanco (doble Enter) marca dónde empieza la siguiente línea proyectable. Las frases separadas por un solo Enter van juntas y se proyectan juntas:
+
+  ```
+  Primera frase
+  Segunda frase
+
+  Tercera frase
+  ```
+
+  Son dos líneas proyectables: las dos primeras frases juntas, y la tercera.
+- No hay tipos de sección. Los coros y las estrofas no tienen un trato especial.
+- Cada línea aparece numerada en el panel del operador.
+- Organizar por artista y por género dentro del góspel. Una canción puede tener varios artistas, géneros y temas.
+- Buscar desde un solo campo por título, artista, género, tema o cualquier fragmento de la letra.
+- Si la coincidencia está en la letra, mostrar esa línea y permitir proyectarla directamente.
+- Sugerir canciones relacionadas por artista, género o temas en común.
+
+## Anuncios
+
+- Escribir, guardar, editar, duplicar y proyectar.
+- Título, cuerpo y vigencia opcional. Los vencidos se archivan, no se borran.
+
+## Biblia
+
+- Fuente principal: API de YouVersion Platform.
+- Buscar por referencia, con abreviaturas y formatos comunes: `jn 3 16`, `Juan 3:16`, `1 co 13`.
+- Buscar por palabras.
+- Reina-Valera es la versión habitual. También NVI, NTV y las demás que estén disponibles.
+- Cambiar de versión sin perder el pasaje.
+- Descargar versiones para usarlas sin internet, cuando su licencia lo permita.
+- Al abrir una referencia, mostrar el capítulo completo y ubicarse en el versículo buscado, sin proyectarlo.
+- Proyectar un versículo al hacer clic en él. Siempre uno a la vez, nunca varios juntos.
+- En pantalla sale el versículo con su cita y su versión: `Juan 3:16 · RVR1960`.
+
+## Fondos y temas
+
+- Degradados y colores sólidos, dibujados por la app. Son la opción predeterminada.
+- Imágenes propias del usuario.
+- Un tema reúne fondo, tipografía, color, alineación y contraste, y se asigna por módulo o por elemento.
+
+## Orden del culto
+
+- Una lista por fecha con canciones, versículos y anuncios.
+- Lo prepara el operador en la misma app: agregar, quitar y reordenar.
+- Hacer clic en un elemento lo abre en el panel. No lo proyecta.
+- Sin plantillas ni responsables.
+
+## Fechas importantes
+
+- Nombre, fecha, tipo (cumpleaños, aniversario o evento) y si se repite cada año.
+- La app muestra las próximas al abrirla, como recordatorio para el operador.
+- Desde una fecha se puede crear un anuncio ya escrito, que el operador revisa y proyecta como cualquier otro.
+- Sin notificaciones ni conexión con calendarios externos.
+
+## Visión a futuro
+
+No se implementa sin una spec aprobada, pero la arquitectura no debe impedirlo:
+
+- **Seguimiento automático de la letra:** la app escucha el canto y avanza sola. Es la función futura más importante.
+- Pedir una canción desde un teléfono.
+- Notas para quien predica.
+- Videos.
+
+Las finanzas y el inventario de la iglesia quedan para después. Falta decidir si van aquí o en una app aparte. No se implementan ni se preparan en esta etapa.

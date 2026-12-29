@@ -4,8 +4,9 @@
 .dart_tool/
 .packages
 build/
-# If you're building an application, you may want to check-in your pubspec.lock
-pubspec.lock
+
+# FVM: enlace local al SDK. La versión vive en .fvmrc
+.fvm/
 
 # Directory created by dartdoc
 # If you don't generate documentation locally you can remove this line.

@@ -1,0 +1,29 @@
+name: presenter
+description: App para proyectar letras, anuncios y versículos en la iglesia.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+
+dependencies:
+  core:
+    path: ../../packages/core
+  display:
+    path: ../../packages/display
+  file_selector: 1.1.0
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.4.3
+  infrastructure:
+    path: ../../packages/infrastructure
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  mocktail: 1.0.5
+  very_good_analysis: 11.0.0
