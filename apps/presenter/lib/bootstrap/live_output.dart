@@ -1,0 +1,15 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/themes/output_background_notifier.dart';
+import 'package:presenter/output/output_view.dart';
+
+class LiveOutput extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => OutputView(
+    state: ref.watch(projectionProvider),
+    background: ref.watch(outputBackgroundProvider),
+  );
+}

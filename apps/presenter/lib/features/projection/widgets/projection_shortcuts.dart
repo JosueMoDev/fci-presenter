@@ -1,0 +1,78 @@
+import 'package:core/core.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/projection/line_number_notifier.dart';
+import 'package:presenter/features/projection/projection_notifier.dart';
+
+class ProjectionShortcuts extends ConsumerWidget {
+  const new({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FocusScope(
+    autofocus: true,
+    onKeyEvent: (_, event) => _onKeyEvent(ref, event),
+    child: Listener(
+      onPointerDown: (_) =>
+          ref.read(pendingLineNumberProvider.notifier).discard(),
+      child: child,
+    ),
+  );
+
+  KeyEventResult _onKeyEvent(WidgetRef ref, KeyEvent event) {
+    if (event is KeyUpEvent || _isTyping || _hasModifier) {
+      return KeyEventResult.ignored;
+    }
+    final action = _actionFor(ref, event);
+    if (action == null) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) action();
+    return KeyEventResult.handled;
+  }
+
+  VoidCallback? _actionFor(WidgetRef ref, KeyEvent event) {
+    final projection = ref.read(projectionProvider.notifier);
+    final lineNumber = ref.read(pendingLineNumberProvider.notifier);
+
+    VoidCallback discardingNumber(VoidCallback action) => () {
+      lineNumber.discard();
+      action();
+    };
+
+    final digit = _digitOf(event);
+    if (digit != null) return () => lineNumber.addDigit(digit);
+
+    return switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowDown ||
+      LogicalKeyboardKey.arrowRight => discardingNumber(projection.next),
+      LogicalKeyboardKey.arrowUp ||
+      LogicalKeyboardKey.arrowLeft => discardingNumber(projection.previous),
+      LogicalKeyboardKey.enter ||
+      LogicalKeyboardKey.numpadEnter => lineNumber.confirm,
+      LogicalKeyboardKey.escape => lineNumber.discard,
+      LogicalKeyboardKey.keyT => discardingNumber(
+        () => projection.toggleMode(ProjectionMode.textHidden),
+      ),
+      _ => null,
+    };
+  }
+
+  int? _digitOf(KeyEvent event) {
+    final character = event.character;
+    if (character == null || character.length != 1) return null;
+    return int.tryParse(character);
+  }
+
+  bool get _isTyping =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>() !=
+      null;
+
+  bool get _hasModifier {
+    final keyboard = HardwareKeyboard.instance;
+    return keyboard.isMetaPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed;
+  }
+}

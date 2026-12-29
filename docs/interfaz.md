@@ -4,13 +4,17 @@ Distribución en escritorio:
 
 | Zona | Contenido |
 |---|---|
-| Menú lateral | Presentar, Canciones, Biblia, Anuncios, Orden del culto, Fechas y Ajustes |
-| Arriba | Una vista previa por pantalla de salida, con su nombre, su proporción real y su estado de conexión |
-| Centro | Contenido abierto, como lista numerada de líneas o versículos. El que está en vivo queda resaltado |
-| Abajo, siempre visible | Anterior, Siguiente, Sin texto y Negro |
+| Izquierda: Biblioteca | Pestañas Música, Biblia, Anuncios y Pantallas, con buscador (`⌘K`) en las que tienen contenido |
+| Centro, arriba | Vista previa grande de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente |
+| Centro, abajo | Contenido abierto, como lista numerada de líneas o versículos. El que está en vivo queda resaltado. Un clic proyecta |
+| Centro, al final | Fondo de proyección |
+| Derecha: Mi reunión | Orden del culto: agregar, abrir, reordenar y quitar |
 
+- La columna central se desplaza; los paneles laterales quedan fijos.
+- La pantalla del operador solo tiene vista previa si su salida está abierta.
+- El color de acento es morado.
 - Tema oscuro, superficies planas, esquinas redondeadas y un solo color de acento.
 - Colores, íconos e identidad propios.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.
-- En pantallas angostas, el menú lateral pasa abajo y las zonas se apilan.
+- En ventanas angostas se oculta Mi reunión. El diseño para tablet y teléfono está pendiente.
 - La interfaz está en español.

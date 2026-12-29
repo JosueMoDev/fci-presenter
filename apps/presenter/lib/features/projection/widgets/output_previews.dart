@@ -1,0 +1,48 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/output_backgrounds.dart';
+import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/output/output_view.dart';
+
+class OutputPreviews extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.outputs,
+    this.background = OutputBackgroundStyle.purple,
+    super.key,
+  });
+
+  static const double _defaultAspectRatio = 16 / 9;
+
+  final ProjectionState state;
+  final List<Output> outputs;
+  final OutputBackgroundStyle background;
+
+  @override
+  Widget build(BuildContext context) {
+    if (outputs.isEmpty) return _preview(_defaultAspectRatio);
+
+    return Row(
+      spacing: Spacing.small,
+      children: [
+        for (final output in outputs)
+          Expanded(
+            child: Column(
+              spacing: Spacing.small,
+              children: [
+                Expanded(child: _preview(output.width / output.height)),
+                Text(output.name, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _preview(double aspectRatio) => Center(
+    child: AspectRatio(
+      aspectRatio: aspectRatio,
+      child: OutputView(state: state, background: background),
+    ),
+  );
+}

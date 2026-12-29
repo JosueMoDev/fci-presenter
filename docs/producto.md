@@ -27,7 +27,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Al escribir el número de una línea, esa línea se proyecta. Si el número puede ser el inicio de otro mayor, espera `Enter`.
 - Pantalla en negro y ocultar texto dejando el fondo.
 - Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo.
-- Las pantallas se conectan a la computadora y la app las detecta. No se proyecta por navegador, enlace ni código QR.
+- Las pantallas se conectan a la computadora y la app las detecta. Solo se ofrecen las externas: la pantalla integrada de una laptop no se usa para proyectar. No se proyecta por navegador, enlace ni código QR.
 - La salida se adapta a cualquier tamaño, resolución, proporción y tasa de refresco.
 - La interfaz del operador se adapta a escritorio, tablet y teléfono.
 
@@ -54,7 +54,9 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 ## Anuncios
 
 - Escribir, guardar, editar, duplicar y proyectar.
-- Título, cuerpo y vigencia opcional. Los vencidos se archivan, no se borran.
+- Un anuncio tiene una o varias líneas, separadas por un espacio en blanco como en las canciones. Se proyecta una a la vez.
+- Cada anuncio tiene un botón Proyectar, que pone en vivo su primera línea. Abrirlo no lo proyecta.
+- Título, líneas y vigencia opcional. Los vencidos se archivan, no se borran.
 
 ## Biblia
 

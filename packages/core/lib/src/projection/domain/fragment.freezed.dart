@@ -1,0 +1,288 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'fragment.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$Fragment {
+
+ String get id; String get text; String? get citation; String? get attribution;
+/// Create a copy of Fragment
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FragmentCopyWith<Fragment> get copyWith => _$FragmentCopyWithImpl<Fragment>(this as Fragment, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as Fragment;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Fragment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.citation, _this.citation) || other.citation == _this.citation)&&(identical(other.attribution, _this.attribution) || other.attribution == _this.attribution));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as Fragment;
+  return Object.hash(runtimeType,_this.id,_this.text,_this.citation,_this.attribution);
+}
+
+@override
+String toString() {
+  final _this = this as Fragment;
+  return 'Fragment(id: ${_this.id}, text: ${_this.text}, citation: ${_this.citation}, attribution: ${_this.attribution})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FragmentCopyWith<$Res>  {
+  factory $FragmentCopyWith(Fragment value, $Res Function(Fragment) _then) = _$FragmentCopyWithImpl;
+@useResult
+$Res call({
+ String id, String text, String? citation, String? attribution
+});
+
+
+
+
+}
+/// @nodoc
+class _$FragmentCopyWithImpl<$Res>
+    implements $FragmentCopyWith<$Res> {
+  _$FragmentCopyWithImpl(this._self, this._then);
+
+  final Fragment _self;
+  final $Res Function(Fragment) _then;
+
+/// Create a copy of Fragment
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,}) {
+  return _then(Fragment(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,citation: freezed == citation ? _self.citation : citation // ignore: cast_nullable_to_non_nullable
+as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Fragment].
+extension FragmentPatterns on Fragment {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Fragment value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Fragment() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Fragment value)  $default,){
+final _that = this;
+switch (_that) {
+case _Fragment():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Fragment value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Fragment() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Fragment() when $default != null:
+return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution)  $default,) {final _that = this;
+switch (_that) {
+case _Fragment():
+return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  String? citation,  String? attribution)?  $default,) {final _that = this;
+switch (_that) {
+case _Fragment() when $default != null:
+return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _Fragment implements Fragment {
+  const _Fragment({required this.id, required this.text, this.citation, this.attribution});
+  
+
+@override final  String id;
+@override final  String text;
+@override final  String? citation;
+@override final  String? attribution;
+
+/// Create a copy of Fragment
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FragmentCopyWith<_Fragment> get copyWith => __$FragmentCopyWithImpl<_Fragment>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Fragment&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.citation, citation) || other.citation == citation)&&(identical(other.attribution, attribution) || other.attribution == attribution));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,text,citation,attribution);
+}
+
+@override
+String toString() {
+    return 'Fragment(id: $id, text: $text, citation: $citation, attribution: $attribution)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$FragmentCopyWith<$Res> implements $FragmentCopyWith<$Res> {
+  factory _$FragmentCopyWith(_Fragment value, $Res Function(_Fragment) _then) = __$FragmentCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String text, String? citation, String? attribution
+});
+
+
+
+
+}
+/// @nodoc
+class __$FragmentCopyWithImpl<$Res>
+    implements _$FragmentCopyWith<$Res> {
+  __$FragmentCopyWithImpl(this._self, this._then);
+
+  final _Fragment _self;
+  final $Res Function(_Fragment) _then;
+
+/// Create a copy of Fragment
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,}) {
+  return _then(_Fragment(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,citation: freezed == citation ? _self.citation : citation // ignore: cast_nullable_to_non_nullable
+as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on

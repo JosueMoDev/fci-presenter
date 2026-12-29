@@ -1,0 +1,23 @@
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final NotifierProvider<ProjectionNotifier, ProjectionState> projectionProvider =
+    NotifierProvider(ProjectionNotifier.new);
+
+class ProjectionNotifier extends Notifier<ProjectionState> {
+  @override
+  ProjectionState build() => const ProjectionState();
+
+  void project(ProjectableContent content, Fragment fragment) =>
+      _apply(Project(content: content, fragmentId: fragment.id));
+
+  void next() => _apply(const Next());
+
+  void previous() => _apply(const Previous());
+
+  void toggleMode(ProjectionMode mode) =>
+      _apply(SetMode(state.mode == mode ? ProjectionMode.normal : mode));
+
+  void _apply(ProjectionCommand command) =>
+      state = applyCommand(state, command);
+}

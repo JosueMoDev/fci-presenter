@@ -21,7 +21,7 @@ Song | BibleChapter | Announcement
 |---|---|
 | Canción | Una línea, según los espacios en blanco de la letra |
 | Capítulo de la Biblia | Un versículo |
-| Anuncio | El anuncio |
+| Anuncio | Una línea, igual que en las canciones |
 
 - `ProjectableContent`: origen, título, tema y lista de fragmentos en su orden natural.
 - `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional.
@@ -50,7 +50,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 
 - Solo dibujan `ProjectionState`. No consultan datos ni toman decisiones.
 - `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.
-- Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable.
+- Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable y sin pasar de un tamaño máximo por renglón.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Con una sola pantalla, la salida nunca tapa el panel del operador.
