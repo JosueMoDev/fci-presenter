@@ -1,28 +1,54 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:display/display.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:presenter/bootstrap/library_path.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
+import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
+import 'package:presenter/features/projection/session_keeper.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/songs/song_providers.dart';
 
-ProviderContainer createPresenterContainer() => ProviderContainer(
-  overrides: [
-    displayGatewayProvider.overrideWith((ref) {
-      final gateway = WindowDisplayGateway(
-        buildOutput: () => UncontrolledProviderScope(
-          container: ref.container,
-          child: const LiveOutput(),
+ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
+  final library =
+      storage ??
+      LibraryStorage.inFile(
+        libraryPath(
+          operatingSystem: Platform.operatingSystem,
+          environment: Platform.environment,
         ),
       );
-      ref.onDispose(gateway.dispose);
-      return gateway;
-    }),
-  ],
-);
+  return ProviderContainer(
+    overrides: [
+      songRepositoryProvider.overrideWithValue(library.songs),
+      announcementRepositoryProvider.overrideWithValue(library.announcements),
+      servicePlanRepositoryProvider.overrideWithValue(library.servicePlan),
+      sessionStoreProvider.overrideWithValue(library.session),
+      displayGatewayProvider.overrideWith((ref) {
+        final gateway = WindowDisplayGateway(
+          buildOutput: () => UncontrolledProviderScope(
+            container: ref.container,
+            child: const LiveOutput(),
+          ),
+        );
+        ref.onDispose(gateway.dispose);
+        return gateway;
+      }),
+    ],
+  );
+}
 
-void runPresenter(ProviderContainer container) => runOperatorApp(
-  title: PresenterApp.title,
-  app: UncontrolledProviderScope(
-    container: container,
-    child: const PresenterApp(),
-  ),
-);
+void runPresenter(ProviderContainer container) {
+  unawaited(keepSession(container));
+  runOperatorApp(
+    title: PresenterApp.title,
+    app: UncontrolledProviderScope(
+      container: container,
+      child: const PresenterApp(),
+    ),
+  );
+}

@@ -4,31 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
+import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/projection/sample_providers.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/output/output_view.dart';
 
 import 'fake_display_gateway.dart';
+import 'fake_repositories.dart';
 
-final ProjectableContent longSong = _contentWith(12, id: 'song', title: 'Doce');
-final ProjectableContent shortSong = _contentWith(
-  3,
-  id: 'short',
-  title: 'Tres',
-);
+final Song longSongEntity = _songWith(12, id: 'song', title: 'Doce');
+final Song shortSongEntity = _songWith(3, id: 'short', title: 'Tres');
+final ProjectableContent longSong = longSongEntity.toProjectable();
+final ProjectableContent shortSong = shortSongEntity.toProjectable();
 
-ProjectableContent _contentWith(
-  int lines, {
-  required String id,
-  required String title,
-}) => ProjectableContent(
-  origin: ContentOrigin(module: 'songs', id: id),
+Song _songWith(int lines, {required String id, required String title}) => Song(
+  id: id,
   title: title,
-  fragments: [
-    for (var number = 1; number <= lines; number++)
-      Fragment(id: 'line-$number', text: '$title, texto $number'),
-  ],
+  lyrics: [
+    for (var number = 1; number <= lines; number++) '$title, texto $number',
+  ].join('\n\n'),
 );
 
 Widget withSampleContents(Widget child, {DisplayGateway? gateway}) =>
@@ -37,7 +33,15 @@ Widget withSampleContents(Widget child, {DisplayGateway? gateway}) =>
         displayGatewayProvider.overrideWithValue(
           gateway ?? FakeDisplayGateway(),
         ),
-        availableContentsProvider.overrideWithValue([longSong, shortSong]),
+        servicePlanRepositoryProvider.overrideWithValue(
+          FakeServicePlanRepository(),
+        ),
+        songRepositoryProvider.overrideWithValue(
+          FakeSongRepository([longSongEntity, shortSongEntity]),
+        ),
+        announcementRepositoryProvider.overrideWithValue(
+          FakeAnnouncementRepository(),
+        ),
       ],
       child: child,
     );
@@ -50,6 +54,7 @@ Future<void> pumpPanel(WidgetTester tester, {DisplayGateway? gateway}) async {
     withSampleContents(const PresenterApp(), gateway: gateway),
   );
   await tester.pump();
+  await openContent(tester, longSong);
 }
 
 ProjectionState shownState(WidgetTester tester) =>

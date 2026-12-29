@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
 import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
-import 'package:presenter/features/library/content_library.dart';
+import 'package:presenter/features/announcements/announcement_library.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/outputs_panel.dart';
+import 'package:presenter/features/songs/song_library.dart';
 
 class LibraryPanel extends ConsumerStatefulWidget {
   const new({required this.searchFocus, super.key});
@@ -48,10 +49,10 @@ class _LibraryPanelState extends ConsumerState<LibraryPanel> {
             LibrarySection.bible => const Center(
               child: Text('La Biblia llegará con su nuevo diseño'),
             ),
-            LibrarySection.songs ||
-            LibrarySection.announcements => ContentLibrary(
-              key: ValueKey(_section),
-              section: _section,
+            LibrarySection.songs => SongLibrary(
+              searchFocus: widget.searchFocus,
+            ),
+            LibrarySection.announcements => AnnouncementLibrary(
               searchFocus: widget.searchFocus,
             ),
           },

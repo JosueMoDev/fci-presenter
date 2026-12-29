@@ -5,19 +5,26 @@ import 'package:core/core.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:infrastructure/infrastructure.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/run_presenter.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/projection/sample_providers.dart';
 import 'package:presenter/output/output_view.dart';
 
+const _song = Song(
+  id: 'check',
+  title: 'Comprobación',
+  lyrics: 'Primera línea\n\nSegunda línea',
+);
 const _cycles = 10;
 const _maxFrameTime = Duration(milliseconds: 100);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final container = createPresenterContainer();
+  final container = createPresenterContainer(
+    storage: LibraryStorage.inMemory(),
+  );
   runPresenter(container);
   final check = _RealOutputsCheck(container);
   try {
@@ -92,7 +99,7 @@ class _RealOutputsCheck {
 
   Future<void> _checkProjection() async {
     final projection = _container.read(projectionProvider.notifier);
-    final content = _container.read(availableContentsProvider).first;
+    final content = _song.toProjectable();
     final actions = <String, VoidCallback>{
       'muestra la línea elegida': () =>
           projection.project(content, content.fragments.first),

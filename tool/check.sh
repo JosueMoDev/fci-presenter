@@ -5,7 +5,7 @@ OUT="$(mktemp -d "${TMPDIR:-/tmp}/fci-check.XXXXXX")" || exit 1
 trap 'rm -rf "$OUT"' EXIT
 
 run_tests() {
-  if [ "$1" = core ]; then
+  if [ "$1" = core ] || [ "$1" = infrastructure ]; then
     "$DART" test --test-randomize-ordering-seed=random --coverage-path="$OUT/$1.info"
   else
     "$FLUTTER" test --no-pub --test-randomize-ordering-seed=random \
@@ -27,15 +27,15 @@ step() {
 
 coverage() {
   awk -F'[:,]' -v name="$1" '
-    /^SF:/ { counted = $0 !~ /\.freezed\.dart/ }
+    /^SF:/ { counted = $0 !~ /\.(freezed|g)\.dart/ }
     /^DA:/ && counted { total++; if ($3 > 0) hit++ }
-    END { if (total) printf "%-10s %5.1f %%  (%d de %d líneas)\n", name, 100 * hit / total, hit, total }
+    END { if (total) printf "%-15s %5.1f %%  (%d de %d líneas)\n", name, 100 * hit / total, hit, total }
   ' "$OUT/$1.info"
 }
 
-packages=(core:packages/core display:packages/display presenter:apps/presenter)
+packages=(core:packages/core infrastructure:packages/infrastructure display:packages/display presenter:apps/presenter)
 
-for package in "${packages[@]:1}"; do
+for package in "${packages[@]:2}"; do
   cd "$ROOT/${package#*:}" && "$FLUTTER" pub get --offline > /dev/null 2>&1 \
     || "$FLUTTER" pub get > /dev/null || exit 1
 done

@@ -5,11 +5,13 @@ import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
-import 'package:presenter/features/projection/sample_providers.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/output_view.dart';
 
 import '../support/fake_display_gateway.dart';
+import '../support/fake_repositories.dart';
 import '../support/operator_panel.dart';
 
 void main() {
@@ -20,7 +22,12 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         displayGatewayProvider.overrideWithValue(FakeDisplayGateway()),
-        availableContentsProvider.overrideWithValue([longSong]),
+        servicePlanRepositoryProvider.overrideWithValue(
+          FakeServicePlanRepository(),
+        ),
+        songRepositoryProvider.overrideWithValue(
+          FakeSongRepository([longSongEntity]),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -38,6 +45,8 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
+    await openContent(tester, longSong);
     await tapOn(tester, lineTile(2));
 
     final window = find.descendant(

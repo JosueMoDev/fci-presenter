@@ -8,6 +8,11 @@ class ProjectionNotifier extends Notifier<ProjectionState> {
   @override
   ProjectionState build() => const ProjectionState();
 
+  void restore(ProjectionState saved) {
+    if (state != const ProjectionState()) return;
+    state = saved;
+  }
+
   void project(ProjectableContent content, Fragment fragment) =>
       _apply(Project(content: content, fragmentId: fragment.id));
 

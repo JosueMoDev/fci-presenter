@@ -24,7 +24,7 @@ class FragmentList extends ConsumerWidget {
             key: ValueKey('fragment-$index'),
             number: index + 1,
             text: fragment.text,
-            isLive: isLiveContent && projection.liveFragment?.id == fragment.id,
+            isLive: isLiveContent && projection.liveFragment == fragment,
             onTap: () => ref
                 .read(projectionProvider.notifier)
                 .project(content, fragment),

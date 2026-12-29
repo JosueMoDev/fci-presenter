@@ -1,7 +1,9 @@
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
 
 import '../../support/operator_panel.dart';
@@ -162,6 +164,9 @@ void main() {
         ),
       ),
     );
+    ProviderScope.containerOf(tester.element(find.byType(LiveProbe)))
+        .read(openContentProvider.notifier)
+        .open(longSong);
     await typeDigits(tester, '5');
     expect(LiveProbe.stateIn(tester).liveFragment?.id, 'line-5');
     final before = LiveProbe.stateIn(tester);
