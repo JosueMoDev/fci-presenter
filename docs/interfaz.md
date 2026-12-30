@@ -1,5 +1,7 @@
 # Interfaz del operador
 
+Al abrir la app, la llama se llena de morado mientras cargan la sesión, el servicio y la Biblia. Después aparece el panel (spec 006).
+
 Distribución en escritorio:
 
 | Zona | Contenido |

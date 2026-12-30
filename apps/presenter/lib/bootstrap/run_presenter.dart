@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:display/display.dart';
@@ -12,9 +11,11 @@ import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
+import 'package:presenter/features/projection/projection_screen.dart';
 import 'package:presenter/features/projection/session_keeper.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
+import 'package:presenter/features/startup/startup_screen.dart';
 
 ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
   final library =
@@ -50,12 +51,11 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
 }
 
 void runPresenter(ProviderContainer container) {
-  unawaited(keepSession(container));
   runOperatorApp(
     title: PresenterApp.title,
     app: UncontrolledProviderScope(
       container: container,
-      child: const PresenterApp(),
+      child: const PresenterApp(home: StartupScreen(child: ProjectionScreen())),
     ),
   );
 }

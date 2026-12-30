@@ -25,12 +25,14 @@ class ServicePlanState {
 }
 
 class ServicePlanNotifier extends Notifier<ServicePlanState> {
+  late Future<void> ready;
+
   ServicePlanRepository get _repository =>
       ref.read(servicePlanRepositoryProvider);
 
   @override
   ServicePlanState build() {
-    unawaited(Future.microtask(() => _reloadAfter(() async {})));
+    ready = Future.microtask(() => _reloadAfter(() async {}));
     return const ServicePlanState();
   }
 

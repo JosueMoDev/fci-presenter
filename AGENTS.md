@@ -86,7 +86,7 @@ Son paquetes separados para que una dependencia indebida no compile, en lugar de
 
 ## Ciclo por feature
 
-1. **Spec** en `specs/NNN-nombre.md`: problema, comportamiento, criterios numerados y fuera de alcance.
+1. **Spec** en `specs/NNN-nombre.md`: problema, comportamiento, criterios numerados, límite y fuera de alcance. El límite dice dónde termina la feature.
 2. **Aprobación** humana de la spec.
 3. **Tests que fallan**, con el id del criterio en el nombre: `CA-03 ...`.
 4. **Revisión** humana de los tests.

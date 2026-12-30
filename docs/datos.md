@@ -22,7 +22,7 @@
 
 ## Búsqueda
 
-- La Biblia no usa FTS5: su índice de palabras se crea en memoria al abrir cada versión, fuera del hilo de la interfaz.
+- La Biblia no usa FTS5: su índice de palabras se crea en memoria al abrir la app, fuera del hilo de la interfaz.
 - Índice FTS5 por canción, con la letra completa. Una frase se encuentra aunque abarque dos líneas.
 - Ignora mayúsculas, tildes y signos: `corazon` encuentra `corazón`.
 - Acepta palabras incompletas mientras se escribe.

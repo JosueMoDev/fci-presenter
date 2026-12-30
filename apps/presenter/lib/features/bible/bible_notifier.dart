@@ -16,6 +16,8 @@ class BibleNotifier extends Notifier<BibleState> {
   int _lastRequest = 0;
   late Future<void> _ready;
 
+  Future<void> get ready => _ready;
+
   BibleProvider get _source => ref.read(bibleSourceProvider);
 
   @override

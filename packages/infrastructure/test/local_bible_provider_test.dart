@@ -136,6 +136,38 @@ void main() {
     expect(await found(' ,'), isEmpty);
   });
 
+  test(
+    'CA-02 a version is read once, even when asked at the same time',
+    () async {
+      files.contents['rv1909.json'] = {
+        'books': [
+          {
+            'usfm': 'JHN',
+            'chapters': [
+              {
+                'usfm': 'JHN.1',
+                'items': [
+                  _item([1], ['En el principio']),
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      final version = _valueOf(await provider.versions()).single;
+
+      final loaded = await Future.wait([
+        provider.books(version),
+        provider.books(version),
+      ]);
+      final book = _valueOf(loaded.first).single;
+      await provider.chapter(version, book, 1);
+      await provider.search(version, 'principio');
+
+      expect(files.reads, 1);
+    },
+  );
+
   test('a damaged file is explained and can be read again', () async {
     files.contents['ntv.json'] = {'books': <Object>[]};
     final version = _valueOf(await provider.versions()).single;

@@ -36,6 +36,8 @@ apps/presenter/lib/
     bible/
     service_plan/
     important_dates/
+    startup/               Carga inicial y pantalla de la llama
+    workspace/             Pestañas y contenido abierto en cada una
     themes/
       <feature>_screen.dart
       <feature>_notifier.dart
