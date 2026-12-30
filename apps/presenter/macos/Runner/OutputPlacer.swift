@@ -25,6 +25,17 @@ final class OutputPlacer {
     )
   }
 
+  func closeOutputs() {
+    let windows = outputs.values.map(\.window)
+    outputs.removeAll()
+    windows.forEach(destroy)
+  }
+
+  private func destroy(_ window: NSWindow) {
+    window.orderOut(nil)
+    window.close()
+  }
+
   private func handle(_ call: FlutterMethodCall, result: FlutterResult) {
     let arguments = call.arguments as? [String: Any]
     switch call.method {
@@ -49,6 +60,15 @@ final class OutputPlacer {
         output.window.orderOut(nil)
         output.window.styleMask = [.titled, .closable]
       }
+      result(nil)
+    case "destroy":
+      if let viewId = (arguments?["viewId"] as? NSNumber)?.int64Value {
+        outputs.removeValue(forKey: viewId)
+        if let window = findWindow(viewId), window !== operatorWindow { destroy(window) }
+      }
+      result(nil)
+    case "reset":
+      closeOutputs()
       result(nil)
     default:
       result(FlutterMethodNotImplemented)

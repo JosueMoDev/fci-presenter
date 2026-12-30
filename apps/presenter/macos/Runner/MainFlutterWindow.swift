@@ -5,6 +5,7 @@ import multiview_desktop
 class MainFlutterWindow: NSWindow {
   private var outputPlacer: OutputPlacer?
   private var folderAccess: FolderAccess?
+  private(set) var hasClosed = false
 
   override func awakeFromNib() {
     let engine = FlutterEngine(
@@ -28,6 +29,13 @@ class MainFlutterWindow: NSWindow {
 
   override func performClose(_ sender: Any?) {
     quit()
+  }
+
+  override func close() {
+    hasClosed = true
+    outputPlacer?.closeOutputs()
+    super.close()
+    DispatchQueue.main.async { NSApp.terminate(nil) }
   }
 
   @objc private func quit() {

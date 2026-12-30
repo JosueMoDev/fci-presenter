@@ -14,24 +14,24 @@ class OutputsState {
   const new({
     this.connected = const [],
     this.openIds = const {},
-    this.isBusy = false,
+    this.busyIds = const {},
     this.hasFailed = false,
   });
 
   final List<Output> connected;
   final Set<String> openIds;
-  final bool isBusy;
+  final Set<String> busyIds;
   final bool hasFailed;
 
   OutputsState copyWith({
     List<Output>? connected,
     Set<String>? openIds,
-    bool? isBusy,
+    Set<String>? busyIds,
     bool? hasFailed,
   }) => OutputsState(
     connected: connected ?? this.connected,
     openIds: openIds ?? this.openIds,
-    isBusy: isBusy ?? this.isBusy,
+    busyIds: busyIds ?? this.busyIds,
     hasFailed: hasFailed ?? this.hasFailed,
   );
 }
@@ -48,26 +48,32 @@ class OutputsNotifier extends Notifier<OutputsState> {
   }
 
   Future<void> toggle(Output output) async {
-    if (state.isBusy) return;
-    state = state.copyWith(isBusy: true, hasFailed: false);
+    final id = output.id;
+    if (state.busyIds.contains(id)) return;
+    state = state.copyWith(busyIds: {...state.busyIds, id}, hasFailed: false);
 
-    final gateway = ref.read(displayGatewayProvider);
-    final isOpen = state.openIds.contains(output.id);
-    final hasSucceeded = isOpen
-        ? await gateway.close(output.id)
-        : await gateway.open(output.id);
+    final isOpen = state.openIds.contains(id);
+    final hasSucceeded = await _change(id, isOpen: isOpen);
     if (!ref.mounted) return;
 
-    final openIds = {...state.openIds};
-    if (isOpen) {
-      openIds.remove(output.id);
-    } else if (hasSucceeded) {
-      openIds.add(output.id);
-    }
+    final isOpenNow = !isOpen && hasSucceeded;
     state = state.copyWith(
-      openIds: openIds,
-      isBusy: false,
-      hasFailed: !hasSucceeded,
+      openIds: isOpenNow
+          ? {...state.openIds, id}
+          : state.openIds.difference({id}),
+      busyIds: state.busyIds.difference({id}),
+      hasFailed: state.hasFailed || !hasSucceeded,
     );
+  }
+
+  Future<bool> _change(String outputId, {required bool isOpen}) async {
+    final gateway = ref.read(displayGatewayProvider);
+    try {
+      return isOpen
+          ? await gateway.close(outputId)
+          : await gateway.open(outputId);
+    } on Object {
+      return false;
+    }
   }
 }

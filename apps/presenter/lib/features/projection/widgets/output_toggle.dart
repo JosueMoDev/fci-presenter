@@ -18,7 +18,7 @@ class OutputToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final outputs = ref.watch(outputsProvider);
-    final onPressed = outputs.isBusy
+    final onPressed = outputs.busyIds.contains(output.id)
         ? null
         : () => unawaited(ref.read(outputsProvider.notifier).toggle(output));
 

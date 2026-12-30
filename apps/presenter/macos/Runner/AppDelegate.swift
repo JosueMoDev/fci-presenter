@@ -20,7 +20,10 @@ class AppDelegate: FlutterAppDelegate {
   override func applicationShouldTerminate(
     _ sender: NSApplication
   ) -> NSApplication.TerminateReply {
-    if let window = mainFlutterWindow, window.isMiniaturized {
+    guard let window = mainFlutterWindow as? MainFlutterWindow, !window.hasClosed else {
+      return .terminateNow
+    }
+    if window.isMiniaturized {
       window.deminiaturize(nil)
     }
     return MultiviewDesktopPlugin.applicationShouldTerminate(sender)

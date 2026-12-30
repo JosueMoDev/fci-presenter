@@ -59,6 +59,8 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
+- Si la ventana del operador se cierra, se cierran las salidas y la app termina. Al arrancar se cierra cualquier salida que haya quedado de antes, y ninguna se abre sola.
+- Abrir o cerrar una salida tiene un límite de 5 segundos. Una salida que no responde no bloquea a las demás.
 - Con una sola pantalla, la salida nunca tapa el panel del operador.
 
 ## Rendimiento y confiabilidad

@@ -3,21 +3,22 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:display/src/operator_focus.dart';
 import 'package:display/src/output_json.dart';
+import 'package:display/src/output_window.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:multiview_desktop/multiview_desktop.dart';
 
 class WindowDisplayGateway implements DisplayGateway {
-  new({required this._buildOutput}) {
+  new({required this._buildOutput, this._openWindow = openOutputWindow}) {
     _channel.setMethodCallHandler(_onNativeCall);
   }
 
   static const _channel = MethodChannel('display/outputs');
-  static const _openTimeout = Duration(seconds: 5);
+  static const _maxWait = Duration(seconds: 5);
 
   final Widget Function(String outputId) _buildOutput;
-  final Map<String, int> _windowIds = {};
+  final OutputWindowOpener _openWindow;
+  final Map<String, OutputWindow> _windows = {};
 
   late final StreamController<List<Output>> _outputs = StreamController(
     onListen: () => unawaited(_loadOutputs()),
@@ -27,69 +28,64 @@ class WindowDisplayGateway implements DisplayGateway {
   Stream<List<Output>> get outputs => _outputs.stream;
 
   @override
-  Future<bool> open(String outputId) => _succeeds(() async {
-    if (_windowIds.containsKey(outputId)) return;
+  Future<bool> open(String outputId) async {
+    if (_windows.containsKey(outputId)) return true;
     final focusToRestore = operatorFocus();
-    final windowId = await _createWindow(outputId);
-    _windowIds[outputId] = windowId;
-    try {
+    var isAbandoned = false;
+
+    final hasOpened = await _succeeds(() async {
+      final window = await _openWindow(() => _buildOutput(outputId));
+      if (isAbandoned) {
+        await _discard(window);
+        return;
+      }
+      _windows[outputId] = window;
       await _channel.invokeMethod<void>('present', {
-        'viewId': MultiViewDesktop.fromId(windowId).internalViewId,
+        'viewId': window.viewId,
         'displayId': outputId,
       });
-    } on Object {
-      await _closeWindow(outputId);
-      rethrow;
+      await SchedulerBinding.instance.endOfFrame;
+    });
+
+    if (hasOpened) {
+      focusToRestore?.requestFocus();
+    } else {
+      isAbandoned = true;
+      final window = _windows.remove(outputId);
+      if (window != null) unawaited(_discard(window));
     }
-    await SchedulerBinding.instance.endOfFrame;
-    focusToRestore?.requestFocus();
-  });
+    return hasOpened;
+  }
 
   @override
-  Future<bool> close(String outputId) =>
-      _succeeds(() => _closeWindow(outputId));
+  Future<bool> close(String outputId) async {
+    final window = _windows.remove(outputId);
+    return window == null || await _discard(window);
+  }
 
   void dispose() {
     _channel.setMethodCallHandler(null);
     unawaited(_outputs.close());
   }
 
-  Future<int> _createWindow(String outputId) async {
-    final created = Completer<int>();
-    unawaited(
-      openWindow(
-        (_, windowId) {
-          if (!created.isCompleted) created.complete(windowId);
-          return _buildOutput(outputId);
-        },
-        options: const WindowOptions(
-          title: 'Salida',
-          showOnInit: false,
-          backgroundColor: Color(0xFF000000),
-        ),
-      ).then<void>(
-        (_) {},
-        onError: (Object error, StackTrace stackTrace) {
-          if (!created.isCompleted) created.completeError(error, stackTrace);
-        },
-      ),
-    );
-    final windowId = await created.future.timeout(_openTimeout);
-    await SchedulerBinding.instance.endOfFrame;
-    return windowId;
-  }
-
-  Future<void> _closeWindow(String outputId) async {
-    final windowId = _windowIds.remove(outputId);
-    if (windowId == null) return;
-    final window = MultiViewDesktop.fromId(windowId);
-    await _channel.invokeMethod<void>('forget', {
-      'viewId': window.internalViewId,
+  Future<bool> _discard(OutputWindow window) async {
+    final hasClosed = await _succeeds(() async {
+      await _channel.invokeMethod<void>('forget', {'viewId': window.viewId});
+      await window.close();
     });
-    await window.closeWindow();
+    if (!hasClosed) {
+      unawaited(
+        _succeeds(
+          () =>
+              _channel.invokeMethod<void>('destroy', {'viewId': window.viewId}),
+        ),
+      );
+    }
+    return hasClosed;
   }
 
   Future<void> _loadOutputs() async {
+    await _succeeds(() => _channel.invokeMethod<void>('reset'));
     try {
       _publish(await _channel.invokeMethod<Object?>('displays'));
     } on Exception {
@@ -107,9 +103,9 @@ class WindowDisplayGateway implements DisplayGateway {
 
   Future<bool> _succeeds(Future<void> Function() action) async {
     try {
-      await action();
+      await action().timeout(_maxWait);
       return true;
-    } on Exception {
+    } on Object {
       return false;
     }
   }
