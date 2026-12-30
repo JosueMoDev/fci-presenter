@@ -22,6 +22,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | Números y Enter | Proyecta esa línea o ese versículo | Con un contenido abierto a la vista |
 | `T` | Quita o devuelve el texto y deja el fondo | Todo el panel |
 | `⌘←` `⌘→` | Pasa a la pestaña anterior o siguiente. En un campo con texto, mueve el cursor | Todo el panel |
+| `⌥←` `⌥→` | Pasa a la versión anterior o siguiente. En un campo con texto, salta de palabra | Biblia |
 | `⌘K` | Va al buscador | Música, Biblia, Anuncios y la ventana de libros |
 | `⌘L` | Abre los libros de la Biblia | Todo el panel |
 | `⌘↓` `⌘↑` | Mueve el foco por los versículos, sin proyectar | Con un capítulo a la vista |
@@ -37,7 +38,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | Etapa | Qué permite | Estado |
 |---|---|---|
 | 1. Pestañas | Cambiar de pestaña con `⌘←` y `⌘→` | Terminada, spec 017 |
-| 2. Biblia | Elegir libro y capítulo, recorrer los versículos, proyectarlos y agregarlos a Mi servicio | Terminada, spec 018 |
+| 2. Biblia | Elegir libro y capítulo, recorrer los versículos, proyectarlos y agregarlos a Mi servicio | Terminada, specs 018 y 019 |
 | 3. Listas | Recorrer canciones, anuncios y resultados, abrirlos y volver | Pendiente |
 | 4. Mi servicio | Agregar, abrir, reordenar y quitar | Pendiente |
 | 5. Botones y formularios | Llegar a cada botón con Tab, ver siempre dónde se está y activarlo con Enter o Espacio | Pendiente |

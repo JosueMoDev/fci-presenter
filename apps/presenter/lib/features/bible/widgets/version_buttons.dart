@@ -5,10 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/choice_button.dart';
 import 'package:presenter/design_system/spacing.dart';
-import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
-import 'package:presenter/features/library/library_section.dart';
-import 'package:presenter/features/workspace/workspace_notifier.dart';
+import 'package:presenter/features/bible/use_bible_version.dart';
 
 class VersionButtons extends ConsumerWidget {
   const new({super.key});
@@ -28,29 +26,6 @@ class VersionButtons extends ConsumerWidget {
     );
   }
 
-  Future<void> _use(
-    BuildContext context,
-    WidgetRef ref,
-    BibleVersion version,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final isLiveCurrent = await ref
-        .read(bibleProvider.notifier)
-        .useVersion(version);
-    if (!context.mounted) return;
-    final failure = ref.read(bibleProvider).failure;
-    final isFailureShown =
-        ref.read(workspaceProvider).section == LibrarySection.bible;
-    final message = failure != null && !isFailureShown
-        ? bibleFailureText(failure)
-        : isLiveCurrent
-        ? null
-        : 'Ese versículo no está en ${version.abbreviation}. '
-              'La pantalla sigue como estaba.';
-    if (message == null) return;
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Widget _button(
     BuildContext context,
     WidgetRef ref,
@@ -62,7 +37,7 @@ class VersionButtons extends ConsumerWidget {
       key: ValueKey('version-${version.id}'),
       label: version.abbreviation,
       isSelected: isCurrent,
-      onPressed: () => unawaited(_use(context, ref, version)),
+      onPressed: () => unawaited(useBibleVersion(context, ref, version)),
     ),
   );
 }
