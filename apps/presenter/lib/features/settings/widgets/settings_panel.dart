@@ -11,7 +11,7 @@ import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/settings/widgets/appearance_picker.dart';
 import 'package:presenter/features/settings/widgets/default_version_picker.dart';
 import 'package:presenter/features/settings/widgets/theme_options.dart';
-import 'package:presenter/features/settings/widgets/theme_sample.dart';
+import 'package:presenter/features/settings/widgets/two_columns.dart';
 
 class SettingsPanel extends ConsumerStatefulWidget {
   const new({super.key});
@@ -21,65 +21,77 @@ class SettingsPanel extends ConsumerStatefulWidget {
 }
 
 class _SettingsPanelState extends ConsumerState<SettingsPanel> {
+  static const double _sidePadding = 22;
+  static const double _topPadding = 12;
+  static const double _footerPadding = 11;
+  static const double _titleGap = 10;
+  static const _titleStyle = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+  );
+
   late AppSettings _draft = ref.read(settingsProvider);
 
   @override
   Widget build(BuildContext context) {
     final applied = ref.watch(settingsProvider);
-    final titleStyle = Theme.of(context).textTheme.titleMedium;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView(
+          child: SingleChildScrollView(
             primary: false,
-            padding: const EdgeInsets.all(Spacing.medium),
-            children: [
-              Text('Biblia', style: titleStyle),
-              const SizedBox(height: Spacing.medium),
-              DefaultVersionPicker(
-                chosenId: _draft.versionId,
-                onChoose: (id) =>
-                    _change(_draft.copyWith(defaultVersionId: id)),
-              ),
-              const SizedBox(height: Spacing.medium),
-              const Divider(),
-              const SizedBox(height: Spacing.medium),
-              Text('Tema de proyección', style: titleStyle),
-              const SizedBox(height: Spacing.medium),
-              ThemeSample(theme: _draft.theme),
-              const SizedBox(height: Spacing.medium),
-              ThemeOptions(
-                theme: _draft.theme,
-                onChanged: (theme) => _change(_draft.copyWith(theme: theme)),
-              ),
-              const SizedBox(height: Spacing.medium),
-              const Divider(),
-              const SizedBox(height: Spacing.medium),
-              Text('Apariencia', style: titleStyle),
-              const SizedBox(height: Spacing.medium),
-              AppearancePicker(
-                chosen: _draft.appearance,
-                onChoose: (appearance) =>
-                    _change(_draft.copyWith(appearance: appearance)),
-              ),
-              const SizedBox(height: Spacing.medium),
-              const Divider(),
-              const SizedBox(height: Spacing.medium),
-              Text('Carpeta de imágenes', style: titleStyle),
-              const SizedBox(height: Spacing.medium),
-              AssetFolderPicker(
-                location: _draft.assetLocation,
-                isApplied: _draft.assetLocation == applied.assetLocation,
-                onChoose: (location) =>
-                    _change(_draft.copyWith(assetLocation: location)),
-              ),
-            ],
+            padding: const EdgeInsets.symmetric(
+              horizontal: _sidePadding,
+              vertical: _topPadding,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: TwoColumns.rowGap,
+              children: [
+                _section(
+                  'Tema de proyección',
+                  ThemeOptions(
+                    theme: _draft.theme,
+                    onChanged: (theme) =>
+                        _change(_draft.copyWith(theme: theme)),
+                  ),
+                ),
+                const Divider(),
+                TwoColumns(
+                  left: _section(
+                    'Biblia',
+                    DefaultVersionPicker(
+                      chosenId: _draft.versionId,
+                      onChoose: (id) =>
+                          _change(_draft.copyWith(defaultVersionId: id)),
+                    ),
+                  ),
+                  right: _section(
+                    'Apariencia',
+                    AppearancePicker(
+                      chosen: _draft.appearance,
+                      onChoose: (appearance) =>
+                          _change(_draft.copyWith(appearance: appearance)),
+                    ),
+                  ),
+                ),
+                AssetFolderPicker(
+                  location: _draft.assetLocation,
+                  isApplied: _draft.assetLocation == applied.assetLocation,
+                  onChoose: (location) =>
+                      _change(_draft.copyWith(assetLocation: location)),
+                ),
+              ],
+            ),
           ),
         ),
         const Divider(),
         Padding(
-          padding: const EdgeInsets.all(Spacing.medium),
+          padding: const EdgeInsets.symmetric(
+            horizontal: _sidePadding,
+            vertical: _footerPadding,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             spacing: Spacing.small,
@@ -100,6 +112,15 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       ],
     );
   }
+
+  Widget _section(String title, Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: _titleGap,
+    children: [
+      Text(title, style: _titleStyle),
+      child,
+    ],
+  );
 
   bool _isSame(AppSettings one, AppSettings other) =>
       one.versionId == other.versionId &&

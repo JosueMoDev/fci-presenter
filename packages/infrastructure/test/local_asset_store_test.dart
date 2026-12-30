@@ -82,7 +82,9 @@ void main() {
     const files = {'a.jpg': 'a', 'B.PNG': 'b', '.c.png': 'c', 'd.txt': 'd'};
     await write(oldFolder, files);
 
-    expect((await store.open(null)).imageCount, 2);
+    final status = await store.open(null);
+    expect(status.imageCount, 2);
+    expect(status.fileCount, Directory(oldFolder).listSync().length);
     expect(contentsOf(oldFolder), files);
     expect((await store.images())?.map((image) => image.name), [
       'a.jpg',

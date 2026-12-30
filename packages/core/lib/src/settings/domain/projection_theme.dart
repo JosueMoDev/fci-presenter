@@ -8,9 +8,9 @@ enum TextThickness { regular, bold }
 
 enum TextScale { large, medium, small }
 
-enum TextTone { white, cream, yellow }
+enum TextTone { white, cream, lilac }
 
-enum TextPlacement { center, left }
+enum TextPlacement { center, justified }
 
 @Freezed(fromJson: false, toJson: false)
 abstract class ProjectionTheme with _$ProjectionTheme {

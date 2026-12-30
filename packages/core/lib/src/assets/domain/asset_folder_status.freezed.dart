@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AssetFolderStatus {
 
- String get path; int? get imageCount;
+ String get path; int? get imageCount; int get fileCount;
 /// Create a copy of AssetFolderStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AssetFolderStatusCopyWith<AssetFolderStatus> get copyWith => _$AssetFolderStatu
 @override
 bool operator ==(Object other) {
   final _this = this as AssetFolderStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AssetFolderStatus&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AssetFolderStatus&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.fileCount, _this.fileCount) || other.fileCount == _this.fileCount));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AssetFolderStatus;
-  return Object.hash(runtimeType,_this.path,_this.imageCount);
+  return Object.hash(runtimeType,_this.path,_this.imageCount,_this.fileCount);
 }
 
 @override
 String toString() {
   final _this = this as AssetFolderStatus;
-  return 'AssetFolderStatus(path: ${_this.path}, imageCount: ${_this.imageCount})';
+  return 'AssetFolderStatus(path: ${_this.path}, imageCount: ${_this.imageCount}, fileCount: ${_this.fileCount})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AssetFolderStatusCopyWith<$Res>  {
   factory $AssetFolderStatusCopyWith(AssetFolderStatus value, $Res Function(AssetFolderStatus) _then) = _$AssetFolderStatusCopyWithImpl;
 @useResult
 $Res call({
- String path, int? imageCount
+ String path, int? imageCount, int fileCount
 });
 
 
@@ -68,11 +68,12 @@ class _$AssetFolderStatusCopyWithImpl<$Res>
 
 /// Create a copy of AssetFolderStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? imageCount = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? imageCount = freezed,Object? fileCount = null,}) {
   return _then(AssetFolderStatus(
 path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fileCount: null == fileCount ? _self.fileCount : fileCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String path,  int? imageCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String path,  int? imageCount,  int fileCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AssetFolderStatus() when $default != null:
-return $default(_that.path,_that.imageCount);case _:
+return $default(_that.path,_that.imageCount,_that.fileCount);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.path,_that.imageCount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String path,  int? imageCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String path,  int? imageCount,  int fileCount)  $default,) {final _that = this;
 switch (_that) {
 case _AssetFolderStatus():
-return $default(_that.path,_that.imageCount);case _:
+return $default(_that.path,_that.imageCount,_that.fileCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.path,_that.imageCount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String path,  int? imageCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String path,  int? imageCount,  int fileCount)?  $default,) {final _that = this;
 switch (_that) {
 case _AssetFolderStatus() when $default != null:
-return $default(_that.path,_that.imageCount);case _:
+return $default(_that.path,_that.imageCount,_that.fileCount);case _:
   return null;
 
 }
@@ -213,11 +214,12 @@ return $default(_that.path,_that.imageCount);case _:
 
 
 class _AssetFolderStatus extends AssetFolderStatus {
-  const _AssetFolderStatus({required this.path, this.imageCount}): super._();
+  const _AssetFolderStatus({required this.path, this.imageCount, this.fileCount = 0}): super._();
   
 
 @override final  String path;
 @override final  int? imageCount;
+@override@JsonKey() final  int fileCount;
 
 /// Create a copy of AssetFolderStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -229,18 +231,18 @@ _$AssetFolderStatusCopyWith<_AssetFolderStatus> get copyWith => __$AssetFolderSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AssetFolderStatus&&(identical(other.path, path) || other.path == path)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AssetFolderStatus&&(identical(other.path, path) || other.path == path)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.fileCount, fileCount) || other.fileCount == fileCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,path,imageCount);
+    return Object.hash(runtimeType,path,imageCount,fileCount);
 }
 
 @override
 String toString() {
-    return 'AssetFolderStatus(path: $path, imageCount: $imageCount)';
+    return 'AssetFolderStatus(path: $path, imageCount: $imageCount, fileCount: $fileCount)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$AssetFolderStatusCopyWith<$Res> implements $AssetFolderSt
   factory _$AssetFolderStatusCopyWith(_AssetFolderStatus value, $Res Function(_AssetFolderStatus) _then) = __$AssetFolderStatusCopyWithImpl;
 @override @useResult
 $Res call({
- String path, int? imageCount
+ String path, int? imageCount, int fileCount
 });
 
 
@@ -268,11 +270,12 @@ class __$AssetFolderStatusCopyWithImpl<$Res>
 
 /// Create a copy of AssetFolderStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? path = null,Object? imageCount = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? path = null,Object? imageCount = freezed,Object? fileCount = null,}) {
   return _then(_AssetFolderStatus(
 path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fileCount: null == fileCount ? _self.fileCount : fileCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

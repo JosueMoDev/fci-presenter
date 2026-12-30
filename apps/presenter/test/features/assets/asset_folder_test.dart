@@ -51,18 +51,9 @@ void main() {
     await tapText(tester, 'Aplicar');
   }
 
-  testWidgets('CA-06 shows the folder and counts again on each visit', (
-    tester,
-  ) async {
+  testWidgets('CA-06 shows the folder and opens it', (tester) async {
     await openSettings(tester);
     expect(find.text(FakeAssets.defaultFolder), findsOneWidget);
-    expect(find.text('2 imágenes'), findsOneWidget);
-
-    assets.folders[FakeAssets.defaultFolder]?.add('otra.jpg');
-    await openSection(tester, 'songs');
-    await openSection(tester, 'settings');
-
-    expect(find.text('3 imágenes'), findsOneWidget);
     await tapText(tester, 'Abrir carpeta');
     expect(assets.calls.last, 'reveal ${FakeAssets.defaultFolder}');
   });
@@ -76,7 +67,36 @@ void main() {
     expect(isEnabled(tester, 'Abrir carpeta'), isFalse);
 
     await tapText(tester, 'Aplicar');
-    expect(find.textContaining('A: $_usbFolder'), findsOneWidget);
+    Finder inDialog(String text) =>
+        find.descendant(of: find.byType(Dialog), matching: find.text(text));
+    for (final text in [
+      'Mover la carpeta de recursos',
+      '2 archivos',
+      'De',
+      FakeAssets.defaultFolder,
+      'A',
+      _usbFolder,
+    ]) {
+      expect(inDialog(text), findsOneWidget);
+    }
+    double heightOf(String label) => tester
+        .getSize(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.bySubtype<ButtonStyleButton>(),
+          ),
+        )
+        .height;
+    for (final label in [
+      'Cancelar',
+      'Mover',
+      'Aplicar',
+      'Restablecer',
+      'Cambiar ubicación',
+      'Limpiar',
+    ]) {
+      expect(heightOf(label), 38, reason: label);
+    }
     await tapText(tester, 'Cancelar');
 
     expect(assets.calls, isNot(contains('copy')));

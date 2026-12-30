@@ -55,6 +55,7 @@ class FakeAssets implements AssetStore {
       imageCount: unavailable.contains(folder)
           ? null
           : folders[folder]?.length ?? 0,
+      fileCount: folders[folder]?.length ?? 0,
     );
   }
 

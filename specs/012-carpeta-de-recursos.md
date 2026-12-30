@@ -21,7 +21,7 @@ Las imágenes para proyectar necesitan un lugar fijo y conocido, que la app admi
 ### Cambiar la ubicación
 
 1. En Ajustes, **Cambiar ubicación** y luego **Aplicar**.
-2. Un aviso dice de dónde a dónde se mueven las imágenes y cuántas son, y pide confirmar.
+2. Un aviso dice de dónde a dónde se mueven las imágenes y cuántos archivos son, y pide confirmar. Su diseño está en la spec 021.
 3. Aparece la pantalla de la llama, que se llena según lo copiado. Bloquea el panel hasta terminar.
 4. La app crea `fci/assets` en la nueva ubicación, copia todo y comprueba que cada copia sea idéntica.
 5. Solo entonces guarda la ubicación nueva y borra la carpeta anterior.
@@ -38,7 +38,7 @@ Durante el cambio, las pantallas de proyección siguen mostrando lo que está en
 
 ### En Ajustes
 
-- Se ve la ruta completa y cuántas imágenes tiene, y se puede abrir en el Finder.
+- Se ve la ruta y se puede abrir en el Finder. El número de imágenes se quitó en la spec 021.
 - **Restablecer** vuelve a la ubicación por defecto. También mueve las imágenes, al aplicar.
 - Si la carpeta falta o perdió el permiso, la app abre igual, lo explica y permite elegir otra ubicación.
 
@@ -49,7 +49,7 @@ Durante el cambio, las pantallas de proyección siguen mostrando lo que está en
 - CA-03: elegir una ubicación activa Aplicar, y nada se crea ni se mueve hasta aplicar y confirmar.
 - CA-04: cancelar la ventana del sistema o la confirmación no cambia nada.
 - CA-05: al reabrir la app, la ubicación elegida sigue disponible sin pedir permiso otra vez.
-- CA-06: Ajustes muestra la ruta y el número de imágenes.
+- CA-06: Ajustes muestra la ruta.
 - CA-07: si la carpeta no está disponible, la app abre, lo explica y permite elegir otra.
 - CA-08: al mover, la carpeta nueva tiene todos los archivos, idénticos, y la anterior ya no existe.
 - CA-09: si falla cualquier paso de la copia, la carpeta anterior queda igual y la app la sigue usando.

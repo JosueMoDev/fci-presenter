@@ -72,8 +72,8 @@ void main() {
       'Con serifa',
       'Gruesa',
       'Pequeño',
-      'Amarillo',
-      'Izquierda',
+      'Lila',
+      'Justificado',
       'Con sombra',
     ]) {
       await tapText(tester, option);
@@ -85,8 +85,8 @@ void main() {
         family: TextFamily.serif,
         thickness: TextThickness.bold,
         scale: TextScale.small,
-        tone: TextTone.yellow,
-        placement: TextPlacement.left,
+        tone: TextTone.lilac,
+        placement: TextPlacement.justified,
         hasShadow: true,
       ),
     );
@@ -118,7 +118,7 @@ void main() {
   });
 
   testWidgets('CA-08 the output windows use the applied theme', (tester) async {
-    const theme = ProjectionTheme(tone: TextTone.yellow);
+    const theme = ProjectionTheme(tone: TextTone.lilac);
     bible.settings = const AppSettings(theme: theme);
     await tester.pumpWidget(
       Directionality(
@@ -136,15 +136,15 @@ void main() {
 
   testWidgets('CA-10 resetting needs to be applied too', (tester) async {
     bible.settings = const AppSettings(
-      theme: ProjectionTheme(tone: TextTone.yellow),
+      theme: ProjectionTheme(tone: TextTone.lilac),
     );
     await openApp(tester);
     await openSection(tester, 'settings');
-    expect(sampleTheme(tester).tone, TextTone.yellow);
+    expect(sampleTheme(tester).tone, TextTone.lilac);
 
     await tapText(tester, 'Restablecer');
     expect(sampleTheme(tester), const ProjectionTheme());
-    expect(liveTheme(tester).tone, TextTone.yellow);
+    expect(liveTheme(tester).tone, TextTone.lilac);
 
     await tapText(tester, 'Aplicar');
     expect(liveTheme(tester), const ProjectionTheme());

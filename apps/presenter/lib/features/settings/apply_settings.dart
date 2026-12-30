@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
+import 'package:presenter/features/assets/widgets/move_folder_dialog.dart';
 import 'package:presenter/features/assets/widgets/moving_screen.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 
@@ -36,9 +37,8 @@ Future<String?> applySettings(
     if (!isConfirmed) return null;
     return await folder.startIn(next) ? null : _notSaved;
   }
-  if (!await _confirmMove(context, before, after) || !context.mounted) {
-    return null;
-  }
+  final isConfirmed = await askToMoveFolder(context, from: before, to: after);
+  if (!isConfirmed || !context.mounted) return null;
   final outcome = await showMoving(
     context,
     (onProgress) => folder.moveTo(next, onProgress),
@@ -52,21 +52,6 @@ Future<String?> applySettings(
       'No se pudieron mover las imágenes. Siguen en ${before.path}',
   };
 }
-
-Future<bool> _confirmMove(
-  BuildContext context,
-  AssetFolderStatus before,
-  AssetFolderStatus after,
-) => askConfirmation(
-  context,
-  title: 'Mover la carpeta de imágenes',
-  message:
-      'De: ${before.path}\nA: ${after.path}\nImágenes: ${before.imageCount}\n\n'
-      'La app no se puede usar mientras copia. La carpeta anterior se borra '
-      'solo después de comprobar todas las copias. Lo que está en vivo sigue '
-      'en pantalla.',
-  confirmLabel: 'Mover',
-);
 
 Future<bool> _confirmWithoutPrevious(
   BuildContext context,

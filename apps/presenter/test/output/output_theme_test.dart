@@ -1,5 +1,7 @@
+import 'dart:math';
+
 import 'package:core/core.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presenter/output/output_view.dart';
 
@@ -94,16 +96,43 @@ void main() {
     expect(sizes[2], closeTo(sizes[0] * 0.6, 0.5));
   });
 
-  testWidgets('CA-08 left puts the text and its citation at the margin', (
-    tester,
-  ) async {
+  testWidgets(
+    'CA-13 justified puts a short text and its citation at the margin',
+    (tester) async {
+      await show(
+        tester,
+        const ProjectionTheme(placement: TextPlacement.justified),
+        text: 'Amén',
+      );
+
+      expect(RenderedText(tester, 'Amén').rect.left, 64);
+      expect(RenderedText(tester, _citation).rect.left, 64);
+    },
+  );
+
+  testWidgets('CA-13 justified lines fill the width', (tester) async {
     await show(
       tester,
-      const ProjectionTheme(placement: TextPlacement.left),
-      text: 'Amén',
+      const ProjectionTheme(placement: TextPlacement.justified),
     );
 
-    expect(RenderedText(tester, 'Amén').rect.left, 64);
-    expect(RenderedText(tester, _citation).rect.left, 64);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.text(_text, findRichText: true),
+    );
+    final boxes = [
+      for (final word in RegExp(r'\S+').allMatches(_text))
+        ...paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: word.start, extentOffset: word.end),
+        ),
+    ];
+    final ends = <double, double>{};
+    for (final box in boxes) {
+      ends[box.top] = max(ends[box.top] ?? 0, box.right);
+    }
+    final lines = ends.keys.toList()..sort();
+    expect(lines.length, greaterThan(2));
+    for (final line in lines.take(lines.length - 1)) {
+      expect(ends[line], closeTo(1280 * 0.9, 1));
+    }
   });
 }

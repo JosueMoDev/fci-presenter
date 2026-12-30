@@ -46,7 +46,7 @@ abstract final class OutputStyle {
   static Color colorOf(TextTone tone) => switch (tone) {
     TextTone.white => const Color(0xFFFFFFFF),
     TextTone.cream => const Color(0xFFFFF1CC),
-    TextTone.yellow => const Color(0xFFFFE066),
+    TextTone.lilac => const Color(0xFFE9E0FF),
   };
 
   static double scaleOf(TextScale scale) => switch (scale) {
@@ -57,6 +57,6 @@ abstract final class OutputStyle {
 
   static TextAlign alignOf(TextPlacement placement) => switch (placement) {
     TextPlacement.center => TextAlign.center,
-    TextPlacement.left => TextAlign.left,
+    TextPlacement.justified => TextAlign.justify,
   };
 }

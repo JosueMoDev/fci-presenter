@@ -1,8 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/choice_button.dart';
-import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/settings/widgets/appearance_sample.dart';
+import 'package:presenter/features/settings/widgets/setting_row.dart';
 
 class AppearancePicker extends StatelessWidget {
   const new({required this.chosen, required this.onChoose, super.key});
@@ -17,26 +17,16 @@ class AppearancePicker extends StatelessWidget {
   final ValueChanged<Appearance> onChoose;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: Spacing.small,
+  Widget build(BuildContext context) => SettingRow(
+    label: 'Solo cambia este panel. Lo que se proyecta queda igual.',
     children: [
-      Wrap(
-        spacing: Spacing.small,
-        runSpacing: Spacing.small,
-        children: [
-          for (final MapEntry(key: appearance, value: label) in _labels.entries)
-            ChoiceButton(
-              label: label,
-              isSelected: appearance == chosen,
-              onPressed: () => onChoose(appearance),
-            ),
-        ],
-      ),
-      Text(
-        'Solo cambia este panel. Lo que se proyecta queda igual.',
-        style: TextStyle(color: context.palette.mutedText, fontSize: 12),
-      ),
+      for (final MapEntry(key: appearance, value: label) in _labels.entries)
+        ChoiceButton(
+          label: label,
+          sample: AppearanceSample(appearance),
+          isSelected: appearance == chosen,
+          onPressed: () => onChoose(appearance),
+        ),
     ],
   );
 }

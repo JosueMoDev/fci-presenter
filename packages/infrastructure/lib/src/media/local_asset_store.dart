@@ -25,6 +25,9 @@ class LocalAssetStore implements AssetStore {
       return AssetFolderStatus(
         path: folder.path,
         imageCount: folder.existsSync() ? _imagesIn(folder).length : 0,
+        fileCount: folder.existsSync()
+            ? _filesIn(folder.listSync(followLinks: false)).length
+            : 0,
       );
     } on FileSystemException {
       return _unavailable(location);
@@ -71,10 +74,7 @@ class LocalAssetStore implements AssetStore {
       final entries = isSame || !hasSource
           ? <FileSystemEntity>[]
           : sourceFolder.listSync(followLinks: false);
-      final files = [
-        for (final entry in entries)
-          if (entry is File && nameOf(entry.path) != _finderFile) entry,
-      ];
+      final files = _filesIn(entries);
       final newNames = <String, String>{};
       for (final file in files) {
         final copy = await copyWithoutReplacing(
@@ -224,6 +224,11 @@ class LocalAssetStore implements AssetStore {
       }
     }
   }
+
+  List<File> _filesIn(List<FileSystemEntity> entries) => [
+    for (final entry in entries)
+      if (entry is File && nameOf(entry.path) != _finderFile) entry,
+  ];
 
   List<StoredImage> _imagesIn(Directory folder) =>
       [

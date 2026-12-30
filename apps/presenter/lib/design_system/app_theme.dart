@@ -7,6 +7,8 @@ abstract final class AppTheme {
     borderRadius: BorderRadius.circular(Spacing.controlRadius),
   );
 
+  static const _controlSize = Size(0, Spacing.controlHeight);
+
   static final ThemeData dark = _themeFor(AppPalette.dark, Brightness.dark);
   static final ThemeData light = _themeFor(AppPalette.light, Brightness.light);
 
@@ -34,14 +36,30 @@ abstract final class AppTheme {
           outline: palette.border,
         ),
         filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(shape: _controlShape),
+          style: FilledButton.styleFrom(
+            shape: _controlShape,
+            minimumSize: _controlSize,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.standard,
+          ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             shape: _controlShape,
+            minimumSize: _controlSize,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.standard,
             foregroundColor: palette.text,
             backgroundColor: palette.raised,
             side: BorderSide(color: palette.border),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            shape: _controlShape,
+            minimumSize: _controlSize,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.standard,
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(

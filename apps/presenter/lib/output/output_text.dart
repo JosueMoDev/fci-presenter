@@ -44,7 +44,7 @@ class OutputText extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: switch (theme.placement) {
           TextPlacement.center => CrossAxisAlignment.center,
-          TextPlacement.left => CrossAxisAlignment.start,
+          TextPlacement.justified => CrossAxisAlignment.start,
         },
         children: [
           _line(fragment.text, sizes.text),

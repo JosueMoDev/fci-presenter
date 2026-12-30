@@ -36,8 +36,8 @@ Un solo tema para todo lo que se proyecta: canciones, versículos y anuncios.
 | Letra | Sencilla o con serifa | Sencilla, la actual |
 | Grosor | Delgada o gruesa | Delgada; antes era más gruesa |
 | Tamaño máximo | Grande, mediano o pequeño | Grande, el actual |
-| Color del texto | Blanco, crema o amarillo | Blanco |
-| Alineación | Izquierda o centro | Centro |
+| Color del texto | Blanco, crema o lila; el lila reemplazó al amarillo en la spec 021 | Blanco |
+| Alineación | Centro o justificado; el justificado reemplazó a la izquierda en la spec 021 | Centro |
 | Sombra del texto | Sí o no | No |
 
 - Un ejemplo, dentro de los ajustes, muestra cada cambio al momento con el fondo elegido. Usa un versículo largo con su cita.
