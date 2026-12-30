@@ -8,7 +8,6 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/chapter_header.dart';
 import 'package:presenter/features/bible/widgets/chapter_view.dart';
-import 'package:presenter/features/bible/widgets/version_buttons.dart';
 
 class ChapterReader extends ConsumerWidget {
   const new({required this.chapter, super.key});
@@ -20,7 +19,7 @@ class ChapterReader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
-      ChapterHeader(chapter: chapter),
+      const ChapterHeader(),
       Expanded(child: _pages(ref)),
     ],
   );
@@ -34,7 +33,7 @@ class ChapterReader extends ConsumerWidget {
           Spacing.medium,
           0,
           Spacing.medium,
-          Spacing.medium * 3 + _arrowSize,
+          Spacing.medium,
         ),
         child: ChapterView(chapter: chapter),
       ),
@@ -42,26 +41,6 @@ class ChapterReader extends ConsumerWidget {
         left: Spacing.medium,
         bottom: Spacing.medium,
         child: _arrow(ref, -1, 'Capítulo anterior', Icons.chevron_left),
-      ),
-      const Positioned(
-        left: Spacing.medium * 2 + _arrowSize,
-        right: Spacing.medium * 2 + _arrowSize,
-        bottom: Spacing.medium,
-        child: Center(
-          heightFactor: 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.panel,
-              borderRadius: BorderRadius.all(
-                Radius.circular(Spacing.panelRadius),
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(Spacing.small),
-              child: VersionButtons(),
-            ),
-          ),
-        ),
       ),
       Positioned(
         right: Spacing.medium,

@@ -11,6 +11,11 @@ ProjectionState applyCommand(
     content,
     fragmentId,
   ),
+  Replace(:final content, :final fragmentId) => _project(
+    state,
+    content,
+    fragmentId,
+  ).copyWith(mode: state.mode),
   Next() => _moveBy(state, 1),
   Previous() => _moveBy(state, -1),
   SetMode(:final mode) => state.copyWith(mode: mode),

@@ -1,24 +1,24 @@
 import 'package:core/core.dart';
 
+typedef VerseSelection = ({int first, int last});
+
 class BibleState {
   const new({
-    this.settings = const BibleSettings(),
     this.versions = const [],
     this.version,
     this.books = const [],
     this.chapter,
-    this.selectedVerse,
+    this.selection,
     this.openings = 0,
     this.isLoading = false,
     this.failure,
   });
 
-  final BibleSettings settings;
   final List<BibleVersion> versions;
   final BibleVersion? version;
   final List<BibleBook> books;
   final BibleChapter? chapter;
-  final int? selectedVerse;
+  final VerseSelection? selection;
   final int openings;
   final bool isLoading;
   final BibleFailure? failure;
@@ -33,48 +33,53 @@ class BibleState {
 
   BibleState withVersion(BibleVersion version, List<BibleBook> books) =>
       BibleState(
-        settings: settings.copyWith(versionId: version.id),
         versions: versions,
         version: version,
         books: books,
         chapter: chapter,
-        selectedVerse: selectedVerse,
+        selection: selection,
         openings: openings,
       );
 
-  BibleState withChapter(BibleChapter chapter, int? verse) {
+  BibleState withChapter(BibleChapter chapter, VerseSelection? selection) {
     final shown = this.chapter;
     final isSameReading =
-        verse == null &&
+        selection == null &&
         shown?.book.id == chapter.book.id &&
         shown?.number == chapter.number;
-    return _showing(chapter, verse, isSameReading ? openings : openings + 1);
+    return _showing(
+      chapter,
+      selection,
+      isSameReading ? openings : openings + 1,
+    );
   }
 
-  BibleState withSelected(int verse) => _showing(chapter, verse, openings);
+  BibleState withSelected(VerseSelection selection) =>
+      _showing(chapter, selection, openings);
 
-  BibleState _showing(BibleChapter? chapter, int? verse, int openings) =>
-      BibleState(
-        settings: settings,
-        versions: versions,
-        version: version,
-        books: books,
-        chapter: chapter,
-        selectedVerse: verse,
-        openings: openings,
-      );
+  BibleState _showing(
+    BibleChapter? chapter,
+    VerseSelection? selection,
+    int openings,
+  ) => BibleState(
+    versions: versions,
+    version: version,
+    books: books,
+    chapter: chapter,
+    selection: selection,
+    openings: openings,
+  );
 
   BibleState _copy({
     required bool isLoading,
     required BibleFailure? failure,
     List<BibleVersion>? versions,
   }) => BibleState(
-    settings: settings,
     versions: versions ?? this.versions,
     version: version,
     books: books,
     chapter: chapter,
-    selectedVerse: selectedVerse,
+    selection: selection,
     openings: openings,
     isLoading: isLoading,
     failure: failure,

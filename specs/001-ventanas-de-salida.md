@@ -92,7 +92,7 @@ En la Mac con M1 y un monitor externo PA278QV de 2560×1440, en modo release, el
 | CA-07 | Falló en la primera prueba manual y se corrigió. Con teclas simuladas en una compilación de depuración, el 5 y las flechas responden al abrir y al cerrar la salida. Prueba manual correcta |
 | CA-09 | Cumple. 145, 146, 148, 120, 133 y 130 MB, medidos cada 10 ciclos |
 
-Falta toda la lista de pasos en la Intel, incluidas las dos salidas a la vez.
+Falta toda la lista de pasos en la Intel, incluidas las dos salidas a la vez. Se hará en la prueba general del MVP.
 
 Limitaciones de `multiview_desktop` 2.1.0 en macOS, resueltas en el prototipo con código nativo (`OutputPlacer.swift`):
 

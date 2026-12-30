@@ -13,6 +13,12 @@ sealed class ProjectionCommand with _$ProjectionCommand {
     @Default(CommandOrigin.operator) CommandOrigin origin,
   }) = Project;
 
+  const factory replace({
+    required ProjectableContent content,
+    required String fragmentId,
+    @Default(CommandOrigin.operator) CommandOrigin origin,
+  }) = Replace;
+
   const factory next({@Default(CommandOrigin.operator) CommandOrigin origin}) =
       Next;
 

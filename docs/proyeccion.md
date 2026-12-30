@@ -37,6 +37,7 @@ El estado solo cambia con comandos:
 | Comando | Efecto |
 |---|---|
 | `Project` | Pone en vivo el fragmento indicado. Es lo que produce un clic |
+| `Replace` | Cambia el contenido en vivo sin cambiar el modo. Lo usa la Biblia al cambiar de versión |
 | `Next`, `Previous` | Pone en vivo el fragmento vecino, dentro del contenido que está en vivo |
 | `SetMode` | Cambia entre normal, negro y texto oculto |
 

@@ -79,32 +79,51 @@ void main() {
     });
   }
 
-  test('projects one verse at a time with citation and attribution', () {
+  test('CA-13 projects one verse at a time with only its short citation', () {
     final content = _chapter.toProjectable();
 
     expect(content.title, 'Juan 3 · ABC');
     expect(content.fragments, const [
-      Fragment(
-        id: 'verse-1',
-        text: 'Uno',
-        citation: 'Juan 3:1 · ABC',
-        attribution: '© Editorial',
-      ),
+      Fragment(id: 'verse-1', text: 'Uno', citation: 'Juan 3:1 · ABC'),
       Fragment(
         id: 'verse-2',
         text: 'Dos continúa',
         citation: 'Juan 3:2-3 · ABC',
-        attribution: '© Editorial',
       ),
     ]);
   });
 
   test('the service keeps the reference, never the text', () {
-    final reference = _chapter.serviceReference(2);
+    final reference = _chapter.serviceReference(3);
 
     expect(reference?.title, 'Juan 3:2-3 · ABC');
+    expect(reference?.origin.id, '1/JHN.3.2-3');
     expect(reference?.fragments, isEmpty);
-    expect(VerseId.tryParse(reference?.origin.id ?? ''), _chapter.verseId(2));
     expect(_chapter.serviceReference(9), isNull);
+  });
+
+  test('CA-08 finds the group that holds a verse', () {
+    expect(_chapter.verseWith(3)?.label, '2-3');
+    expect(_chapter.verseWith(4), isNull);
+  });
+
+  test('CA-05 the same chapter is recognized in any version', () {
+    bool isSame(String module, String id) =>
+        _chapter.isSameReadingAs(ContentOrigin(module: module, id: id));
+
+    expect(isSame('bible', '1/JHN.3'), isTrue);
+    expect(isSame('bible', '2/JHN.3'), isTrue);
+    expect(isSame('bible', '1/JHN.31'), isFalse);
+    expect(isSame('bible', '1/1JN.3'), isFalse);
+    expect(isSame('songs', '1/JHN.3'), isFalse);
+  });
+
+  test('CA-12 a verse id keeps its range, and the old ones still work', () {
+    for (final (text, last) in [('7/JHN.3.16', 16), ('7/JHN.3.16-18', 18)]) {
+      final id = VerseId.tryParse(text);
+      expect(id?.verse, 16);
+      expect(id?.lastVerse, last);
+      expect('$id', text);
+    }
   });
 }

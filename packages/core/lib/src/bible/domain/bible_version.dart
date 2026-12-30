@@ -11,4 +11,6 @@ abstract class BibleVersion with _$BibleVersion {
     @Default('') String publisher,
     @Default('') String copyright,
   }) = _BibleVersion;
+
+  static const defaultId = 'RVR1960';
 }

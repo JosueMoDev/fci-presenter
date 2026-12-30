@@ -16,6 +16,9 @@ class ProjectionNotifier extends Notifier<ProjectionState> {
   void project(ProjectableContent content, Fragment fragment) =>
       _apply(Project(content: content, fragmentId: fragment.id));
 
+  void replace(ProjectableContent content, String fragmentId) =>
+      _apply(Replace(content: content, fragmentId: fragmentId));
+
   void next() => _apply(const Next());
 
   void previous() => _apply(const Previous());

@@ -19,12 +19,12 @@ Contenido de cada pestaña:
 
 Reglas:
 
-- Un clic proyecta; en la Biblia, el clic derecho solo marca el versículo. Lo que está en vivo queda resaltado.
+- Un clic proyecta. En la Biblia, un doble clic agrega el versículo a Mi servicio; por eso el clic espera un cuarto de segundo. Lo que está en vivo queda resaltado.
 - Cada pestaña recuerda lo que tenía abierto. `Volver`, o un clic en la pestaña elegida, regresa a su lista.
 - Los números del teclado solo proyectan el contenido que está a la vista.
 - Cambiar de pestaña no cambia lo que está en vivo.
 - La pantalla del operador solo tiene vista previa si su salida está abierta.
-- El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están a un clic, siempre a la vista entre las flechas.
+- El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están en una franja fija encima del capítulo y nunca tapan el texto.
 - El color de acento es morado.
 - Tema oscuro, superficies planas, esquinas redondeadas y un solo color de acento.
 - Colores, íconos e identidad propios.

@@ -15,6 +15,12 @@ abstract class VerseText with _$VerseText {
     required String label,
     required String text,
   }) = _VerseText;
+
+  const new _();
+
+  int get lastVerse => int.tryParse(label.split('-').last) ?? verse;
+
+  bool covers(int number) => number >= verse && number <= lastVerse;
 }
 
 @freezed
@@ -60,22 +66,20 @@ abstract class BibleChapter with _$BibleChapter {
 
   String get title => '${book.name} $number';
 
-  VerseId verseId(int verse) => VerseId(
-    versionId: version.id,
-    bookId: book.id,
-    chapter: number,
-    verse: verse,
-  );
+  String get _reading => '${book.id}.$number';
+
+  bool isSameReadingAs(ContentOrigin origin) =>
+      origin.module == module && origin.id.split('/').last == _reading;
+
+  VerseText? verseWith(int number) =>
+      verses.where((part) => part.covers(number)).firstOrNull;
 
   String citation(String label) => '$title:$label · ${version.abbreviation}';
 
   List<VerseText> get verses => versesOf(blocks);
 
   ProjectableContent toProjectable() => ProjectableContent(
-    origin: ContentOrigin(
-      module: module,
-      id: '${version.id}/${book.id}.$number',
-    ),
+    origin: ContentOrigin(module: module, id: '${version.id}/$_reading'),
     title: '$title · ${version.abbreviation}',
     fragments: [
       for (final verse in verses)
@@ -83,16 +87,22 @@ abstract class BibleChapter with _$BibleChapter {
           id: fragmentId(verse.verse),
           text: verse.text,
           citation: citation(verse.label),
-          attribution: version.copyright.isEmpty ? null : version.copyright,
         ),
     ],
   );
 
   ProjectableContent? serviceReference(int verse) {
-    final found = verses.where((part) => part.verse == verse).firstOrNull;
+    final found = verseWith(verse);
     if (found == null) return null;
+    final id = VerseId(
+      versionId: version.id,
+      bookId: book.id,
+      chapter: number,
+      verse: found.verse,
+      lastVerse: found.lastVerse,
+    );
     return ProjectableContent(
-      origin: ContentOrigin(module: module, id: '${verseId(verse)}'),
+      origin: ContentOrigin(module: module, id: '$id'),
       title: citation(found.label),
       fragments: const [],
     );

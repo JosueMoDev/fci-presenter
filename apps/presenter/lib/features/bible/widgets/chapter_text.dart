@@ -4,24 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
 import 'package:presenter/design_system/reading_style.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/bible_state.dart';
+import 'package:presenter/features/bible/verse_clicks.dart';
 
 class ChapterText extends StatefulWidget {
   const new({
     required this.chapter,
     required this.opening,
-    required this.selectedVerse,
+    required this.selection,
     required this.liveFragmentId,
     required this.onProject,
-    required this.onSelect,
+    required this.onAdd,
     super.key,
   });
 
   final BibleChapter chapter;
   final int opening;
-  final int? selectedVerse;
+  final VerseSelection? selection;
   final String? liveFragmentId;
   final ValueChanged<int> onProject;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int> onAdd;
 
   @override
   State<ChapterText> createState() => _ChapterTextState();
@@ -43,6 +45,10 @@ class _ChapterTextState extends State<ChapterText> {
   };
   static const _indent = '\u2003';
 
+  late final _clicks = VerseClicks(
+    onClick: (verse) => widget.onProject(verse),
+    onDoubleClick: (verse) => widget.onAdd(verse),
+  );
   final _taps = <int, TapGestureRecognizer>{};
   final GlobalKey<State<StatefulWidget>> _title = GlobalKey();
   final GlobalKey<State<StatefulWidget>> _selectedBlock = GlobalKey();
@@ -56,16 +62,24 @@ class _ChapterTextState extends State<ChapterText> {
   @override
   void didUpdateWidget(ChapterText old) {
     super.didUpdateWidget(old);
+    if (old.chapter.title != widget.chapter.title) _clicks.cancel();
     if (old.opening != widget.opening) _showSelected();
   }
 
   @override
   void dispose() {
+    _clicks.cancel();
     for (final tap in _taps.values) {
       tap.dispose();
     }
     super.dispose();
   }
+
+  bool _isSelected(VerseText part) => switch (widget.selection) {
+    (:final first, :final last) =>
+      part.lastVerse >= first && part.verse <= last,
+    null => false,
+  };
 
   void _showSelected() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,7 +99,7 @@ class _ChapterTextState extends State<ChapterText> {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = widget.chapter.blocks.indexWhere(
-      (block) => block.verses.any((part) => part.verse == widget.selectedVerse),
+      (block) => block.verses.any(_isSelected),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,12 +140,10 @@ class _ChapterTextState extends State<ChapterText> {
 
   List<InlineSpan> _spansOf(VerseText part) {
     final isLive = widget.liveFragmentId == BibleChapter.fragmentId(part.verse);
-    final isSelected = widget.selectedVerse == part.verse;
+    final isSelected = _isSelected(part);
     final tap = _taps.putIfAbsent(
       part.verse,
-      () => TapGestureRecognizer()
-        ..onTap = (() => widget.onProject(part.verse))
-        ..onSecondaryTap = (() => widget.onSelect(part.verse)),
+      () => TapGestureRecognizer()..onTap = (() => _clicks.click(part.verse)),
     );
     return [
       TextSpan(

@@ -213,8 +213,8 @@ return $default(_that.verse,_that.label,_that.text);case _:
 /// @nodoc
 
 
-class _VerseText implements VerseText {
-  const _VerseText({required this.verse, required this.label, required this.text});
+class _VerseText extends VerseText {
+  const _VerseText({required this.verse, required this.label, required this.text}): super._();
   
 
 @override final  int verse;

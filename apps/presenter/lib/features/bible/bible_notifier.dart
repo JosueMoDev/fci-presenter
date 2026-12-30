@@ -13,6 +13,8 @@ final NotifierProvider<BibleNotifier, BibleState> bibleProvider =
     NotifierProvider(BibleNotifier.new);
 
 class BibleNotifier extends Notifier<BibleState> {
+  static const _firstBookId = 'GEN';
+
   int _lastRequest = 0;
   late Future<void> _ready;
 
@@ -26,7 +28,8 @@ class BibleNotifier extends Notifier<BibleState> {
     return const BibleState(isLoading: true);
   }
 
-  Future<void> reload() => _ready = _start();
+  Future<void> reload() =>
+      _ready = state.chapter == null ? _start() : _reopen();
 
   void showChapter() {
     final chapter = state.chapter;
@@ -34,30 +37,18 @@ class BibleNotifier extends Notifier<BibleState> {
     ref.read(openContentProvider.notifier).open(chapter.toProjectable());
   }
 
-  Future<void> useVersion(BibleVersion version) async {
-    final workspace = ref.read(workspaceProvider);
-    final isReading = workspace.content?.origin.module == BibleChapter.module;
-    final request = _begin();
-    if (!await _loadVersion(version, request)) return;
-    final shown = state.chapter;
-    if (shown == null) return;
-    final book = _bookWith(shown.book.id);
-    if (book == null || shown.number > book.chapterCount) return;
-    await _loadChapter(
-      book,
-      shown.number,
-      state.selectedVerse,
-      request,
-      from: workspace.section,
-      isReading: isReading,
-    );
+  Future<bool> useVersion(BibleVersion version) async {
+    final isReading =
+        ref.read(openContentProvider)?.origin.module == BibleChapter.module;
+    final isOpen = await _reopen(version);
+    return !isOpen || !isReading || _refreshLive();
   }
 
   Future<void> openChapter(BibleBook book, int number, {int? verse}) =>
       _loadChapter(
         book,
         number,
-        verse,
+        verse == null ? null : (first: verse, last: verse),
         _begin(),
         from: ref.read(workspaceProvider).section,
       );
@@ -93,7 +84,13 @@ class BibleNotifier extends Notifier<BibleState> {
       state = state.failed(BibleFailure.unavailable);
       return;
     }
-    await _loadChapter(book, id.chapter, id.verse, next, from: from);
+    await _loadChapter(
+      book,
+      id.chapter,
+      (first: id.verse, last: id.lastVerse),
+      next,
+      from: from,
+    );
   }
 
   Future<void> openNeighbor(int step) async {
@@ -118,7 +115,9 @@ class BibleNotifier extends Notifier<BibleState> {
   }
 
   void select(int verse) {
-    if (state.chapter != null) state = state.withSelected(verse);
+    final part = state.chapter?.verseWith(verse);
+    if (part == null) return;
+    state = state.withSelected((first: part.verse, last: part.lastVerse));
   }
 
   void project(int verse) {
@@ -133,51 +132,89 @@ class BibleNotifier extends Notifier<BibleState> {
 
   Future<void> _start() async {
     final request = _begin();
-    try {
-      final settings = await ref.read(bibleSettingsStoreProvider).load();
-      if (!_isCurrent(request)) return;
-      state = BibleState(settings: settings, isLoading: true);
-    } on Exception {
-      if (!_isCurrent(request)) return;
-    }
     final versions = await _wait(_source.versions(), request);
     if (versions == null) return;
     state = state.loaded(versions);
-    final version =
-        versions
-            .where((version) => version.id == state.settings.versionId)
-            .firstOrNull ??
-        versions.firstOrNull;
-    if (version != null) {
-      await _loadVersion(version, request);
+    for (final version in _defaultFirst(versions)) {
+      if (await _loadVersion(version, request) &&
+          await _openFirstChapter(request)) {
+        return;
+      }
+      if (!_isCurrent(request)) return;
     }
+  }
+
+  List<BibleVersion> _defaultFirst(List<BibleVersion> versions) => [
+    ...versions.where((version) => version.id == BibleVersion.defaultId),
+    ...versions.where((version) => version.id != BibleVersion.defaultId),
+  ];
+
+  Future<bool> _openFirstChapter(int request) async {
+    final book = _bookWith(_firstBookId);
+    return book != null &&
+        await _loadChapter(book, 1, null, request, from: LibrarySection.bible);
+  }
+
+  Future<bool> _reopen([BibleVersion? other]) async {
+    final version = other ?? state.version;
+    if (version == null) return false;
+    final request = _begin();
+    final workspace = ref.read(workspaceProvider);
+    if (!await _loadVersion(version, request)) return false;
+    final shown = state.chapter;
+    final book = shown == null ? null : _bookWith(shown.book.id);
+    if (shown == null || book == null) return false;
+    return await _loadChapter(
+      book,
+      shown.number,
+      state.selection,
+      request,
+      from: workspace.section,
+      isReading: workspace.content?.origin.module == BibleChapter.module,
+    );
+  }
+
+  bool _refreshLive() {
+    final chapter = state.chapter;
+    final live = ref.read(projectionProvider);
+    final content = live.liveContent;
+    final fragment = live.liveFragment;
+    if (chapter == null || content == null || fragment == null) return true;
+    if (!chapter.isSameReadingAs(content.origin)) return true;
+
+    final verse = BibleChapter.verseOf(fragment);
+    final found = verse == null ? null : chapter.verseWith(verse);
+    if (found == null) return false;
+    ref
+        .read(projectionProvider.notifier)
+        .replace(chapter.toProjectable(), BibleChapter.fragmentId(found.verse));
+    return true;
   }
 
   Future<bool> _loadVersion(BibleVersion version, int request) async {
     final books = await _wait(_source.books(version), request);
     if (books == null) return false;
     state = state.withVersion(version, books);
-    unawaited(_saveSettings(state.settings));
     return true;
   }
 
-  Future<void> _loadChapter(
+  Future<bool> _loadChapter(
     BibleBook book,
     int number,
-    int? verse,
+    VerseSelection? selection,
     int request, {
     required LibrarySection from,
     bool isReading = true,
   }) async {
     final version = state.version;
-    if (version == null) return;
+    if (version == null) return false;
     final openBefore = ref.read(workspaceProvider).opened[from];
     final chapter = await _wait(
       _source.chapter(version, book, number),
       request,
     );
-    if (chapter == null) return;
-    state = state.withChapter(chapter, verse);
+    if (chapter == null) return false;
+    state = state.withChapter(chapter, selection);
     final isUntouched = ref.read(workspaceProvider).opened[from] == openBefore;
     ref
         .read(workspaceProvider.notifier)
@@ -186,6 +223,7 @@ class BibleNotifier extends Notifier<BibleState> {
           from: from,
           isRevealed: isReading && isUntouched,
         );
+    return true;
   }
 
   Future<T?> _wait<T extends Object>(
@@ -201,14 +239,6 @@ class BibleNotifier extends Notifier<BibleState> {
       case Failure(:final reason):
         state = state.failed(reason);
         return null;
-    }
-  }
-
-  Future<void> _saveSettings(BibleSettings settings) async {
-    try {
-      await ref.read(bibleSettingsStoreProvider).save(settings);
-    } on Exception {
-      return;
     }
   }
 

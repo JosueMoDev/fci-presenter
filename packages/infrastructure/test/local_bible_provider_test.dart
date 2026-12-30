@@ -182,30 +182,46 @@ void main() {
     }
   });
 
-  test('every Bible in the app has all books, chapters and verses', () async {
+  test('CA-02 every Bible in the app has all books and chapters', () async {
     final folder = LocalBibleProvider(_Folder());
     final versions = _valueOf(await folder.versions());
     expect(versions.map((version) => version.id), contains('RVR1909'));
+    final chapterCounts = {
+      for (final book in _valueOf(await folder.books(versions.first)))
+        book.id: book.chapterCount,
+    };
+    expect(chapterCounts.keys, spanishBookNames.keys);
+    expect(chapterCounts.values.reduce((total, count) => total + count), 1189);
 
+    final missing = <String>[];
+    final countsByVersion = <String, Map<String, int>>{};
     for (final version in versions) {
-      final books = _valueOf(await folder.books(version));
-      expect(books, hasLength(66), reason: version.id);
-      expect(
-        books.fold(0, (total, book) => total + book.chapterCount),
-        1189,
-        reason: version.id,
-      );
-      for (final book in books) {
-        for (var number = 1; number <= book.chapterCount; number++) {
-          final chapter = _valueOf(await folder.chapter(version, book, number));
-          expect(chapter.verses, isNotEmpty, reason: chapter.title);
-          expect(
-            chapter.verses.every((verse) => verse.text.isNotEmpty),
-            isTrue,
-            reason: chapter.title,
-          );
+      final books = {
+        for (final book in _valueOf(await folder.books(version))) book.id: book,
+      };
+      countsByVersion[version.id] = {
+        for (final book in books.values) book.id: book.chapterCount,
+      };
+      for (final MapEntry(key: id, value: count) in chapterCounts.entries) {
+        final book = books[id];
+        for (var number = 1; number <= count; number++) {
+          final chapter = book == null
+              ? null
+              : await folder.chapter(version, book, number);
+          final isReadable = switch (chapter) {
+            Success(:final value) =>
+              value.verses.isNotEmpty &&
+                  value.verses.every((verse) => verse.text.isNotEmpty),
+            _ => false,
+          };
+          if (!isReadable) missing.add('${version.id} $id $number');
         }
       }
     }
+
+    expect(missing, isEmpty);
+    expect(countsByVersion, {
+      for (final version in versions) version.id: chapterCounts,
+    });
   });
 }

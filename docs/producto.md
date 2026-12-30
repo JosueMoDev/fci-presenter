@@ -65,10 +65,12 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Buscar por referencia, con abreviaturas y formatos comunes: `jn 3 16`, `Juan 3:16`, `1 co 13`.
 - Buscar por palabras, con la frase exacta primero.
 - Reina-Valera es la versión habitual. También NVI, NTV y las demás que estén disponibles.
-- Cambiar de versión sin perder el pasaje.
+- Abrir siempre en Génesis 1, en la RVR1960.
+- Cambiar de versión sin perder el pasaje. Si el versículo en vivo es del capítulo abierto, también cambia en pantalla.
 - Al abrir una referencia, mostrar el capítulo completo y ubicarse en el versículo buscado, sin proyectarlo.
 - Proyectar un versículo al hacer clic en él. Siempre uno a la vez, nunca varios juntos.
 - En pantalla sale el versículo con su cita y su versión: `Juan 3:16 · RVR1960`.
+- Agregar un versículo a Mi servicio con doble clic, sin proyectarlo. Los seguidos se juntan: `Génesis 1:1-5 · RVR1960`.
 
 ## Fondos y temas
 

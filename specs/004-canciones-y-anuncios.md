@@ -1,6 +1,6 @@
 # 004 - Canciones, anuncios y servicio
 
-Estado: **implementada, pendiente de revisión**
+Estado: **terminada el 2026-12-29**. Falta Intel, en la prueba general del MVP.
 
 ## Problema
 

@@ -55,7 +55,9 @@ class ServiceItemTile extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Text(
-            _isVerse ? 'Versículo' : lineCountLabel(content.fragments.length),
+            _verses == null
+                ? lineCountLabel(content.fragments.length)
+                : _verseCountLabel,
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -81,19 +83,33 @@ class ServiceItemTile extends ConsumerWidget {
     );
   }
 
-  bool get _isVerse => item.content.origin.module == BibleChapter.module;
+  VerseId? get _verses => item.content.origin.module == BibleChapter.module
+      ? VerseId.tryParse(item.content.origin.id)
+      : null;
+
+  String get _verseCountLabel {
+    final verses = _verses;
+    final count = verses == null ? 1 : verses.lastVerse - verses.verse + 1;
+    return count == 1 ? '1 versículo' : '$count versículos';
+  }
 
   bool _isLiveIn(ProjectionState state, ContentOrigin origin) {
     final live = state.liveContent;
     final fragment = state.liveFragment;
-    if (!_isVerse) return live?.origin == origin;
+    final verses = _verses;
+    if (verses == null) return live?.origin == origin;
     if (live == null || fragment == null) return false;
+    final verse = BibleChapter.verseOf(fragment);
     return live.origin.module == origin.module &&
-        '${live.origin.id}.${BibleChapter.verseOf(fragment)}' == origin.id;
+        live.origin.id ==
+            '${verses.versionId}/${verses.bookId}.${verses.chapter}' &&
+        verse != null &&
+        verse >= verses.verse &&
+        verse <= verses.lastVerse;
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
-    final verse = _isVerse ? VerseId.tryParse(item.content.origin.id) : null;
+    final verse = _verses;
     if (verse == null) {
       ref.read(openContentProvider.notifier).open(item.content);
       return;

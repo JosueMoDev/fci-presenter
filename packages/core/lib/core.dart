@@ -10,6 +10,7 @@ export 'src/bible/domain/bible_settings.dart';
 export 'src/bible/domain/bible_version.dart';
 export 'src/bible/domain/spanish_books.dart';
 export 'src/bible/domain/verse_id.dart';
+export 'src/bible/domain/verse_reference.dart';
 export 'src/bible/ports/bible_provider.dart';
 export 'src/bible/ports/bible_settings_store.dart';
 export 'src/projection/domain/command_origin.dart';

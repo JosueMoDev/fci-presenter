@@ -20,6 +20,12 @@ class FakeBible implements BibleProvider, BibleSettingsStore {
     abbreviation: 'XYZ',
     title: 'Otra versión',
   );
+  static const genesis = BibleBook(
+    id: 'GEN',
+    name: 'Génesis',
+    testament: Testament.old,
+    chapterCount: 50,
+  );
   static const mark = BibleBook(
     id: 'MRK',
     name: 'Marcos',
@@ -37,6 +43,9 @@ class FakeBible implements BibleProvider, BibleSettingsStore {
   final List<BibleVersion> available;
   BibleSettings settings;
   BibleFailure? failure;
+  final damaged = <String>{};
+  final omittedVerses = <String, Set<int>>{};
+  final versionsWithoutGroups = <String>{};
 
   List<Override> get overrides => [
     bibleSourceProvider.overrideWithValue(this),
@@ -72,14 +81,39 @@ class FakeBible implements BibleProvider, BibleSettingsStore {
 
   @override
   Future<Result<List<BibleBook>, BibleFailure>> books(BibleVersion version) =>
-      _answer(() => [mark, john]);
+      damaged.contains(version.id)
+      ? Future.value(const Failure(BibleFailure.unavailable))
+      : _answer(() => [genesis, mark, john]);
 
   @override
   Future<Result<BibleChapter, BibleFailure>> chapter(
     BibleVersion version,
     BibleBook book,
     int number,
-  ) => _answer(() => chapterOf(version, book, number));
+  ) => _answer(() {
+    final chapter = chapterOf(version, book, number);
+    final omitted = omittedVerses[version.id] ?? const {};
+    return chapter.copyWith(
+      blocks: [
+        for (final block in chapter.blocks)
+          block.copyWith(
+            verses: [
+              for (final part in block.verses)
+                if (!omitted.contains(part.verse))
+                  if (versionsWithoutGroups.contains(version.id))
+                    for (var n = part.verse; n <= part.lastVerse; n++)
+                      VerseText(
+                        verse: n,
+                        label: '$n',
+                        text: '${book.name} $number, texto $n.',
+                      )
+                  else
+                    part,
+            ],
+          ),
+      ],
+    );
+  });
 
   @override
   Future<Result<BibleMatches, BibleFailure>> search(

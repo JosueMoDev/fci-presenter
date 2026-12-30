@@ -92,11 +92,12 @@ extension ProjectionCommandPatterns on ProjectionCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Project value)?  project,TResult Function( Next value)?  next,TResult Function( Previous value)?  previous,TResult Function( SetMode value)?  setMode,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Project value)?  project,TResult Function( Replace value)?  replace,TResult Function( Next value)?  next,TResult Function( Previous value)?  previous,TResult Function( SetMode value)?  setMode,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case Project() when project != null:
-return project(_that);case Next() when next != null:
+return project(_that);case Replace() when replace != null:
+return replace(_that);case Next() when next != null:
 return next(_that);case Previous() when previous != null:
 return previous(_that);case SetMode() when setMode != null:
 return setMode(_that);case _:
@@ -117,11 +118,12 @@ return setMode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Project value)  project,required TResult Function( Next value)  next,required TResult Function( Previous value)  previous,required TResult Function( SetMode value)  setMode,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Project value)  project,required TResult Function( Replace value)  replace,required TResult Function( Next value)  next,required TResult Function( Previous value)  previous,required TResult Function( SetMode value)  setMode,}){
 final _that = this;
 switch (_that) {
 case Project():
-return project(_that);case Next():
+return project(_that);case Replace():
+return replace(_that);case Next():
 return next(_that);case Previous():
 return previous(_that);case SetMode():
 return setMode(_that);}
@@ -138,11 +140,12 @@ return setMode(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Project value)?  project,TResult? Function( Next value)?  next,TResult? Function( Previous value)?  previous,TResult? Function( SetMode value)?  setMode,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Project value)?  project,TResult? Function( Replace value)?  replace,TResult? Function( Next value)?  next,TResult? Function( Previous value)?  previous,TResult? Function( SetMode value)?  setMode,}){
 final _that = this;
 switch (_that) {
 case Project() when project != null:
-return project(_that);case Next() when next != null:
+return project(_that);case Replace() when replace != null:
+return replace(_that);case Next() when next != null:
 return next(_that);case Previous() when previous != null:
 return previous(_that);case SetMode() when setMode != null:
 return setMode(_that);case _:
@@ -162,10 +165,11 @@ return setMode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  project,TResult Function( CommandOrigin origin)?  next,TResult Function( CommandOrigin origin)?  previous,TResult Function( ProjectionMode mode,  CommandOrigin origin)?  setMode,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  project,TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  replace,TResult Function( CommandOrigin origin)?  next,TResult Function( CommandOrigin origin)?  previous,TResult Function( ProjectionMode mode,  CommandOrigin origin)?  setMode,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Project() when project != null:
-return project(_that.content,_that.fragmentId,_that.origin);case Next() when next != null:
+return project(_that.content,_that.fragmentId,_that.origin);case Replace() when replace != null:
+return replace(_that.content,_that.fragmentId,_that.origin);case Next() when next != null:
 return next(_that.origin);case Previous() when previous != null:
 return previous(_that.origin);case SetMode() when setMode != null:
 return setMode(_that.mode,_that.origin);case _:
@@ -186,10 +190,11 @@ return setMode(_that.mode,_that.origin);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)  project,required TResult Function( CommandOrigin origin)  next,required TResult Function( CommandOrigin origin)  previous,required TResult Function( ProjectionMode mode,  CommandOrigin origin)  setMode,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)  project,required TResult Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)  replace,required TResult Function( CommandOrigin origin)  next,required TResult Function( CommandOrigin origin)  previous,required TResult Function( ProjectionMode mode,  CommandOrigin origin)  setMode,}) {final _that = this;
 switch (_that) {
 case Project():
-return project(_that.content,_that.fragmentId,_that.origin);case Next():
+return project(_that.content,_that.fragmentId,_that.origin);case Replace():
+return replace(_that.content,_that.fragmentId,_that.origin);case Next():
 return next(_that.origin);case Previous():
 return previous(_that.origin);case SetMode():
 return setMode(_that.mode,_that.origin);}
@@ -206,10 +211,11 @@ return setMode(_that.mode,_that.origin);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  project,TResult? Function( CommandOrigin origin)?  next,TResult? Function( CommandOrigin origin)?  previous,TResult? Function( ProjectionMode mode,  CommandOrigin origin)?  setMode,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  project,TResult? Function( ProjectableContent content,  String fragmentId,  CommandOrigin origin)?  replace,TResult? Function( CommandOrigin origin)?  next,TResult? Function( CommandOrigin origin)?  previous,TResult? Function( ProjectionMode mode,  CommandOrigin origin)?  setMode,}) {final _that = this;
 switch (_that) {
 case Project() when project != null:
-return project(_that.content,_that.fragmentId,_that.origin);case Next() when next != null:
+return project(_that.content,_that.fragmentId,_that.origin);case Replace() when replace != null:
+return replace(_that.content,_that.fragmentId,_that.origin);case Next() when next != null:
 return next(_that.origin);case Previous() when previous != null:
 return previous(_that.origin);case SetMode() when setMode != null:
 return setMode(_that.mode,_that.origin);case _:
@@ -282,6 +288,87 @@ class _$ProjectCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? content = null,Object? fragmentId = null,Object? origin = null,}) {
   return _then(Project(
+content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as ProjectableContent,fragmentId: null == fragmentId ? _self.fragmentId : fragmentId // ignore: cast_nullable_to_non_nullable
+as String,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as CommandOrigin,
+  ));
+}
+
+/// Create a copy of ProjectionCommand
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ProjectableContentCopyWith<$Res> get content {
+  
+  return $ProjectableContentCopyWith<$Res>(_self.content, (value) {
+    return _then(_self.copyWith(content: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class Replace implements ProjectionCommand {
+  const Replace({required this.content, required this.fragmentId, this.origin = CommandOrigin.operator});
+  
+
+ final  ProjectableContent content;
+ final  String fragmentId;
+@override@JsonKey() final  CommandOrigin origin;
+
+/// Create a copy of ProjectionCommand
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ReplaceCopyWith<Replace> get copyWith => _$ReplaceCopyWithImpl<Replace>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Replace&&(identical(other.content, content) || other.content == content)&&(identical(other.fragmentId, fragmentId) || other.fragmentId == fragmentId)&&(identical(other.origin, origin) || other.origin == origin));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,content,fragmentId,origin);
+}
+
+@override
+String toString() {
+    return 'ProjectionCommand.replace(content: $content, fragmentId: $fragmentId, origin: $origin)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ReplaceCopyWith<$Res> implements $ProjectionCommandCopyWith<$Res> {
+  factory $ReplaceCopyWith(Replace value, $Res Function(Replace) _then) = _$ReplaceCopyWithImpl;
+@override @useResult
+$Res call({
+ ProjectableContent content, String fragmentId, CommandOrigin origin
+});
+
+
+$ProjectableContentCopyWith<$Res> get content;
+
+}
+/// @nodoc
+class _$ReplaceCopyWithImpl<$Res>
+    implements $ReplaceCopyWith<$Res> {
+  _$ReplaceCopyWithImpl(this._self, this._then);
+
+  final Replace _self;
+  final $Res Function(Replace) _then;
+
+/// Create a copy of ProjectionCommand
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? content = null,Object? fragmentId = null,Object? origin = null,}) {
+  return _then(Replace(
 content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as ProjectableContent,fragmentId: null == fragmentId ? _self.fragmentId : fragmentId // ignore: cast_nullable_to_non_nullable
 as String,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable

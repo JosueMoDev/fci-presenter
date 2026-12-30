@@ -8,9 +8,9 @@
 | `SongLine` | Número y texto. Se obtiene de la letra; no se edita por separado |
 | `Artist`, `Genre`, `Topic` | Muchos a muchos con `Song` |
 | `Announcement` | Título, texto y último día de vigencia. El tema visual llega con los temas |
-| `ServicePlan` | Fecha y elementos ordenados, que apuntan a una canción, un versículo o un anuncio |
+| `ServicePlan` | Fecha y elementos ordenados, que apuntan a una canción, uno o varios versículos seguidos, o un anuncio |
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
-| `BibleVersion` | desde archivos json en local|
+| `BibleVersion` | Viene de los archivos JSON de la app. No está en la base |
 | `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
 | `Theme` | Fondo, tipografía y composición |
 

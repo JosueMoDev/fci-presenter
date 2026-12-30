@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VerseId {
 
- String get versionId; String get bookId; int get chapter; int get verse;
+ String get versionId; String get bookId; int get chapter; int get verse; int get lastVerse;
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $VerseIdCopyWith<VerseId> get copyWith => _$VerseIdCopyWithImpl<VerseId>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as VerseId;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VerseId&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.bookId, _this.bookId) || other.bookId == _this.bookId)&&(identical(other.chapter, _this.chapter) || other.chapter == _this.chapter)&&(identical(other.verse, _this.verse) || other.verse == _this.verse));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VerseId&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.bookId, _this.bookId) || other.bookId == _this.bookId)&&(identical(other.chapter, _this.chapter) || other.chapter == _this.chapter)&&(identical(other.verse, _this.verse) || other.verse == _this.verse)&&(identical(other.lastVerse, _this.lastVerse) || other.lastVerse == _this.lastVerse));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VerseId;
-  return Object.hash(runtimeType,_this.versionId,_this.bookId,_this.chapter,_this.verse);
+  return Object.hash(runtimeType,_this.versionId,_this.bookId,_this.chapter,_this.verse,_this.lastVerse);
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $VerseIdCopyWith<$Res>  {
   factory $VerseIdCopyWith(VerseId value, $Res Function(VerseId) _then) = _$VerseIdCopyWithImpl;
 @useResult
 $Res call({
- String versionId, String bookId, int chapter, int verse
+ String versionId, String bookId, int chapter, int verse, int lastVerse
 });
 
 
@@ -63,12 +63,13 @@ class _$VerseIdCopyWithImpl<$Res>
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,}) {
   return _then(VerseId(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
 as String,bookId: null == bookId ? _self.bookId : bookId // ignore: cast_nullable_to_non_nullable
 as String,chapter: null == chapter ? _self.chapter : chapter // ignore: cast_nullable_to_non_nullable
 as int,verse: null == verse ? _self.verse : verse // ignore: cast_nullable_to_non_nullable
+as int,lastVerse: null == lastVerse ? _self.lastVerse : lastVerse // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -154,10 +155,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VerseId() when $default != null:
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
   return orElse();
 
 }
@@ -175,10 +176,10 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)  $default,) {final _that = this;
 switch (_that) {
 case _VerseId():
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +196,10 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String bookId,  int chapter,  int verse)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)?  $default,) {final _that = this;
 switch (_that) {
 case _VerseId() when $default != null:
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
   return null;
 
 }
@@ -210,13 +211,14 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse);case _:
 
 
 class _VerseId extends VerseId {
-  const _VerseId({required this.versionId, required this.bookId, required this.chapter, required this.verse}): super._();
+  const _VerseId({required this.versionId, required this.bookId, required this.chapter, required this.verse, required this.lastVerse}): super._();
   
 
 @override final  String versionId;
 @override final  String bookId;
 @override final  int chapter;
 @override final  int verse;
+@override final  int lastVerse;
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
@@ -228,13 +230,13 @@ _$VerseIdCopyWith<_VerseId> get copyWith => __$VerseIdCopyWithImpl<_VerseId>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VerseId&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.chapter, chapter) || other.chapter == chapter)&&(identical(other.verse, verse) || other.verse == verse));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VerseId&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.chapter, chapter) || other.chapter == chapter)&&(identical(other.verse, verse) || other.verse == verse)&&(identical(other.lastVerse, lastVerse) || other.lastVerse == lastVerse));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,versionId,bookId,chapter,verse);
+    return Object.hash(runtimeType,versionId,bookId,chapter,verse,lastVerse);
 }
 
 
@@ -246,7 +248,7 @@ abstract mixin class _$VerseIdCopyWith<$Res> implements $VerseIdCopyWith<$Res> {
   factory _$VerseIdCopyWith(_VerseId value, $Res Function(_VerseId) _then) = __$VerseIdCopyWithImpl;
 @override @useResult
 $Res call({
- String versionId, String bookId, int chapter, int verse
+ String versionId, String bookId, int chapter, int verse, int lastVerse
 });
 
 
@@ -263,12 +265,13 @@ class __$VerseIdCopyWithImpl<$Res>
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,}) {
   return _then(_VerseId(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
 as String,bookId: null == bookId ? _self.bookId : bookId // ignore: cast_nullable_to_non_nullable
 as String,chapter: null == chapter ? _self.chapter : chapter // ignore: cast_nullable_to_non_nullable
 as int,verse: null == verse ? _self.verse : verse // ignore: cast_nullable_to_non_nullable
+as int,lastVerse: null == lastVerse ? _self.lastVerse : lastVerse // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

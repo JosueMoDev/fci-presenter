@@ -41,7 +41,7 @@ Una sola base de código para todas las plataformas, en este orden:
 
 | Etapa | Plataformas | Compromiso |
 |---|---|---|
-| MVP | macOS en Intel y en Apple Silicon | Funciona igual en ambas. Un cambio no está terminado si no se probó en las dos |
+| MVP | macOS en Intel y en Apple Silicon | Funciona igual en ambas. Cada spec se prueba en Apple Silicon; antes de entregar el MVP se prueba todo en Intel, con el mismo ejecutable release copiado a esa Mac, sin instalar Flutter ni Xcode |
 | Siguiente | Windows y Linux | El código no usa nada exclusivo de macOS fuera de `packages/display` |
 | Después | Android e iOS | `core` e `infrastructure` se reutilizan; se adapta la interfaz |
 

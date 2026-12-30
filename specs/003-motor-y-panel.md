@@ -101,7 +101,7 @@ Reglas generales:
 
 - CA-16 se prueba con un campo de texto que existe solo en el test, porque la app todavía no tiene ninguno.
 - El 15 % de CA-19 es un valor inicial. Se confirma mirando la letra desde los asientos del fondo.
-- Se puede avanzar con las pruebas en la Mac con M1, pero la spec no se da por terminada hasta probarla también en la Intel.
+- Se prueba en la Mac con M1. La prueba en Intel queda para la prueba general del MVP.
 
 ## Fuera de alcance
 

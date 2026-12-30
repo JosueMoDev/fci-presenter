@@ -1,3 +1,4 @@
+import 'package:core/src/bible/domain/verse_reference.dart';
 import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 import 'package:core/src/service_plan/domain/service_item.dart';
@@ -20,8 +21,29 @@ abstract class ServicePlan with _$ServicePlan {
       if (item.section == section) item,
   ];
 
-  ServicePlan add(ProjectableContent content) =>
-      copyWith(items: [...items, ServiceItem.inItsSection(content)]);
+  ServicePlan add(ProjectableContent content) {
+    final others = <ServiceItem>[];
+    var added = content;
+    int? position;
+    for (final item in items) {
+      final joined = joinReferences(item.content, added);
+      if (joined == null) {
+        others.add(item);
+      } else {
+        position ??= others.length;
+        added = joined;
+      }
+    }
+    return copyWith(
+      items: others
+        ..insert(position ?? others.length, ServiceItem.inItsSection(added)),
+    );
+  }
+
+  ProjectableContent? holderOf(ProjectableContent reference) => items
+      .map((item) => item.content)
+      .where((content) => joinReferences(content, reference) == content)
+      .firstOrNull;
 
   ServicePlan removeAt(ServiceSection section, int index) =>
       _withSection(section, itemsIn(section)..removeAt(index));

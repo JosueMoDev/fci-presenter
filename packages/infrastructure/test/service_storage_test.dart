@@ -166,10 +166,10 @@ void main() {
     expect((await storage.servicePlan.load()).canRecover, isFalse);
   });
 
-  test('keeps the reference of a verse without its text', () async {
+  test('CA-12 keeps the reference of the verses without their text', () async {
     const verse = ProjectableContent(
-      origin: ContentOrigin(module: 'bible', id: '7/JHN.3.16'),
-      title: 'Juan 3:16 · ABC',
+      origin: ContentOrigin(module: 'bible', id: '7/JHN.3.16-18'),
+      title: 'Juan 3:16-18 · ABC',
       fragments: [],
     );
     await storage.servicePlan.saveItems([ServiceItem.inItsSection(verse)]);

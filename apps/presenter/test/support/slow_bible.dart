@@ -8,7 +8,6 @@ class SlowBible extends FakeBible {
   new() : super(settings: FakeBible.ready);
 
   final requested = <String>{};
-  final damaged = <String>{};
   final _gates = <String, Completer<void>>{};
 
   Completer<void> _gateOf(BibleVersion version) =>
@@ -24,9 +23,6 @@ class SlowBible extends FakeBible {
   ) async {
     requested.add(version.id);
     await _gateOf(version).future;
-    if (damaged.contains(version.id)) {
-      return const Failure(BibleFailure.unavailable);
-    }
     return await super.books(version);
   }
 }
