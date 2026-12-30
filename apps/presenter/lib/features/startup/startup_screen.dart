@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_name.dart';
-import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/startup/startup_notifier.dart';
-import 'package:presenter/features/startup/widgets/loading_flame.dart';
+import 'package:presenter/features/startup/widgets/flame_view.dart';
 
 class StartupScreen extends ConsumerStatefulWidget {
   const new({required this.child, super.key});
@@ -15,8 +14,6 @@ class StartupScreen extends ConsumerStatefulWidget {
 }
 
 class _StartupScreenState extends ConsumerState<StartupScreen> {
-  static const _fillTime = Duration(milliseconds: 400);
-
   bool _isOpen = false;
 
   @override
@@ -26,28 +23,10 @@ class _StartupScreenState extends ConsumerState<StartupScreen> {
     });
     if (_isOpen) return widget.child;
 
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: Spacing.medium,
-          children: [
-            TweenAnimationBuilder(
-              tween: Tween<double>(
-                begin: 0,
-                end: ref.watch(startupProvider).progress,
-              ),
-              duration: _fillTime,
-              onEnd: _openWhenFull,
-              builder: (_, progress, _) => LoadingFlame(progress: progress),
-            ),
-            const Text(
-              appName,
-              style: TextStyle(fontSize: 16, letterSpacing: 3),
-            ),
-          ],
-        ),
-      ),
+    return FlameView(
+      progress: ref.watch(startupProvider).progress,
+      label: appName,
+      onFilled: _openWhenFull,
     );
   }
 

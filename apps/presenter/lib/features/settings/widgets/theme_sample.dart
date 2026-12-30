@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/output_view.dart';
 
@@ -32,6 +33,7 @@ class ThemeSample extends ConsumerWidget {
         child: OutputView(
           state: _verse,
           background: ref.watch(outputBackgroundProvider),
+          image: ref.watch(backgroundImageProvider)?.image,
           theme: theme,
         ),
       ),

@@ -11,6 +11,7 @@ const _settings = AppSettings(
     placement: TextPlacement.left,
     hasShadow: true,
   ),
+  assetLocation: AssetLocation(path: '/usb', permission: 'abc'),
 );
 
 void main() {

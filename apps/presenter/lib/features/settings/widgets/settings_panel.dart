@@ -4,7 +4,9 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/assets/widgets/asset_folder_picker.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/settings/apply_settings.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/settings/widgets/default_version_picker.dart';
 import 'package:presenter/features/settings/widgets/theme_options.dart';
@@ -50,6 +52,17 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                 theme: _draft.theme,
                 onChanged: (theme) => _change(_draft.copyWith(theme: theme)),
               ),
+              const SizedBox(height: Spacing.medium),
+              const Divider(),
+              const SizedBox(height: Spacing.medium),
+              Text('Carpeta de imágenes', style: titleStyle),
+              const SizedBox(height: Spacing.medium),
+              AssetFolderPicker(
+                location: _draft.assetLocation,
+                isApplied: _draft.assetLocation == applied.assetLocation,
+                onChoose: (location) =>
+                    _change(_draft.copyWith(assetLocation: location)),
+              ),
             ],
           ),
         ),
@@ -78,25 +91,24 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
   }
 
   bool _isSame(AppSettings one, AppSettings other) =>
-      one.versionId == other.versionId && one.theme == other.theme;
+      one.versionId == other.versionId &&
+      one.theme == other.theme &&
+      one.assetLocation == other.assetLocation;
 
   void _change(AppSettings draft) => setState(() => _draft = draft);
 
   Future<void> _apply() async {
+    final next = _draft;
+    final previous = ref.read(settingsProvider);
+    final bible = ref.read(bibleProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    final isNewVersion =
-        _draft.versionId != ref.read(settingsProvider).versionId;
-    final saving = ref.read(settingsProvider.notifier).apply(_draft);
-    if (isNewVersion) {
-      unawaited(ref.read(bibleProvider.notifier).readIn(_draft.versionId));
+    final message = await applySettings(context, ref, next);
+    if (!mounted) return;
+    if (next.versionId != previous.versionId &&
+        ref.read(settingsProvider).versionId == next.versionId) {
+      unawaited(bible.readIn(next.versionId));
     }
-    if (await saving) return;
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text(
-          'No se pudieron guardar los ajustes. Valen hasta cerrar la app.',
-        ),
-      ),
-    );
+    if (message == null) return;
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

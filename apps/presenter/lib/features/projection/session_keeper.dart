@@ -4,11 +4,14 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 
 final Provider<SessionStore> sessionStoreProvider = Provider(
   (_) => throw UnimplementedError('SessionStore'),
 );
+
+const _imagePrefix = 'image:';
 
 Future<void> keepSession(ProviderContainer container) async {
   final store = container.read(sessionStoreProvider);
@@ -19,7 +22,7 @@ Future<void> keepSession(ProviderContainer container) async {
       await store.save(
         Session(
           projection: container.read(projectionProvider),
-          background: container.read(outputBackgroundProvider).name,
+          background: _backgroundOf(container),
         ),
       );
     } on Exception {
@@ -29,7 +32,15 @@ Future<void> keepSession(ProviderContainer container) async {
 
   container
     ..listen(projectionProvider, (_, _) => unawaited(save()))
-    ..listen(outputBackgroundProvider, (_, _) => unawaited(save()));
+    ..listen(outputBackgroundProvider, (_, _) => unawaited(save()))
+    ..listen(backgroundImageProvider, (_, _) => unawaited(save()));
+}
+
+String _backgroundOf(ProviderContainer container) {
+  final image = container.read(backgroundImageProvider);
+  return image == null
+      ? container.read(outputBackgroundProvider).name
+      : '$_imagePrefix${image.name}';
 }
 
 Future<void> _restore(ProviderContainer container, SessionStore store) async {
@@ -37,6 +48,11 @@ Future<void> _restore(ProviderContainer container, SessionStore store) async {
     final session = await store.load();
     if (session == null) return;
     container.read(projectionProvider.notifier).restore(session.projection);
+    if (session.background.startsWith(_imagePrefix)) {
+      container
+          .read(backgroundImageProvider.notifier)
+          .restore(session.background.substring(_imagePrefix.length));
+    }
     final background = OutputBackgroundStyle.values
         .asNameMap()[session.background];
     if (background != null) {

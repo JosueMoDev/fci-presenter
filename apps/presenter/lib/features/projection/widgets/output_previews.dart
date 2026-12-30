@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
@@ -9,6 +11,7 @@ class OutputPreviews extends StatelessWidget {
     required this.state,
     required this.outputs,
     this.background = OutputBackgroundStyle.purple,
+    this.image,
     this.theme = const ProjectionTheme(),
     super.key,
   });
@@ -18,6 +21,7 @@ class OutputPreviews extends StatelessWidget {
   final ProjectionState state;
   final List<Output> outputs;
   final OutputBackgroundStyle background;
+  final ui.Image? image;
   final ProjectionTheme theme;
 
   @override
@@ -44,7 +48,12 @@ class OutputPreviews extends StatelessWidget {
   Widget _preview(double aspectRatio) => Center(
     child: AspectRatio(
       aspectRatio: aspectRatio,
-      child: OutputView(state: state, background: background, theme: theme),
+      child: OutputView(
+        state: state,
+        background: background,
+        image: image,
+        theme: theme,
+      ),
     ),
   );
 }

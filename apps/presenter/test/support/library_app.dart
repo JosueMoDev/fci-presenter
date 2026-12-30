@@ -7,6 +7,7 @@ import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 
+import 'fake_assets.dart';
 import 'fake_bible.dart';
 import 'fake_display_gateway.dart';
 import 'fake_repositories.dart';
@@ -17,6 +18,7 @@ Future<void> pumpLibraryApp(
   FakeAnnouncementRepository? announcements,
   FakeServicePlanRepository? service,
   FakeBible? bible,
+  FakeAssets? assets,
   DateTime? now,
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -33,6 +35,7 @@ Future<void> pumpLibraryApp(
         announcementRepositoryProvider.overrideWithValue(
           announcements ?? FakeAnnouncementRepository(),
         ),
+        ...(assets ?? FakeAssets()).overrides,
         ...(bible ?? FakeBible()).overrides,
         if (now != null) clockProvider.overrideWithValue(() => now),
       ],

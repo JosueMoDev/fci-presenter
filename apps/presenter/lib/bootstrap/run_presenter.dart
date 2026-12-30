@@ -9,6 +9,8 @@ import 'package:presenter/bootstrap/library_path.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
+import 'package:presenter/features/assets/asset_folder_notifier.dart';
+import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
@@ -36,6 +38,10 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
       bibleSourceProvider.overrideWithValue(
         LocalBibleProvider(AssetBibleFiles(rootBundle)),
       ),
+      locationAccessProvider.overrideWithValue(const NativeLocationAccess()),
+      assetStoreProvider.overrideWithValue(
+        LocalAssetStore(const NativeLocationAccess()),
+      ),
       sessionStoreProvider.overrideWithValue(library.session),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = WindowDisplayGateway(
@@ -52,6 +58,7 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
 }
 
 void runPresenter(ProviderContainer container) {
+  container.read(assetFolderProvider);
   runOperatorApp(
     title: PresenterApp.title,
     app: UncontrolledProviderScope(

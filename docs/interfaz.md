@@ -7,7 +7,7 @@ Distribución en escritorio:
 | Zona | Contenido |
 |---|---|
 | Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos), Pantallas y Ajustes |
-| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente, y el fondo de proyección. Siempre visible |
+| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
 | Derecha, 60 % | Contenido de la pestaña elegida |
 
 Contenido de cada pestaña:
@@ -16,7 +16,7 @@ Contenido de cada pestaña:
 - **Biblia:** el buscador, los libros y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
 - **Pantallas:** las pantallas externas detectadas.
-- **Ajustes:** la versión de la Biblia por defecto y el tema de proyección, con un ejemplo. Nada cambia ni se guarda hasta pulsar Aplicar.
+- **Ajustes:** la versión de la Biblia por defecto, el tema de proyección, con un ejemplo, y la ubicación de la carpeta de imágenes. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
 

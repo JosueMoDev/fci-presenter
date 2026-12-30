@@ -1,0 +1,76 @@
+import 'dart:io';
+
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/spacing.dart';
+
+class ImageTile extends StatelessWidget {
+  const new({
+    required this.image,
+    required this.isInUse,
+    required this.onUse,
+    required this.onDelete,
+    super.key,
+  });
+
+  static const int _thumbnailWidth = 440;
+
+  final StoredImage image;
+  final bool isInUse;
+  final VoidCallback onUse;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.raised,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Spacing.controlRadius),
+      side: BorderSide(
+        width: 2,
+        color: isInUse ? AppColors.accent : AppColors.border,
+      ),
+    ),
+    child: InkWell(
+      onTap: onUse,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Image.file(
+              File(image.path),
+              cacheWidth: _thumbnailWidth,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  const Center(child: Text('No se puede abrir')),
+            ),
+          ),
+          Row(
+            children: [
+              const SizedBox(width: Spacing.small),
+              Expanded(
+                child: Text(
+                  image.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isInUse
+                    ? 'Está en uso. Elige otro fondo para borrarla'
+                    : 'Borrar',
+                onPressed: isInUse ? null : onDelete,
+                icon: const LineIcon(LineIcons.trash, size: 18),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}

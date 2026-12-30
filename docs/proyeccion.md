@@ -53,6 +53,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.
 - Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable y sin pasar de un tamaño máximo por renglón.
 - Entre el texto y su cita hay un espacio del 3 % de la altura de la pantalla.
+- Sobre una imagen, y solo mientras hay texto, va un degradado que mantiene el contraste en 4,5 a 1 o más.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Con una sola pantalla, la salida nunca tapa el panel del operador.
@@ -68,7 +69,7 @@ Son requisitos con prueba, no recomendaciones.
 | Memoria en una sesión de 3 horas | Se estabiliza; no crece de forma continua |
 
 - Los degradados se dibujan por código. No se guardan como imagen.
-- Al importar una imagen se crea una copia ajustada a las salidas. Nunca se proyecta la original.
+- Se guarda la imagen original y se carga en memoria reducida al tamaño de una pantalla 4K. Se prepara antes de mostrarse.
 - Solo permanecen en memoria el fondo actual y el siguiente.
 - Importar, leer Biblias, indexar y migrar se hace fuera del hilo de la interfaz.
 - Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.

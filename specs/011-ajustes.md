@@ -1,6 +1,6 @@
 # 011 - Ajustes
 
-Estado: **implementada el 2026-12-29, pendiente de probar en la app real**
+Estado: **terminada, probada en la app real el 2026-12-29**
 
 Incluye los temas de proyección, que tenían reservado el número 009. Ese número queda sin usar.
 

@@ -75,6 +75,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 ## Fondos y temas
 
 - Degradados y colores sólidos, dibujados por la app. Son la opción predeterminada.
+- Imágenes propias como fondo, con un degradado que mantiene legible el texto. La app las guarda en `fci/assets`, dentro de la ubicación elegida en Ajustes.
 - Imágenes propias del usuario.
 - Un solo tema para toda la proyección: letra, grosor, tamaño máximo, color, alineación y sombra. Se prueba en Ajustes y se proyecta al aplicarlo.
 - Más adelante, temas distintos por módulo o por elemento.

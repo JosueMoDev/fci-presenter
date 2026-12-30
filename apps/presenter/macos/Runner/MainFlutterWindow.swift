@@ -4,6 +4,7 @@ import multiview_desktop
 
 class MainFlutterWindow: NSWindow {
   private var outputPlacer: OutputPlacer?
+  private var folderAccess: FolderAccess?
 
   override func awakeFromNib() {
     let engine = FlutterEngine(
@@ -17,6 +18,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     outputPlacer = OutputPlacer(messenger: engine.binaryMessenger, operatorWindow: self)
+    folderAccess = FolderAccess(messenger: engine.binaryMessenger)
 
     super.awakeFromNib()
   }
