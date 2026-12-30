@@ -49,9 +49,9 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
       sessionStoreProvider.overrideWithValue(library.session),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = WindowDisplayGateway(
-          buildOutput: () => UncontrolledProviderScope(
+          buildOutput: (outputId) => UncontrolledProviderScope(
             container: ref.container,
-            child: const LiveOutput(),
+            child: LiveOutput(outputId: outputId),
           ),
         );
         ref.onDispose(gateway.dispose);

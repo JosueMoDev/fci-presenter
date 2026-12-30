@@ -88,7 +88,7 @@ void main() {
                   home: StartupScreen(child: ProjectionScreen()),
                 ),
               ),
-              Expanded(child: LiveOutput()),
+              Expanded(child: LiveOutput(outputId: 'monitor')),
             ],
           ),
         ),

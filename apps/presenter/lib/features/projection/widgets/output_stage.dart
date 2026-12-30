@@ -28,7 +28,9 @@ class OutputStage extends StatelessWidget {
         child: DeviceDrawing(
           device: output.device,
           aspectRatio: output.width / output.height,
-          child: isProjecting ? const _LiveScreen() : const _IdleScreen(),
+          child: isProjecting
+              ? _LiveScreen(outputId: output.id)
+              : const _IdleScreen(),
         ),
       ),
     ),
@@ -36,7 +38,9 @@ class OutputStage extends StatelessWidget {
 }
 
 class _LiveScreen extends ConsumerWidget {
-  const new();
+  const new({required this.outputId});
+
+  final String outputId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
@@ -44,6 +48,9 @@ class _LiveScreen extends ConsumerWidget {
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,
     theme: ref.watch(settingsProvider.select((settings) => settings.theme)),
+    textSize: ref.watch(
+      settingsProvider.select((settings) => settings.textSizeOf(outputId)),
+    ),
   );
 }
 

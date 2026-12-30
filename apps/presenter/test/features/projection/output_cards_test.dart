@@ -213,9 +213,9 @@ void main() {
       ),
     );
     final card = tester.getRect(outputCard('monitor'));
-    final button = tester.getRect(
-      inCard('monitor', find.bySubtype<ButtonStyleButton>()),
-    );
+    final buttons = inCard('monitor', find.bySubtype<ButtonStyleButton>());
+    final toggle = tester.getRect(buttons.first);
+    final textSize = tester.getRect(buttons.last);
 
     expect(card.left - panel.left, closeTo(24, _tolerance));
     expect(
@@ -226,8 +226,9 @@ void main() {
       tester.getSize(outputStage('monitor')).height,
       closeTo(216, _tolerance),
     );
-    expect(button.height, 38);
-    expect(button.left - card.left, closeTo(18, _tolerance));
-    expect(card.right - button.right, closeTo(18, _tolerance));
+    expect(toggle.height, 38);
+    expect(textSize.height, 38);
+    expect(toggle.left - card.left, closeTo(18, _tolerance));
+    expect(card.right - textSize.right, closeTo(18, _tolerance));
   });
 }

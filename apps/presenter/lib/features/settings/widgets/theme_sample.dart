@@ -10,7 +10,7 @@ class ThemeSample extends ConsumerWidget {
   const new({required this.theme, super.key});
 
   static const double aspectRatio = 16 / 9;
-  static const _verse = ProjectionState(
+  static const verse = ProjectionState(
     liveFragment: Fragment(
       id: 'sample',
       text:
@@ -29,7 +29,7 @@ class ThemeSample extends ConsumerWidget {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(Spacing.small),
       child: OutputView(
-        state: _verse,
+        state: verse,
         background: ref.watch(outputBackgroundProvider),
         image: ref.watch(backgroundImageProvider)?.image,
         theme: theme,

@@ -40,7 +40,7 @@ void main() {
         child: Column(
           children: [
             Expanded(flex: 4, child: sharing(const PresenterApp())),
-            Expanded(child: sharing(const LiveOutput())),
+            Expanded(child: sharing(const LiveOutput(outputId: 'monitor'))),
           ],
         ),
       ),

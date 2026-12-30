@@ -1,0 +1,47 @@
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/settings/settings_notifier.dart';
+import 'package:presenter/features/settings/widgets/theme_sample.dart';
+import 'package:presenter/features/themes/background_image_notifier.dart';
+import 'package:presenter/features/themes/output_background_notifier.dart';
+import 'package:presenter/output/output_view.dart';
+
+class TextSizeSample extends ConsumerWidget {
+  const new({required this.output, required this.size, super.key});
+
+  static const double _maxHeight = 320;
+
+  final Output output;
+  final OutputTextSize size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = ref.watch(projectionProvider);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: _maxHeight),
+      child: Center(
+        heightFactor: 1,
+        child: AspectRatio(
+          aspectRatio: output.width / output.height,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Spacing.small),
+            child: OutputView(
+              state: live.liveFragment == null
+                  ? ThemeSample.verse
+                  : live.copyWith(mode: ProjectionMode.normal),
+              background: ref.watch(outputBackgroundProvider),
+              image: ref.watch(backgroundImageProvider)?.image,
+              theme: ref.watch(
+                settingsProvider.select((settings) => settings.theme),
+              ),
+              textSize: size,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

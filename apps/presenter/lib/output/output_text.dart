@@ -7,11 +7,13 @@ class OutputText extends StatelessWidget {
   const new({
     required this.fragment,
     this.theme = const ProjectionTheme(),
+    this.textSize = OutputTextSize.normal,
     super.key,
   });
 
   final Fragment fragment;
   final ProjectionTheme theme;
+  final OutputTextSize textSize;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -35,6 +37,7 @@ class OutputText extends StatelessWidget {
       area: margin.deflateSize(screen),
       screenHeight: screen.height,
       theme: theme,
+      textSize: textSize,
     );
 
     return Padding(

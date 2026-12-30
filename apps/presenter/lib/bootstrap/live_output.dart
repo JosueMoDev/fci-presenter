@@ -7,7 +7,9 @@ import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/output_view.dart';
 
 class LiveOutput extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.outputId, super.key});
+
+  final String outputId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
@@ -15,5 +17,8 @@ class LiveOutput extends ConsumerWidget {
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,
     theme: ref.watch(settingsProvider.select((settings) => settings.theme)),
+    textSize: ref.watch(
+      settingsProvider.select((settings) => settings.textSizeOf(outputId)),
+    ),
   );
 }

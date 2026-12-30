@@ -45,6 +45,15 @@ class RenderFilledWrap extends RenderBox
   }
 
   @override
+  double computeMinIntrinsicHeight(double width) => _heightFor(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _heightFor(width);
+
+  double _heightFor(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
   Size computeDryLayout(BoxConstraints constraints) =>
       _arrange(constraints.maxWidth, ChildLayoutHelper.dryLayoutChild);
 

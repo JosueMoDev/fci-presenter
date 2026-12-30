@@ -125,7 +125,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: ProviderScope(
           overrides: bible.overrides,
-          child: const LiveOutput(),
+          child: const LiveOutput(outputId: 'monitor'),
         ),
       ),
     );

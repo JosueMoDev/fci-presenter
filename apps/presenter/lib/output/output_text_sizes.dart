@@ -13,6 +13,7 @@ class OutputTextSizes {
     required Size area,
     required double screenHeight,
     ProjectionTheme theme = const ProjectionTheme(),
+    OutputTextSize textSize = OutputTextSize.normal,
   }) {
     OutputTextSizes sizesFor(double textSize) => OutputTextSizes(
       text: textSize,
@@ -43,25 +44,55 @@ class OutputTextSizes {
           OutputStyle.scaleOf(theme.scale) /
           OutputStyle.lineHeight,
     );
-    if (fits(largest)) return largest;
+    final normal = fits(largest)
+        ? largest
+        : sizesFor(
+            _largestThat(
+              (size) => fits(sizesFor(size)),
+              from: 0,
+              to: largest.text,
+              precision: _precision,
+            ),
+          );
+    final resized = normal._times(textSize.factor);
+    if (textSize.factor <= 1 || fits(resized)) return resized;
+    return normal._times(
+      _largestThat(
+        (factor) => fits(normal._times(factor)),
+        from: 1,
+        to: textSize.factor,
+        precision: _factorPrecision,
+      ),
+    );
+  }
 
-    var fitting = 0.0;
-    var overflowing = largest.text;
-    while (overflowing - fitting > _precision) {
+  static const _factorPrecision = 0.001;
+  static const _precision = 0.1;
+
+  final double text;
+  final double reference;
+
+  OutputTextSizes _times(double factor) =>
+      OutputTextSizes(text: text * factor, reference: reference * factor);
+
+  static double _largestThat(
+    bool Function(double candidate) fits, {
+    required double from,
+    required double to,
+    required double precision,
+  }) {
+    var fitting = from;
+    var overflowing = to;
+    while (overflowing - fitting > precision) {
       final candidate = (fitting + overflowing) / 2;
-      if (fits(sizesFor(candidate))) {
+      if (fits(candidate)) {
         fitting = candidate;
       } else {
         overflowing = candidate;
       }
     }
-    return sizesFor(fitting);
+    return fitting;
   }
-
-  static const _precision = 0.1;
-
-  final double text;
-  final double reference;
 
   static Size _measure(
     String text,

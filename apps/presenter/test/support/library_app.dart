@@ -20,6 +20,7 @@ Future<void> pumpLibraryApp(
   FakeBible? bible,
   FakeAssets? assets,
   DateTime? now,
+  FakeDisplayGateway? gateway,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1400, 1400);
@@ -27,7 +28,9 @@ Future<void> pumpLibraryApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        displayGatewayProvider.overrideWithValue(FakeDisplayGateway()),
+        displayGatewayProvider.overrideWithValue(
+          gateway ?? FakeDisplayGateway(),
+        ),
         servicePlanRepositoryProvider.overrideWithValue(
           service ?? FakeServicePlanRepository(),
         ),

@@ -29,7 +29,7 @@ void main() {
       _channel,
       (call) async => call.method == 'displays' ? [_display('a')] : null,
     );
-    gateway = WindowDisplayGateway(buildOutput: SizedBox.shrink);
+    gateway = WindowDisplayGateway(buildOutput: (_) => const SizedBox());
   });
 
   tearDown(() {

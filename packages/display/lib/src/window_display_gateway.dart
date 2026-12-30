@@ -16,7 +16,7 @@ class WindowDisplayGateway implements DisplayGateway {
   static const _channel = MethodChannel('display/outputs');
   static const _openTimeout = Duration(seconds: 5);
 
-  final Widget Function() _buildOutput;
+  final Widget Function(String outputId) _buildOutput;
   final Map<String, int> _windowIds = {};
 
   late final StreamController<List<Output>> _outputs = StreamController(
@@ -30,7 +30,7 @@ class WindowDisplayGateway implements DisplayGateway {
   Future<bool> open(String outputId) => _succeeds(() async {
     if (_windowIds.containsKey(outputId)) return;
     final focusToRestore = operatorFocus();
-    final windowId = await _createWindow();
+    final windowId = await _createWindow(outputId);
     _windowIds[outputId] = windowId;
     try {
       await _channel.invokeMethod<void>('present', {
@@ -54,13 +54,13 @@ class WindowDisplayGateway implements DisplayGateway {
     unawaited(_outputs.close());
   }
 
-  Future<int> _createWindow() async {
+  Future<int> _createWindow(String outputId) async {
     final created = Completer<int>();
     unawaited(
       openWindow(
         (_, windowId) {
           if (!created.isCompleted) created.complete(windowId);
-          return _buildOutput();
+          return _buildOutput(outputId);
         },
         options: const WindowOptions(
           title: 'Salida',

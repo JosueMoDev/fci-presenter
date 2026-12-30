@@ -66,6 +66,11 @@ class LivePanel extends ConsumerWidget {
                       theme: ref.watch(
                         settingsProvider.select((settings) => settings.theme),
                       ),
+                      textSizes: ref.watch(
+                        settingsProvider.select(
+                          (settings) => settings.outputTextSizes,
+                        ),
+                      ),
                     ),
                   ),
                 ),

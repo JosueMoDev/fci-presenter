@@ -1,6 +1,7 @@
 import 'package:core/src/assets/domain/asset_location.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
 import 'package:core/src/settings/domain/appearance.dart';
+import 'package:core/src/settings/domain/output_text_size.dart';
 import 'package:core/src/settings/domain/projection_theme.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -13,6 +14,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(ProjectionTheme()) ProjectionTheme theme,
     AssetLocation? assetLocation,
     @Default(Appearance.system) Appearance appearance,
+    @Default(<String, OutputTextSize>{})
+    Map<String, OutputTextSize> outputTextSizes,
   }) = _AppSettings;
 
   const new _();
@@ -29,14 +32,28 @@ abstract class AppSettings with _$AppSettings {
     assetLocation: AssetLocation.tryFromJson(json['assetLocation']),
     appearance:
         Appearance.values.asNameMap()[json['appearance']] ?? Appearance.system,
+    outputTextSizes: _textSizesFrom(json['outputTextSizes']),
   );
 
   String get versionId => defaultVersionId ?? BibleVersion.defaultId;
+
+  OutputTextSize textSizeOf(String outputId) =>
+      outputTextSizes[outputId] ?? OutputTextSize.normal;
 
   Map<String, Object?> toJson() => {
     'defaultVersionId': defaultVersionId,
     'theme': theme.toJson(),
     'assetLocation': assetLocation?.toJson(),
     'appearance': appearance.name,
+    'outputTextSizes': {
+      for (final MapEntry(key: id, value: size) in outputTextSizes.entries)
+        id: size.percent,
+    },
+  };
+
+  static Map<String, OutputTextSize> _textSizesFrom(Object? json) => {
+    if (json is Map<String, Object?>)
+      for (final MapEntry(key: id, value: percent) in json.entries)
+        id: ?OutputTextSize.tryFromPercent(percent),
   };
 }

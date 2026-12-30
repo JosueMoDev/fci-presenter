@@ -26,7 +26,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Con el teclado puede pasar al fragmento anterior o al siguiente.
 - Al escribir el número de una línea, esa línea se proyecta. Si el número puede ser el inicio de otro mayor, espera `Enter`.
 - Ocultar el texto dejando el fondo, y limpiar: quitar lo que está en vivo y volver al inicio, sin borrar nada guardado.
-- Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo.
+- Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo; solo puede variar el tamaño del texto.
 - Las pantallas se conectan a la computadora y la app las detecta. Solo se ofrecen las externas: la pantalla integrada de una laptop no se usa para proyectar. No se proyecta por navegador, enlace ni código QR.
 - La salida se adapta a cualquier tamaño, resolución, proporción y tasa de refresco.
 - La interfaz del operador se adapta a escritorio, tablet y teléfono.
@@ -78,6 +78,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Imágenes propias como fondo, con un degradado que mantiene legible el texto. La app las guarda en `fci/assets`, dentro de la ubicación elegida en Ajustes.
 - Imágenes propias del usuario.
 - Un solo tema para toda la proyección: letra, grosor, tamaño máximo, color, alineación y sombra. Se prueba en Ajustes y se proyecta al aplicarlo.
+- En cada pantalla se puede ajustar el tamaño del texto, del 70 al 130 %, sin cambiar las demás ni cortarlo.
 - Más adelante, temas distintos por módulo o por elemento.
 
 ## Mi servicio

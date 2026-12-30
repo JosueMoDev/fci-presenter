@@ -1,11 +1,13 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/filled_wrap.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/connection_icon.dart';
 import 'package:presenter/features/projection/widgets/output_stage.dart';
 import 'package:presenter/features/projection/widgets/output_status.dart';
 import 'package:presenter/features/projection/widgets/output_toggle.dart';
+import 'package:presenter/features/projection/widgets/text_size_button.dart';
 
 class OutputCard extends StatelessWidget {
   new({required this.output, required this.isProjecting})
@@ -122,9 +124,12 @@ class OutputCard extends StatelessWidget {
         ],
         const SizedBox(height: Spacing.medium),
         const Spacer(),
-        SizedBox(
-          width: double.infinity,
-          child: OutputToggle(output: output),
+        FilledWrap(
+          spacing: Spacing.small,
+          children: [
+            OutputToggle(output: output),
+            TextSizeButton(output: output),
+          ],
         ),
       ],
     );

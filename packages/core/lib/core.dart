@@ -38,6 +38,7 @@ export 'src/service_plan/domain/service_section.dart';
 export 'src/service_plan/ports/service_plan_repository.dart';
 export 'src/settings/domain/app_settings.dart';
 export 'src/settings/domain/appearance.dart';
+export 'src/settings/domain/output_text_size.dart';
 export 'src/settings/domain/projection_theme.dart';
 export 'src/settings/ports/settings_store.dart';
 export 'src/shared/projectable_lines.dart';

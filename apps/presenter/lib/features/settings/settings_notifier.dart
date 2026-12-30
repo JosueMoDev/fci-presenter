@@ -28,7 +28,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
   }
 
-  Future<bool> apply(AppSettings settings) async {
+  Future<bool> apply(AppSettings settings) =>
+      _change(settings.copyWith(outputTextSizes: state.outputTextSizes));
+
+  Future<bool> resizeText(String outputId, OutputTextSize size) => _change(
+    state.copyWith(outputTextSizes: {...state.outputTextSizes, outputId: size}),
+  );
+
+  Future<bool> _change(AppSettings settings) async {
     state = settings;
     try {
       await ref.read(settingsStoreProvider).save(settings);
