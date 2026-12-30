@@ -111,8 +111,22 @@ final class OutputPlacer {
         "height": Int(screen.frame.height * screen.backingScaleFactor),
         "hasOperator": screen == operatorWindow?.screen,
         "isBuiltIn": CGDisplayIsBuiltin(displayNumber(screen)) != 0,
+        "vendor": Int(CGDisplayVendorNumber(displayNumber(screen))),
+        "isTablet": isSidecar(screen),
+        "connection": connection(screen) ?? "",
       ]
     }
+  }
+
+  private func isSidecar(_ screen: NSScreen) -> Bool {
+    screen.localizedName.contains("Sidecar")
+  }
+
+  private func connection(_ screen: NSScreen) -> String? {
+    if isSidecar(screen) { return "sidecar" }
+    if WiredDisplays.contains(displayNumber(screen)) { return "cable" }
+    if screen.localizedName.contains("AirPlay") { return "airPlay" }
+    return nil
   }
 
   private func displayNumber(_ screen: NSScreen) -> CGDirectDisplayID {

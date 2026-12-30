@@ -1,0 +1,1 @@
+enum OutputDevice { monitor, tablet }

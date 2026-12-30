@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:display/src/display_brands.dart';
 
 List<Output> externalOutputsFromJson(Object? json) => [
   if (json is List<Object?>)
@@ -17,5 +18,10 @@ List<Output> externalOutputsFromJson(Object? json) => [
           width: width,
           height: height,
           hasOperator: hasOperator,
+          brand: brandOf(item['vendor']),
+          connection: OutputConnection.values.asNameMap()[item['connection']],
+          device: item['isTablet'] == true
+              ? OutputDevice.tablet
+              : OutputDevice.monitor,
         ),
 ];

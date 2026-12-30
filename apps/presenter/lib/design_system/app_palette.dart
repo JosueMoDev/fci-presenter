@@ -14,6 +14,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.accent,
     required this.onAccent,
     required this.accentSurface,
+    required this.positive,
   });
 
   static const dark = AppPalette(
@@ -27,6 +28,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     accent: AppColors.accent,
     onAccent: AppColors.onAccent,
     accentSurface: AppColors.accentSurface,
+    positive: AppColors.positive,
   );
 
   static const light = AppPalette(
@@ -40,6 +42,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     accent: Color(0xFF6B46C1),
     onAccent: Color(0xFFFFFFFF),
     accentSurface: Color(0xFFEAE2F7),
+    positive: Color(0xFF1F6B4A),
   );
 
   final Color background;
@@ -52,6 +55,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color accent;
   final Color onAccent;
   final Color accentSurface;
+  final Color positive;
 
   @override
   AppPalette copyWith() => this;

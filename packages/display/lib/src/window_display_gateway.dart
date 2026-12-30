@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:display/src/operator_focus.dart';
 import 'package:display/src/output_json.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -28,7 +29,7 @@ class WindowDisplayGateway implements DisplayGateway {
   @override
   Future<bool> open(String outputId) => _succeeds(() async {
     if (_windowIds.containsKey(outputId)) return;
-    final operatorFocus = FocusManager.instance.primaryFocus;
+    final focusToRestore = operatorFocus();
     final windowId = await _createWindow();
     _windowIds[outputId] = windowId;
     try {
@@ -41,7 +42,7 @@ class WindowDisplayGateway implements DisplayGateway {
       rethrow;
     }
     await SchedulerBinding.instance.endOfFrame;
-    operatorFocus?.requestFocus();
+    focusToRestore?.requestFocus();
   });
 
   @override

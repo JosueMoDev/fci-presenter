@@ -15,7 +15,7 @@ Contenido de cada pestaña:
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
-- **Pantallas:** las pantallas externas detectadas.
+- **Pantallas:** una tarjeta por pantalla externa detectada, con un dibujo del dispositivo que muestra lo que proyecta, su marca, su resolución y su botón. Dos por fila.
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
@@ -30,7 +30,7 @@ Reglas:
 - Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
 - En un grupo de opciones, la elegida lleva borde morado y fondo morado suave.
 - Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Solo los de Letra y Grosor, en Ajustes, son más altos.
-- Superficies planas, esquinas redondeadas y un solo color de acento.
+- Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica que una pantalla está proyectando.
 - Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.
 - Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.

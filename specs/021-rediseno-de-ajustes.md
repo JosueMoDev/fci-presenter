@@ -1,6 +1,6 @@
 # 021 - Rediseño de Ajustes
 
-Estado: **implementada, pendiente de probar en la app real**
+Estado: **terminada el 2026-12-30**
 
 Cambia la presentación de la pestaña de las specs 011, 012 y 015. Lo que hace cada ajuste sigue igual, salvo dos opciones que se reemplazan: el amarillo por lila, y la alineación a la izquierda por texto justificado.
 

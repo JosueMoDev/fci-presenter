@@ -39,8 +39,8 @@ void main() {
     expect(find.text('Monitor del operador'), findsOneWidget);
     expect(find.text('Proyector'), findsNWidgets(2));
     expect(find.byType(OutputView), findsOneWidget);
-    expect(find.text('Abrir en ventana pequeña'), findsOneWidget);
-    expect(find.text('Abrir salida'), findsOneWidget);
+    expect(find.text('Proyectar en ventana pequeña'), findsOneWidget);
+    expect(find.text('Proyectar'), findsOneWidget);
   });
 
   testWidgets('asks for an external screen when there is none', (tester) async {
@@ -55,14 +55,14 @@ void main() {
   testWidgets('opens and closes the chosen output', (tester) async {
     final gateway = await _pumpWithOutputs(tester);
 
-    await tapOn(tester, find.text('Abrir salida'));
+    await tapOn(tester, find.text('Proyectar'));
     await tester.pump();
     expect(gateway.calls, ['open projector']);
 
-    await tapOn(tester, find.text('Cerrar salida'));
+    await tapOn(tester, find.text('Dejar de proyectar'));
     await tester.pump();
     expect(gateway.calls, ['open projector', 'close projector']);
-    expect(find.text('Abrir salida'), findsOneWidget);
+    expect(find.text('Proyectar'), findsOneWidget);
   });
 
   testWidgets('tells the operator when an output cannot be opened', (
@@ -71,16 +71,16 @@ void main() {
     final gateway = await _pumpWithOutputs(tester);
     gateway.succeeds = false;
 
-    await tapOn(tester, find.text('Abrir salida'));
+    await tapOn(tester, find.text('Proyectar'));
     await tester.pump();
 
     expect(find.textContaining('No se pudo'), findsOneWidget);
-    expect(find.text('Abrir salida'), findsOneWidget);
+    expect(find.text('Proyectar'), findsOneWidget);
   });
 
   testWidgets('disconnecting an output keeps what is live', (tester) async {
     final gateway = await _pumpWithOutputs(tester);
-    await tapOn(tester, find.text('Abrir salida'));
+    await tapOn(tester, find.text('Proyectar'));
     await openSection(tester, 'songs');
     await tapOn(tester, lineTile(2));
     final before = shownState(tester);
@@ -92,7 +92,7 @@ void main() {
 
     gateway.connect([_operatorMonitor, _projector]);
     await openSection(tester, 'outputs');
-    expect(find.text('Cerrar salida'), findsOneWidget);
+    expect(find.text('Dejar de proyectar'), findsOneWidget);
   });
 
   testWidgets('the keyboard still works after opening an output', (
@@ -103,7 +103,7 @@ void main() {
     await tapOn(tester, lineTile(2));
     await openSection(tester, 'outputs');
 
-    await tapOn(tester, find.text('Abrir salida'));
+    await tapOn(tester, find.text('Proyectar'));
     await press(tester, LogicalKeyboardKey.arrowDown);
 
     expect(liveText(tester), 'Doce, texto 3');

@@ -17,7 +17,11 @@ const _song = Song(
   title: 'Comprobación',
   lyrics: 'Primera línea\n\nSegunda línea',
 );
-const _cycles = 10;
+const _cycles = 50;
+const _cyclesPerReport = 10;
+const int _bytesPerMegabyte = 1024 * 1024;
+const _maxSearchTime = Duration(seconds: 30);
+const _maxCloseTime = Duration(seconds: 2);
 const _maxFrameTime = Duration(milliseconds: 100);
 
 Future<void> main() async {
@@ -28,7 +32,7 @@ Future<void> main() async {
   await runPresenter(container);
   final check = _RealOutputsCheck(container);
   try {
-    await check.run().timeout(const Duration(minutes: 2));
+    await check.run().timeout(const Duration(minutes: 6));
   } on Object catch (error) {
     check.expect('la prueba termina sin errores ($error)', isMet: false);
   }
@@ -51,16 +55,34 @@ class _RealOutputsCheck {
   }
 
   Future<void> run() async {
-    await _pause(const Duration(seconds: 3));
-    final external = _outputs.connected;
+    final external = await _waitForOutputs();
+    stdout.writeln('Pantallas externas: ${external.length}');
     expect('hay una pantalla externa conectada', isMet: external.isNotEmpty);
     for (final output in external) {
       await _checkOutput(output);
     }
+    if (external.length > 1) await _checkTogether(external);
+  }
+
+  Future<List<Output>> _waitForOutputs() async {
+    final subscription = _container.listen(outputsProvider, (_, _) {});
+    stdout.writeln('Buscando pantallas externas…');
+    final watch = Stopwatch()..start();
+    while (_outputs.connected.isEmpty && watch.elapsed < _maxSearchTime) {
+      await _pause(const Duration(milliseconds: 500));
+    }
+    await _pause(const Duration(seconds: 3));
+    subscription.close();
+    return _outputs.connected;
   }
 
   Future<void> _checkOutput(Output output) async {
-    stdout.writeln('--- ${output.name} ${output.width}×${output.height}');
+    stdout.writeln(
+      '--- ${output.name} ${output.width}×${output.height} '
+      '| marca: ${output.brand ?? 'desconocida'} '
+      '| conexión: ${output.connection?.name ?? 'desconocida'} '
+      '| dispositivo: ${output.device.name}',
+    );
     final focusBefore = FocusManager.instance.primaryFocus;
 
     await _toggle(output);
@@ -68,10 +90,21 @@ class _RealOutputsCheck {
     expect('la salida se abre', isMet: view != null && !_outputs.hasFailed);
     if (view == null) return;
 
+    final focusAfter = FocusManager.instance.primaryFocus;
+    final wasActive = focusBefore != FocusManager.instance.rootScope;
+    final keepsKeyboard = wasActive
+        ? focusAfter == focusBefore
+        : _isInOperatorPanel(focusAfter, outputView: view.element);
     expect(
-      'el panel conserva el teclado',
-      isMet: FocusManager.instance.primaryFocus == focusBefore,
+      'el panel conserva el teclado '
+      '(app al frente: ${wasActive ? 'sí' : 'no'})',
+      isMet: keepsKeyboard,
     );
+    if (!keepsKeyboard) {
+      stdout
+        ..writeln('      antes: ${_describeFocus(focusBefore)}')
+        ..writeln('      después: ${_describeFocus(focusAfter)}');
+    }
     if (!output.hasOperator) {
       final size = View.of(view.element).physicalSize;
       expect(
@@ -85,19 +118,87 @@ class _RealOutputsCheck {
     await _checkProjection();
 
     await _toggle(output);
-    expect('la salida se cierra', isMet: _openView() == null);
+    await _expectOpenCount('la salida se cierra', 0);
 
-    for (var cycle = 0; cycle < _cycles; cycle++) {
+    var failures = 0;
+    for (var cycle = 1; cycle <= _cycles; cycle++) {
       await _toggle(output);
+      if (_outputs.hasFailed) failures++;
+      await _toggle(output);
+      if (_outputs.hasFailed) failures++;
+      if (cycle % _cyclesPerReport == 0) {
+        final memory = ProcessInfo.currentRss ~/ _bytesPerMegabyte;
+        stdout.writeln('      ciclo $cycle de $_cycles · $memory MB');
+      }
+    }
+    expect(
+      'abre y cierra $_cycles veces más ($failures errores)',
+      isMet: failures == 0,
+    );
+    await _expectOpenCount('no queda ninguna salida abierta', 0);
+  }
+
+  Future<void> _checkTogether(List<Output> outputs) async {
+    stdout.writeln('--- ${outputs.length} pantallas a la vez');
+    for (final output in outputs) {
       await _toggle(output);
     }
     expect(
-      'abre y cierra $_cycles veces más',
-      isMet: _openView() == null && !_outputs.hasFailed,
+      'todas las salidas se abren',
+      isMet: _openViews().length == outputs.length && !_outputs.hasFailed,
+    );
+    await _checkProjection(openCount: outputs.length);
+
+    await _toggle(outputs.first);
+    await _expectOpenCount('se cierra solo una', outputs.length - 1);
+    expect(
+      'al cerrar una, las demás siguen con lo que está en vivo',
+      isMet: _showsLive(outputs.length - 1),
+    );
+    for (final output in outputs.skip(1)) {
+      await _toggle(output);
+    }
+    await _expectOpenCount('todas las salidas se cierran', 0);
+  }
+
+  Future<void> _expectOpenCount(String description, int count) async {
+    final watch = Stopwatch()..start();
+    while (_openViews().length != count && watch.elapsed < _maxCloseTime) {
+      await _pause(const Duration(milliseconds: 50));
+    }
+    final open = _openViews().length;
+    final views = WidgetsBinding.instance.platformDispatcher.views.length;
+    expect(
+      '$description (espera extra: ${watch.elapsedMilliseconds} ms, '
+      'salidas: $open, vistas del motor: $views)',
+      isMet: open == count,
     );
   }
 
-  Future<void> _checkProjection() async {
+  bool _isInOperatorPanel(FocusNode? node, {required Element outputView}) {
+    final context = node?.context;
+    if (context == null) return false;
+    final viewId = View.maybeOf(context)?.viewId;
+    return viewId != null && viewId != View.of(outputView).viewId;
+  }
+
+  String _describeFocus(FocusNode? node) {
+    final context = node?.context;
+    final isInOutput =
+        context?.findAncestorWidgetOfExactType<LiveOutput>() != null;
+    final viewId = context == null ? null : View.maybeOf(context)?.viewId;
+    return '${node?.debugLabel ?? node.runtimeType} '
+        '| vista: $viewId | en una salida: $isInOutput';
+  }
+
+  bool _showsLive(int openCount) {
+    final live = _container.read(projectionProvider);
+    final views = _openViews();
+    return views.length == openCount &&
+        views.every((view) => view.widget.state == live);
+  }
+
+  Future<void> _checkProjection({int openCount = 1}) async {
     final projection = _container.read(projectionProvider.notifier);
     final content = _song.toProjectable();
     final actions = <String, VoidCallback>{
@@ -115,9 +216,7 @@ class _RealOutputsCheck {
       watch.stop();
       expect(
         '$description en ${watch.elapsedMilliseconds} ms',
-        isMet:
-            _openView()?.widget.state == _container.read(projectionProvider) &&
-            watch.elapsed < _maxFrameTime,
+        isMet: _showsLive(openCount) && watch.elapsed < _maxFrameTime,
       );
       await _pause(const Duration(milliseconds: 700));
     }
@@ -130,12 +229,14 @@ class _RealOutputsCheck {
 
   Future<void> _pause(Duration duration) => Future<void>.delayed(duration);
 
-  _OutputElement? _openView() {
-    _OutputElement? found;
+  _OutputElement? _openView() => _openViews().firstOrNull;
+
+  List<_OutputElement> _openViews() {
+    final found = <_OutputElement>[];
     void visit(Element element, {required bool isInOutput}) {
       final widget = element.widget;
       if (isInOutput && widget is OutputView) {
-        found = _OutputElement(element, widget);
+        found.add(_OutputElement(element, widget));
         return;
       }
       element.visitChildren(
