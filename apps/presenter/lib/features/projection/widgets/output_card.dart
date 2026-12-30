@@ -1,15 +1,18 @@
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/filled_wrap.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/connection_icon.dart';
+import 'package:presenter/features/projection/widgets/image_shade_button.dart';
 import 'package:presenter/features/projection/widgets/output_stage.dart';
 import 'package:presenter/features/projection/widgets/output_status.dart';
 import 'package:presenter/features/projection/widgets/output_toggle.dart';
 import 'package:presenter/features/projection/widgets/text_size_button.dart';
+import 'package:presenter/features/themes/background_image_notifier.dart';
 
-class OutputCard extends StatelessWidget {
+class OutputCard extends ConsumerWidget {
   new({required this.output, required this.isProjecting})
     : super(key: ValueKey('output-card-${output.id}'));
 
@@ -22,7 +25,10 @@ class OutputCard extends StatelessWidget {
   final bool isProjecting;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasImage = ref.watch(
+      backgroundImageProvider.select((chosen) => chosen?.image != null),
+    );
     final radius = BorderRadius.circular(_radius);
     return DecoratedBox(
       position: DecorationPosition.foreground,
@@ -48,7 +54,7 @@ class OutputCard extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(_padding),
-                  child: _details(context),
+                  child: _details(context, hasImage: hasImage),
                 ),
               ),
             ],
@@ -69,7 +75,7 @@ class OutputCard extends StatelessWidget {
     ),
   );
 
-  Widget _details(BuildContext context) {
+  Widget _details(BuildContext context, {required bool hasImage}) {
     final muted = TextStyle(
       color: context.palette.mutedText,
       fontSize: 13,
@@ -129,6 +135,7 @@ class OutputCard extends StatelessWidget {
           children: [
             OutputToggle(output: output),
             TextSizeButton(output: output),
+            if (hasImage) ImageShadeButton(output: output),
           ],
         ),
       ],

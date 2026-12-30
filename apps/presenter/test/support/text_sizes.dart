@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/features/projection/widgets/output_previews.dart';
 import 'package:presenter/output/output_view.dart';
 
+import 'fake_assets.dart';
 import 'fake_bible.dart';
 import 'fake_display_gateway.dart';
 import 'fake_repositories.dart';
@@ -52,12 +53,14 @@ Future<FakeDisplayGateway> pumpTextSizes(
   FakeBible? bible,
   Size window = desktopWindow,
   bool isLive = true,
+  FakeAssets? assets,
 }) async {
   final gateway = FakeDisplayGateway();
   await pumpLibraryApp(
     tester,
     gateway: gateway,
     bible: bible,
+    assets: assets,
     songs: FakeSongRepository([longSongEntity]),
   );
   if (isLive) {

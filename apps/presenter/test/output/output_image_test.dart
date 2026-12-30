@@ -37,6 +37,7 @@ void main() {
     ui.Image image,
     ProjectionState state, {
     Size screen = const Size(320, 180),
+    ImageShade shade = ImageShade.full,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = screen;
@@ -45,7 +46,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: OutputView(state: state, image: image),
+        child: OutputView(state: state, image: image, imageShade: shade),
       ),
     );
     final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -84,6 +85,24 @@ void main() {
     for (final tone in TextTone.values) {
       final text = OutputStyle.colorOf(tone).computeLuminance();
       expect((text + 0.05) / (brightest + 0.05), greaterThan(4.5));
+    }
+  });
+
+  testWidgets('024 CA-07 CA-08 the shade is a share of the full one', (
+    tester,
+  ) async {
+    final image = await tester.runAsync(() => _white(32, 18));
+    for (final shade in ImageShade.values) {
+      final pixels = await pixelsOf(
+        tester,
+        image ?? (throw StateError('No image')),
+        const ProjectionState(liveFragment: verse),
+        shade: shade,
+      );
+      final share = shade.percent / 100;
+      for (final (row, darkness) in [(0, 0xA6), (90, 0xC2), (179, 0xA6)]) {
+        expect(pixels[row * 320 * 4], closeTo(255 - darkness * share, 2));
+      }
     }
   });
 

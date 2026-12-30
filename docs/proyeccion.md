@@ -56,7 +56,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable y sin pasar de un tamaño máximo por renglón.
 - A ese tamaño se le aplica el porcentaje de su pantalla, de 70 a 130 %, igual al texto y a su cita. Si lo agranda, solo hasta donde quepa.
 - Entre el texto y su cita hay un espacio del 3 % de la altura de la pantalla.
-- Sobre una imagen, y solo mientras hay texto, va un degradado que mantiene el contraste en 4,5 a 1 o más.
+- Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Con una sola pantalla, la salida nunca tapa el panel del operador.

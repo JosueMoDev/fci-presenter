@@ -14,6 +14,7 @@ class OutputPreviews extends StatelessWidget {
     this.image,
     this.theme = const ProjectionTheme(),
     this.textSizes = const {},
+    this.imageShades = const {},
     super.key,
   });
 
@@ -25,6 +26,7 @@ class OutputPreviews extends StatelessWidget {
   final ui.Image? image;
   final ProjectionTheme theme;
   final Map<String, OutputTextSize> textSizes;
+  final Map<String, ImageShade> imageShades;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,8 @@ class OutputPreviews extends StatelessWidget {
                 Expanded(
                   child: _preview(
                     output.width / output.height,
-                    textSizes[output.id],
+                    textSize: textSizes[output.id],
+                    imageShade: imageShades[output.id],
                   ),
                 ),
                 Text(output.name, overflow: TextOverflow.ellipsis),
@@ -52,7 +55,11 @@ class OutputPreviews extends StatelessWidget {
     );
   }
 
-  Widget _preview(double aspectRatio, [OutputTextSize? textSize]) => Center(
+  Widget _preview(
+    double aspectRatio, {
+    OutputTextSize? textSize,
+    ImageShade? imageShade,
+  }) => Center(
     child: AspectRatio(
       aspectRatio: aspectRatio,
       child: OutputView(
@@ -61,6 +68,7 @@ class OutputPreviews extends StatelessWidget {
         image: image,
         theme: theme,
         textSize: textSize ?? OutputTextSize.normal,
+        imageShade: imageShade ?? ImageShade.full,
       ),
     ),
   );

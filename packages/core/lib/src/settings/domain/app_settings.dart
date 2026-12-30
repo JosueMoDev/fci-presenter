@@ -1,6 +1,7 @@
 import 'package:core/src/assets/domain/asset_location.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
 import 'package:core/src/settings/domain/appearance.dart';
+import 'package:core/src/settings/domain/image_shade.dart';
 import 'package:core/src/settings/domain/output_text_size.dart';
 import 'package:core/src/settings/domain/projection_theme.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -16,6 +17,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(Appearance.system) Appearance appearance,
     @Default(<String, OutputTextSize>{})
     Map<String, OutputTextSize> outputTextSizes,
+    @Default(<String, ImageShade>{}) Map<String, ImageShade> outputImageShades,
   }) = _AppSettings;
 
   const new _();
@@ -32,13 +34,23 @@ abstract class AppSettings with _$AppSettings {
     assetLocation: AssetLocation.tryFromJson(json['assetLocation']),
     appearance:
         Appearance.values.asNameMap()[json['appearance']] ?? Appearance.system,
-    outputTextSizes: _textSizesFrom(json['outputTextSizes']),
+    outputTextSizes: _perOutput(
+      json['outputTextSizes'],
+      OutputTextSize.tryFromPercent,
+    ),
+    outputImageShades: _perOutput(
+      json['outputImageShades'],
+      ImageShade.tryFromPercent,
+    ),
   );
 
   String get versionId => defaultVersionId ?? BibleVersion.defaultId;
 
   OutputTextSize textSizeOf(String outputId) =>
       outputTextSizes[outputId] ?? OutputTextSize.normal;
+
+  ImageShade imageShadeOf(String outputId) =>
+      outputImageShades[outputId] ?? ImageShade.full;
 
   Map<String, Object?> toJson() => {
     'defaultVersionId': defaultVersionId,
@@ -49,11 +61,18 @@ abstract class AppSettings with _$AppSettings {
       for (final MapEntry(key: id, value: size) in outputTextSizes.entries)
         id: size.percent,
     },
+    'outputImageShades': {
+      for (final MapEntry(key: id, value: shade) in outputImageShades.entries)
+        id: shade.percent,
+    },
   };
 
-  static Map<String, OutputTextSize> _textSizesFrom(Object? json) => {
+  static Map<String, T> _perOutput<T extends Object>(
+    Object? json,
+    T? Function(Object? percent) read,
+  ) => {
     if (json is Map<String, Object?>)
       for (final MapEntry(key: id, value: percent) in json.entries)
-        id: ?OutputTextSize.tryFromPercent(percent),
+        id: ?read(percent),
   };
 }

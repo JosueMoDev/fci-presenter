@@ -20,5 +20,8 @@ class LiveOutput extends ConsumerWidget {
     textSize: ref.watch(
       settingsProvider.select((settings) => settings.textSizeOf(outputId)),
     ),
+    imageShade: ref.watch(
+      settingsProvider.select((settings) => settings.imageShadeOf(outputId)),
+    ),
   );
 }

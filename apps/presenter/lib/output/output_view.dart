@@ -15,6 +15,7 @@ class OutputView extends StatelessWidget {
     this.image,
     this.theme = const ProjectionTheme(),
     this.textSize = OutputTextSize.normal,
+    this.imageShade = ImageShade.full,
     super.key,
   });
 
@@ -23,6 +24,7 @@ class OutputView extends StatelessWidget {
   final ui.Image? image;
   final ProjectionTheme theme;
   final OutputTextSize textSize;
+  final ImageShade imageShade;
 
   @override
   Widget build(BuildContext context) => switch (state.mode) {
@@ -40,7 +42,7 @@ class OutputView extends StatelessWidget {
       children: [
         OutputBackground(style: background, image: image),
         if (state.liveFragment case final fragment?) ...[
-          if (image != null) const TextScrim(),
+          if (image != null) TextScrim(shade: imageShade),
           OutputText(fragment: fragment, theme: theme, textSize: textSize),
         ],
       ],

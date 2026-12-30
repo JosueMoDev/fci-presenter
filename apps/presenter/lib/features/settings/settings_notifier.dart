@@ -28,11 +28,21 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
   }
 
-  Future<bool> apply(AppSettings settings) =>
-      _change(settings.copyWith(outputTextSizes: state.outputTextSizes));
+  Future<bool> apply(AppSettings settings) => _change(
+    settings.copyWith(
+      outputTextSizes: state.outputTextSizes,
+      outputImageShades: state.outputImageShades,
+    ),
+  );
 
   Future<bool> resizeText(String outputId, OutputTextSize size) => _change(
     state.copyWith(outputTextSizes: {...state.outputTextSizes, outputId: size}),
+  );
+
+  Future<bool> shadeImage(String outputId, ImageShade shade) => _change(
+    state.copyWith(
+      outputImageShades: {...state.outputImageShades, outputId: shade},
+    ),
   );
 
   Future<bool> _change(AppSettings settings) async {

@@ -73,6 +73,46 @@ void main() {
     );
   });
 
+  test('024 CA-09 the shades survive being saved', () {
+    final settings = _settings.copyWith(
+      outputTextSizes: const {'monitor': OutputTextSize.eighty},
+      outputImageShades: const {'monitor': ImageShade.half},
+    );
+
+    final saved = AppSettings.fromJson(settings.toJson());
+
+    expect(saved, settings);
+    expect(saved.imageShadeOf('monitor'), ImageShade.half);
+    expect(saved.imageShadeOf('new'), ImageShade.full);
+    expect(ImageShade.values.map((shade) => shade.percent), [25, 50, 75, 100]);
+  });
+
+  test('024 CA-10 older or damaged shades are full and lose nothing', () {
+    final before = {..._settings.toJson()}..remove('outputImageShades');
+    expect(AppSettings.fromJson(before), _settings);
+
+    final settings = AppSettings.fromJson({
+      ..._settings.toJson(),
+      'outputTextSizes': const {'monitor': 80},
+      'outputImageShades': const {
+        'text': 'dark',
+        'unknown': 40,
+        'zero': 0,
+        'missing': null,
+        'monitor': 25,
+      },
+    });
+    for (final id in ['text', 'unknown', 'zero', 'missing']) {
+      expect(settings.imageShadeOf(id), ImageShade.full);
+    }
+    expect(settings.imageShadeOf('monitor'), ImageShade.quarter);
+    expect(settings.textSizeOf('monitor'), OutputTextSize.eighty);
+    expect(
+      AppSettings.fromJson({..._settings.toJson(), 'outputImageShades': 3}),
+      _settings,
+    );
+  });
+
   test('CA-11 the settings survive being saved', () {
     expect(AppSettings.fromJson(_settings.toJson()), _settings);
     expect(

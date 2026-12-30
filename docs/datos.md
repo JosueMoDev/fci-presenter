@@ -12,7 +12,7 @@
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
 | `BibleVersion` | Viene de los archivos JSON de la app. No está en la base |
 | `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
-| `AppSettings` | Versión de la Biblia por defecto, `ProjectionTheme`, apariencia del panel, ubicación de la carpeta de imágenes y tamaño del texto de cada pantalla. Se guarda aparte de la sesión |
+| `AppSettings` | Versión de la Biblia por defecto, `ProjectionTheme`, apariencia del panel, ubicación de la carpeta de imágenes, y tamaño del texto e intensidad del degradado de cada pantalla. Se guarda aparte de la sesión |
 | `ProjectionTheme` | Letra, grosor, tamaño máximo, color, alineación y sombra. El fondo va en la sesión: el nombre de un color o el de una imagen, sin su ruta |
 
 - Los nombres de artistas, géneros y temas se guardan con cada canción, en una sola tabla.

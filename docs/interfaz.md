@@ -15,7 +15,7 @@ Contenido de cada pestaña:
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
-- **Pantallas:** una tarjeta por pantalla externa detectada, con un dibujo del dispositivo que muestra lo que proyecta, su marca, su resolución, su botón de proyectar y el de tamaño del texto. Dos por fila.
+- **Pantallas:** una tarjeta por pantalla externa detectada, con un dibujo del dispositivo que muestra lo que proyecta, su marca, su resolución, su botón de proyectar, el de tamaño del texto y, si el fondo es una imagen, el de su degradado. Dos por fila.
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:

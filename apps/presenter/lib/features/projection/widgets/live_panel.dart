@@ -71,6 +71,11 @@ class LivePanel extends ConsumerWidget {
                           (settings) => settings.outputTextSizes,
                         ),
                       ),
+                      imageShades: ref.watch(
+                        settingsProvider.select(
+                          (settings) => settings.outputImageShades,
+                        ),
+                      ),
                     ),
                   ),
                 ),
