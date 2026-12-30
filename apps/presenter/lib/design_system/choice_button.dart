@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 
 class ChoiceButton extends StatelessWidget {
   const new({
@@ -19,8 +19,8 @@ class ChoiceButton extends StatelessWidget {
     child: OutlinedButton(
       style: isSelected
           ? OutlinedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.onAccent,
+              backgroundColor: context.palette.accent,
+              foregroundColor: context.palette.onAccent,
             )
           : null,
       onPressed: onPressed,

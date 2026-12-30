@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
@@ -39,7 +39,7 @@ class _ImageGalleryDialogState extends ConsumerState<ImageGalleryDialog> {
   Widget build(BuildContext context) {
     final message = _message;
     return Dialog(
-      backgroundColor: AppColors.panel,
+      backgroundColor: context.palette.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Spacing.panelRadius),
       ),

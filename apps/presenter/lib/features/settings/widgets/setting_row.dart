@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 
 class SettingRow extends StatelessWidget {
@@ -14,7 +14,7 @@ class SettingRow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     spacing: Spacing.small,
     children: [
-      Text(label, style: const TextStyle(color: AppColors.mutedText)),
+      Text(label, style: TextStyle(color: context.palette.mutedText)),
       Wrap(
         spacing: Spacing.small,
         runSpacing: Spacing.small,

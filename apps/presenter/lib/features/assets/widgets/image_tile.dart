@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -25,13 +25,13 @@ class ImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.raised,
+    color: context.palette.raised,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Spacing.controlRadius),
       side: BorderSide(
         width: 2,
-        color: isInUse ? AppColors.accent : AppColors.border,
+        color: isInUse ? context.palette.accent : context.palette.border,
       ),
     ),
     child: InkWell(

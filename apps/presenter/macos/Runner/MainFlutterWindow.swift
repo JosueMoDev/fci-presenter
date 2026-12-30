@@ -20,6 +20,17 @@ class MainFlutterWindow: NSWindow {
     outputPlacer = OutputPlacer(messenger: engine.binaryMessenger, operatorWindow: self)
     folderAccess = FolderAccess(messenger: engine.binaryMessenger)
 
+    standardWindowButton(.closeButton)?.target = self
+    standardWindowButton(.closeButton)?.action = #selector(quit)
+
     super.awakeFromNib()
+  }
+
+  override func performClose(_ sender: Any?) {
+    quit()
+  }
+
+  @objc private func quit() {
+    NSApp.terminate(self)
   }
 }

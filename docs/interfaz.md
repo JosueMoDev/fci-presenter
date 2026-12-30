@@ -16,7 +16,7 @@ Contenido de cada pestaña:
 - **Biblia:** el buscador, los libros y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
 - **Pantallas:** las pantallas externas detectadas.
-- **Ajustes:** la versión de la Biblia por defecto, el tema de proyección, con un ejemplo, y la ubicación de la carpeta de imágenes. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
+- **Ajustes:** la versión de la Biblia por defecto, el tema de proyección, con un ejemplo, la apariencia del panel y la ubicación de la carpeta de imágenes. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
 
@@ -27,7 +27,9 @@ Reglas:
 - La pantalla del operador solo tiene vista previa si su salida está abierta.
 - El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están en una franja fija encima del capítulo y nunca tapan el texto.
 - El color de acento es morado.
-- Tema oscuro, superficies planas, esquinas redondeadas y un solo color de acento.
+- Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
+- Superficies planas, esquinas redondeadas y un solo color de acento.
+- Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.
 - Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.
 - En ventanas angostas la vista previa va arriba y el contenido abajo. El diseño para tablet y teléfono está pendiente.

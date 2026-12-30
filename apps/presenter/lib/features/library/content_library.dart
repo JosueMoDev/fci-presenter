@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -47,7 +47,7 @@ class ContentLibrary extends ConsumerWidget {
         child: Text(
           heading,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.mutedText),
+          style: TextStyle(color: context.palette.mutedText),
         ),
       ),
       Expanded(child: _results(ref)),
@@ -98,7 +98,7 @@ class _Message extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.mutedText),
+        style: TextStyle(color: context.palette.mutedText),
       ),
     ),
   );

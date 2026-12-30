@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
@@ -44,13 +44,13 @@ class ServiceItemTile extends ConsumerWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Spacing.controlRadius),
             side: BorderSide(
-              color: isLive ? AppColors.accent : Colors.transparent,
+              color: isLive ? context.palette.accent : Colors.transparent,
             ),
           ),
           selected: isLive,
-          selectedColor: AppColors.text,
-          selectedTileColor: AppColors.accentSurface,
-          leading: _leading(isLive: isLive),
+          selectedColor: context.palette.text,
+          selectedTileColor: context.palette.accentSurface,
+          leading: _leading(context, isLive: isLive),
           title: Text(
             content.title,
             maxLines: 2,
@@ -124,9 +124,9 @@ class ServiceItemTile extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(bibleFailureText(failure))));
   }
 
-  Widget? _leading({required bool isLive}) {
+  Widget? _leading(BuildContext context, {required bool isLive}) {
     if (isLive) {
-      return const LineIcon(LineIcons.live, size: 20, color: AppColors.accent);
+      return LineIcon(LineIcons.live, size: 20, color: context.palette.accent);
     }
     return canMove ? const LineIcon(LineIcons.drag, size: 20) : null;
   }

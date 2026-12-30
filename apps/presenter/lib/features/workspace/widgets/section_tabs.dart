@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/library/library_section.dart';
@@ -21,8 +21,8 @@ class SectionTabs extends ConsumerWidget {
       servicePlanProvider.select((service) => service.items.length),
     );
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: LayoutBuilder(
         builder: (_, constraints) => Row(
@@ -71,7 +71,9 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.accent : AppColors.mutedText;
+    final color = isSelected
+        ? context.palette.accent
+        : context.palette.mutedText;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -80,7 +82,7 @@ class _Tab extends StatelessWidget {
           border: Border(
             bottom: BorderSide(
               width: 2,
-              color: isSelected ? AppColors.accent : Colors.transparent,
+              color: isSelected ? context.palette.accent : Colors.transparent,
             ),
           ),
         ),
@@ -99,8 +101,8 @@ class _Tab extends StatelessWidget {
             if (count > 0)
               Badge(
                 key: const ValueKey('service-count'),
-                backgroundColor: AppColors.accentSurface,
-                textColor: AppColors.accent,
+                backgroundColor: context.palette.accentSurface,
+                textColor: context.palette.accent,
                 label: Text('$count'),
               ),
           ],

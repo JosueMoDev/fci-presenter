@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- String? get defaultVersionId; ProjectionTheme get theme; AssetLocation? get assetLocation;
+ String? get defaultVersionId; ProjectionTheme get theme; AssetLocation? get assetLocation; Appearance get appearance;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.defaultVersionId, _this.defaultVersionId) || other.defaultVersionId == _this.defaultVersionId)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.assetLocation, _this.assetLocation) || other.assetLocation == _this.assetLocation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.defaultVersionId, _this.defaultVersionId) || other.defaultVersionId == _this.defaultVersionId)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.assetLocation, _this.assetLocation) || other.assetLocation == _this.assetLocation)&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.defaultVersionId,_this.theme,_this.assetLocation);
+  return Object.hash(runtimeType,_this.defaultVersionId,_this.theme,_this.assetLocation,_this.appearance);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(defaultVersionId: ${_this.defaultVersionId}, theme: ${_this.theme}, assetLocation: ${_this.assetLocation})';
+  return 'AppSettings(defaultVersionId: ${_this.defaultVersionId}, theme: ${_this.theme}, assetLocation: ${_this.assetLocation}, appearance: ${_this.appearance})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation
+ String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance
 });
 
 
@@ -68,12 +68,13 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,}) {
   return _then(AppSettings(
 defaultVersionId: freezed == defaultVersionId ? _self.defaultVersionId : defaultVersionId // ignore: cast_nullable_to_non_nullable
 as String?,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
 as ProjectionTheme,assetLocation: freezed == assetLocation ? _self.assetLocation : assetLocation // ignore: cast_nullable_to_non_nullable
-as AssetLocation?,
+as AssetLocation?,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
+as Appearance,
   ));
 }
 /// Create a copy of AppSettings
@@ -179,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance);case _:
   return orElse();
 
 }
@@ -200,10 +201,10 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -220,10 +221,10 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance);case _:
   return null;
 
 }
@@ -235,12 +236,13 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation);case _:
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.defaultVersionId, this.theme = const ProjectionTheme(), this.assetLocation}): super._();
+  const _AppSettings({this.defaultVersionId, this.theme = const ProjectionTheme(), this.assetLocation, this.appearance = Appearance.system}): super._();
   
 
 @override final  String? defaultVersionId;
 @override@JsonKey() final  ProjectionTheme theme;
 @override final  AssetLocation? assetLocation;
+@override@JsonKey() final  Appearance appearance;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -252,18 +254,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.defaultVersionId, defaultVersionId) || other.defaultVersionId == defaultVersionId)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.assetLocation, assetLocation) || other.assetLocation == assetLocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.defaultVersionId, defaultVersionId) || other.defaultVersionId == defaultVersionId)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.assetLocation, assetLocation) || other.assetLocation == assetLocation)&&(identical(other.appearance, appearance) || other.appearance == appearance));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,defaultVersionId,theme,assetLocation);
+    return Object.hash(runtimeType,defaultVersionId,theme,assetLocation,appearance);
 }
 
 @override
 String toString() {
-    return 'AppSettings(defaultVersionId: $defaultVersionId, theme: $theme, assetLocation: $assetLocation)';
+    return 'AppSettings(defaultVersionId: $defaultVersionId, theme: $theme, assetLocation: $assetLocation, appearance: $appearance)';
 }
 
 
@@ -274,7 +276,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation
+ String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance
 });
 
 
@@ -291,12 +293,13 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,}) {
   return _then(_AppSettings(
 defaultVersionId: freezed == defaultVersionId ? _self.defaultVersionId : defaultVersionId // ignore: cast_nullable_to_non_nullable
 as String?,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
 as ProjectionTheme,assetLocation: freezed == assetLocation ? _self.assetLocation : assetLocation // ignore: cast_nullable_to_non_nullable
-as AssetLocation?,
+as AssetLocation?,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
+as Appearance,
   ));
 }
 

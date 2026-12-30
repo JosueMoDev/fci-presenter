@@ -1,6 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -29,8 +29,8 @@ class LinePreview extends StatelessWidget {
                 key: ValueKey('preview-line-${index + 1}'),
                 padding: const EdgeInsets.all(Spacing.medium),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
-                  border: Border.all(color: AppColors.border),
+                  color: context.palette.background,
+                  border: Border.all(color: context.palette.border),
                   borderRadius: BorderRadius.circular(Spacing.controlRadius),
                 ),
                 child: Row(
@@ -39,7 +39,7 @@ class LinePreview extends StatelessWidget {
                   children: [
                     Text(
                       '${index + 1}',
-                      style: const TextStyle(color: AppColors.accent),
+                      style: TextStyle(color: context.palette.accent),
                     ),
                     Expanded(child: Text(lines[index])),
                   ],

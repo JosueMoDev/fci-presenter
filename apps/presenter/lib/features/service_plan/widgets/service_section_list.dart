@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
@@ -42,7 +42,7 @@ class ServiceSectionList extends ConsumerWidget {
             sliver: SliverToBoxAdapter(
               child: Text(
                 _emptyMessage,
-                style: const TextStyle(color: AppColors.mutedText),
+                style: TextStyle(color: context.palette.mutedText),
               ),
             ),
           )

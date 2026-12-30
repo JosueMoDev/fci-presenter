@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -40,12 +40,14 @@ class LibraryTile extends ConsumerWidget {
       contentPadding: const EdgeInsets.only(left: Spacing.small),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Spacing.controlRadius),
-        side: BorderSide(color: isLive ? AppColors.accent : Colors.transparent),
+        side: BorderSide(
+          color: isLive ? context.palette.accent : Colors.transparent,
+        ),
       ),
       selected: isLive,
-      selectedColor: AppColors.text,
-      selectedTileColor: AppColors.accentSurface,
-      leading: LineIcon(icon, color: AppColors.accent),
+      selectedColor: context.palette.text,
+      selectedTileColor: context.palette.accentSurface,
+      leading: LineIcon(icon, color: context.palette.accent),
       title: Text(content.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: Row(
@@ -66,7 +68,7 @@ class LibraryTile extends ConsumerWidget {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: 'Borrar',
-            color: AppColors.mutedText,
+            color: context.palette.mutedText,
             icon: const LineIcon(LineIcons.trash, size: 20),
             onPressed: () => confirmAndDelete(context, content),
           ),

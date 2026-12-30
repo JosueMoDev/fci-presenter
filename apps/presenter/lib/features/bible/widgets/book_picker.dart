@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -84,8 +84,8 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
       key: ValueKey('book-${book.id}'),
       dense: true,
       selected: isSelected,
-      selectedColor: AppColors.onAccent,
-      selectedTileColor: AppColors.accent,
+      selectedColor: context.palette.onAccent,
+      selectedTileColor: context.palette.accent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Spacing.controlRadius),
       ),
@@ -97,7 +97,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
   Widget _chapterButton(BibleBook book, int number) {
     final isShown = book.id == _shown?.book.id && number == _shown?.number;
     return Material(
-      color: isShown ? AppColors.accent : AppColors.raised,
+      color: isShown ? context.palette.accent : context.palette.raised,
       borderRadius: BorderRadius.circular(Spacing.controlRadius),
       child: InkWell(
         key: ValueKey('chapter-$number'),
@@ -111,7 +111,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
             '$number',
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: isShown ? AppColors.onAccent : AppColors.text,
+              color: isShown ? context.palette.onAccent : context.palette.text,
             ),
           ),
         ),

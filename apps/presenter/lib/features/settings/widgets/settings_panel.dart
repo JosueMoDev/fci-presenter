@@ -8,6 +8,7 @@ import 'package:presenter/features/assets/widgets/asset_folder_picker.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/settings/apply_settings.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
+import 'package:presenter/features/settings/widgets/appearance_picker.dart';
 import 'package:presenter/features/settings/widgets/default_version_picker.dart';
 import 'package:presenter/features/settings/widgets/theme_options.dart';
 import 'package:presenter/features/settings/widgets/theme_sample.dart';
@@ -55,6 +56,16 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
               const SizedBox(height: Spacing.medium),
               const Divider(),
               const SizedBox(height: Spacing.medium),
+              Text('Apariencia', style: titleStyle),
+              const SizedBox(height: Spacing.medium),
+              AppearancePicker(
+                chosen: _draft.appearance,
+                onChoose: (appearance) =>
+                    _change(_draft.copyWith(appearance: appearance)),
+              ),
+              const SizedBox(height: Spacing.medium),
+              const Divider(),
+              const SizedBox(height: Spacing.medium),
               Text('Carpeta de imágenes', style: titleStyle),
               const SizedBox(height: Spacing.medium),
               AssetFolderPicker(
@@ -93,7 +104,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
   bool _isSame(AppSettings one, AppSettings other) =>
       one.versionId == other.versionId &&
       one.theme == other.theme &&
-      one.assetLocation == other.assetLocation;
+      one.assetLocation == other.assetLocation &&
+      one.appearance == other.appearance;
 
   void _change(AppSettings draft) => setState(() => _draft = draft);
 

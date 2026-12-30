@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/reading_style.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_state.dart';
@@ -149,17 +149,19 @@ class _ChapterTextState extends State<ChapterText> {
       TextSpan(
         text: '${_superscript(part.label)}\u00A0',
         recognizer: tap,
-        style: ReadingStyle.verseNumber,
+        style: ReadingStyle.verseNumber.copyWith(
+          color: context.palette.mutedText,
+        ),
       ),
       TextSpan(
         text: part.text,
         recognizer: tap,
         mouseCursor: SystemMouseCursors.click,
         style: TextStyle(
-          backgroundColor: isLive ? AppColors.accentSurface : null,
+          backgroundColor: isLive ? context.palette.accentSurface : null,
           decoration: isSelected ? TextDecoration.underline : null,
           decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: AppColors.accent,
+          decorationColor: context.palette.accent,
         ),
       ),
       const TextSpan(text: ' '),

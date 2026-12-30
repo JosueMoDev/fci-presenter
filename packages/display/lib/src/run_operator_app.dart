@@ -1,19 +1,14 @@
+import 'package:display/src/operator_app_config.dart';
 import 'package:flutter/widgets.dart';
 import 'package:multiview_desktop/multiview_desktop.dart';
 
-void runOperatorApp({required String title, required Widget app}) {
+void runOperatorApp({
+  required String title,
+  required Widget app,
+  required Future<bool> Function() confirmClose,
+}) {
   runMultiApp(
     home: (_, _) => app,
-    config: MultiAppConfig(
-      generalParams: const MultiPlatformParams(
-        animation: ViewAnimationConfig.disabled,
-        closeMode: CloseMode.destroy,
-      ),
-      macosParams: const MacosPlatformParams(saveLastWindowToReopen: false),
-      mainWindowOptions: WindowOptions(
-        title: title,
-        size: const Size(1280, 800),
-      ),
-    ),
+    config: operatorAppConfig(title: title, confirmClose: confirmClose),
   );
 }

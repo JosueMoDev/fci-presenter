@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/overline.dart';
@@ -58,7 +58,7 @@ class BibleLibrary extends ConsumerWidget {
         if (failure != null)
           Padding(
             padding: const EdgeInsets.all(Spacing.medium),
-            child: _failure(ref, failure),
+            child: _failure(context, ref, failure),
           ),
         const Divider(),
         Expanded(
@@ -106,19 +106,20 @@ class BibleLibrary extends ConsumerWidget {
       VerseMatchTile(key: ValueKey('match-${match.citation}'), match: match),
   ];
 
-  Widget _failure(WidgetRef ref, BibleFailure failure) => Row(
-    spacing: Spacing.medium,
-    children: [
-      Expanded(
-        child: Text(
-          bibleFailureText(failure),
-          style: const TextStyle(color: AppColors.mutedText),
-        ),
-      ),
-      OutlinedButton(
-        onPressed: ref.read(bibleProvider.notifier).reload,
-        child: const Text('Reintentar'),
-      ),
-    ],
-  );
+  Widget _failure(BuildContext context, WidgetRef ref, BibleFailure failure) =>
+      Row(
+        spacing: Spacing.medium,
+        children: [
+          Expanded(
+            child: Text(
+              bibleFailureText(failure),
+              style: TextStyle(color: context.palette.mutedText),
+            ),
+          ),
+          OutlinedButton(
+            onPressed: ref.read(bibleProvider.notifier).reload,
+            child: const Text('Reintentar'),
+          ),
+        ],
+      );
 }

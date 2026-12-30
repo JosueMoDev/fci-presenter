@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/widgets/output_toggle.dart';
@@ -21,9 +21,9 @@ class OutputsPanel extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: Spacing.small),
-        const Text(
+        Text(
           'Se detectan solas al conectarlas. Elige dónde proyectar.',
-          style: TextStyle(color: AppColors.mutedText),
+          style: TextStyle(color: context.palette.mutedText),
         ),
         if (outputs.hasFailed)
           const Padding(
@@ -56,9 +56,11 @@ class _OutputCard extends StatelessWidget {
     margin: const EdgeInsets.only(top: Spacing.medium),
     padding: const EdgeInsets.all(Spacing.medium),
     decoration: BoxDecoration(
-      color: isOpen ? AppColors.accentSurface : AppColors.raised,
+      color: isOpen ? context.palette.accentSurface : context.palette.raised,
       borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      border: Border.all(color: isOpen ? AppColors.accent : AppColors.border),
+      border: Border.all(
+        color: isOpen ? context.palette.accent : context.palette.border,
+      ),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +69,7 @@ class _OutputCard extends StatelessWidget {
         Text(output.name),
         Text(
           '${output.width} × ${output.height} px',
-          style: const TextStyle(color: AppColors.mutedText),
+          style: TextStyle(color: context.palette.mutedText),
         ),
         OutputToggle(output: output),
       ],

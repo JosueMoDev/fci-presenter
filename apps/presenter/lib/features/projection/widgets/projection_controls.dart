@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -22,6 +22,7 @@ class ProjectionControls extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _modeButton(
+          context,
           projection,
           mode: ProjectionMode.black,
           currentMode: mode,
@@ -29,6 +30,7 @@ class ProjectionControls extends ConsumerWidget {
           label: 'Pantalla negra',
         ),
         _modeButton(
+          context,
           projection,
           mode: ProjectionMode.textHidden,
           currentMode: mode,
@@ -56,6 +58,7 @@ class ProjectionControls extends ConsumerWidget {
   }
 
   Widget _modeButton(
+    BuildContext context,
     ProjectionNotifier projection, {
     required ProjectionMode mode,
     required ProjectionMode currentMode,
@@ -66,8 +69,12 @@ class ProjectionControls extends ConsumerWidget {
     final isActive = mode == currentMode;
     return OutlinedButton.icon(
       style: OutlinedButton.styleFrom(
-        backgroundColor: isActive ? AppColors.accentSurface : AppColors.raised,
-        side: BorderSide(color: isActive ? AppColors.accent : AppColors.border),
+        backgroundColor: isActive
+            ? context.palette.accentSurface
+            : context.palette.raised,
+        side: BorderSide(
+          color: isActive ? context.palette.accent : context.palette.border,
+        ),
       ),
       onPressed: () => projection.toggleMode(mode),
       icon: LineIcon(icon),
@@ -77,7 +84,7 @@ class ProjectionControls extends ConsumerWidget {
         children: [
           Text(label),
           if (shortcut != null)
-            Text(shortcut, style: const TextStyle(color: AppColors.mutedText)),
+            Text(shortcut, style: TextStyle(color: context.palette.mutedText)),
         ],
       ),
     );

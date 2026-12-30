@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/chapter_text.dart';
@@ -56,7 +56,7 @@ class ChapterView extends ConsumerWidget {
           Text(
             chapter.version.copyright,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+            style: TextStyle(color: context.palette.mutedText, fontSize: 12),
           ),
       ],
     );

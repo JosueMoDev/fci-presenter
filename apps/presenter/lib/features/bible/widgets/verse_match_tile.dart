@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -24,7 +24,7 @@ class VerseMatchTile extends ConsumerWidget {
       ),
       title: Text(match.citation),
       titleTextStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(color: AppColors.accent),
+          ?.copyWith(color: context.palette.accent),
       subtitle: Text(
         match.verse.text,
         maxLines: 3,

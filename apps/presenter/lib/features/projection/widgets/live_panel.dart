@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -48,7 +48,9 @@ class LivePanel extends ConsumerWidget {
               children: [
                 Overline(
                   isProjecting ? '● En pantalla' : 'Sin salida abierta',
-                  color: isProjecting ? AppColors.accent : AppColors.mutedText,
+                  color: isProjecting
+                      ? context.palette.accent
+                      : context.palette.mutedText,
                 ),
                 LayoutBuilder(
                   builder: (context, constraints) => SizedBox(

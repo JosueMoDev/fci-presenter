@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/version_buttons.dart';
@@ -17,15 +17,15 @@ class ChapterHeader extends ConsumerWidget {
     );
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(
+        Padding(
+          padding: const EdgeInsets.symmetric(
             horizontal: Spacing.medium,
             vertical: Spacing.small,
           ),
           child: Row(
             spacing: Spacing.medium,
             children: [
-              Flexible(flex: 3, child: VersionButtons()),
+              const Flexible(flex: 3, child: VersionButtons()),
               Expanded(
                 flex: 2,
                 child: Text(
@@ -33,7 +33,10 @@ class ChapterHeader extends ConsumerWidget {
                   textAlign: TextAlign.end,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: AppColors.mutedText, fontSize: 12),
+                  style: TextStyle(
+                    color: context.palette.mutedText,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],

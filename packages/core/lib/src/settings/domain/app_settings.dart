@@ -1,5 +1,6 @@
 import 'package:core/src/assets/domain/asset_location.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
+import 'package:core/src/settings/domain/appearance.dart';
 import 'package:core/src/settings/domain/projection_theme.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -11,6 +12,7 @@ abstract class AppSettings with _$AppSettings {
     String? defaultVersionId,
     @Default(ProjectionTheme()) ProjectionTheme theme,
     AssetLocation? assetLocation,
+    @Default(Appearance.system) Appearance appearance,
   }) = _AppSettings;
 
   const new _();
@@ -25,6 +27,8 @@ abstract class AppSettings with _$AppSettings {
       _ => const ProjectionTheme(),
     },
     assetLocation: AssetLocation.tryFromJson(json['assetLocation']),
+    appearance:
+        Appearance.values.asNameMap()[json['appearance']] ?? Appearance.system,
   );
 
   String get versionId => defaultVersionId ?? BibleVersion.defaultId;
@@ -33,5 +37,6 @@ abstract class AppSettings with _$AppSettings {
     'defaultVersionId': defaultVersionId,
     'theme': theme.toJson(),
     'assetLocation': assetLocation?.toJson(),
+    'appearance': appearance.name,
   };
 }

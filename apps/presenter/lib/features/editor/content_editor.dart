@@ -1,6 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/editor/line_preview.dart';
 
@@ -48,7 +48,7 @@ class _ContentEditorState extends State<ContentEditor> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: AppColors.panel,
+    backgroundColor: context.palette.panel,
     child: ConstrainedBox(
       constraints: BoxConstraints.loose(_size),
       child: Padding(
@@ -108,7 +108,7 @@ class _ContentEditorState extends State<ContentEditor> {
       spacing: Spacing.small,
       children: [
         Expanded(
-          child: Text(message, style: const TextStyle(color: AppColors.accent)),
+          child: Text(message, style: TextStyle(color: context.palette.accent)),
         ),
         if (_isAskingToDiscard) ...[
           OutlinedButton(

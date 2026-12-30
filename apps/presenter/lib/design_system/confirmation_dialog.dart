@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 
 Future<bool> askConfirmation(
   BuildContext context, {
@@ -10,7 +10,7 @@ Future<bool> askConfirmation(
   final isConfirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: AppColors.panel,
+      backgroundColor: context.palette.panel,
       title: Text(title),
       content: Text(message),
       actions: [

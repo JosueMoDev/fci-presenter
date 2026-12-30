@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -37,12 +37,14 @@ class BackgroundSwatch extends StatelessWidget {
           borderRadius: BorderRadius.circular(Spacing.small),
           border: Border.all(
             width: _border,
-            color: isSelected ? AppColors.accent : AppColors.border,
+            color: isSelected ? context.palette.accent : context.palette.border,
           ),
         ),
         child:
             child ??
-            (isSelected ? const LineIcon(LineIcons.check, size: 18) : null),
+            (isSelected
+                ? const LineIcon(LineIcons.check, size: 18, color: Colors.white)
+                : null),
       ),
     ),
   );

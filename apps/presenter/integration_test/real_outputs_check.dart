@@ -25,7 +25,7 @@ Future<void> main() async {
   final container = createPresenterContainer(
     storage: LibraryStorage.inMemory(),
   );
-  runPresenter(container);
+  await runPresenter(container);
   final check = _RealOutputsCheck(container);
   try {
     await check.run().timeout(const Duration(minutes: 2));

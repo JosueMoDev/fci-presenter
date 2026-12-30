@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/choice_button.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -38,7 +38,7 @@ class DefaultVersionPicker extends ConsumerWidget {
                     'Lo que está en vivo no cambia.'
               : 'La versión $chosenId no está en esta computadora. '
                     'Se usa la siguiente disponible.',
-          style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+          style: TextStyle(color: context.palette.mutedText, fontSize: 12),
         ),
       ],
     );

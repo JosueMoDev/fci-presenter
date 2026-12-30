@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -18,7 +18,7 @@ class PickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: AppColors.panel,
+    backgroundColor: context.palette.panel,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Spacing.panelRadius),
@@ -31,7 +31,7 @@ class PickerDialog extends StatelessWidget {
         children: [
           SizedBox(
             width: 280,
-            child: Material(color: AppColors.raised, child: side),
+            child: Material(color: context.palette.raised, child: side),
           ),
           Expanded(
             child: Padding(

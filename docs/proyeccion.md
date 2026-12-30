@@ -49,6 +49,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 
 ## Salidas
 
+- Cerrar la app con salidas abiertas pide confirmar. El botón de cerrar y `Cmd+Q` siguen el mismo camino. Minimizar o agrandar la ventana principal no cambia las salidas.
 - Solo dibujan `ProjectionState`, con el fondo y el tema elegidos. No consultan datos ni toman decisiones.
 - `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.
 - Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable y sin pasar de un tamaño máximo por renglón.

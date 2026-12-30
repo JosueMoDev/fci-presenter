@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:presenter/bootstrap/run_presenter.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runPresenter(createPresenterContainer());
+  await runPresenter(createPresenterContainer());
 }

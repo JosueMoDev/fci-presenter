@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -55,16 +55,18 @@ class _FragmentTile extends StatelessWidget {
     key: ValueKey('line-$number'),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      side: BorderSide(color: isLive ? AppColors.accent : AppColors.border),
+      side: BorderSide(
+        color: isLive ? context.palette.accent : context.palette.border,
+      ),
     ),
-    tileColor: AppColors.background,
+    tileColor: context.palette.background,
     selected: isLive,
-    selectedColor: AppColors.text,
-    selectedTileColor: AppColors.accentSurface,
+    selectedColor: context.palette.text,
+    selectedTileColor: context.palette.accentSurface,
     leading: Text('$number'),
     title: Text(text),
     trailing: isLive
-        ? const LineIcon(LineIcons.live, color: AppColors.accent)
+        ? LineIcon(LineIcons.live, color: context.palette.accent)
         : null,
     onTap: onTap,
   );
