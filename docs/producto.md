@@ -25,7 +25,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - El fragmento que está en pantalla se distingue claramente dentro del panel.
 - Con el teclado puede pasar al fragmento anterior o al siguiente.
 - Al escribir el número de una línea, esa línea se proyecta. Si el número puede ser el inicio de otro mayor, espera `Enter`.
-- Pantalla en negro y ocultar texto dejando el fondo.
+- Ocultar el texto dejando el fondo, y limpiar: quitar lo que está en vivo y volver al inicio, sin borrar nada guardado.
 - Una o varias pantallas de salida, cada una con su propia ventana. Todas muestran lo mismo.
 - Las pantallas se conectan a la computadora y la app las detecta. Solo se ofrecen las externas: la pantalla integrada de una laptop no se usa para proyectar. No se proyecta por navegador, enlace ni código QR.
 - La salida se adapta a cualquier tamaño, resolución, proporción y tasa de refresco.

@@ -54,6 +54,8 @@ class BibleState {
     );
   }
 
+  BibleState reopened() => _showing(chapter, null, openings + 1);
+
   BibleState withSelected(VerseSelection selection) =>
       _showing(chapter, selection, openings);
 

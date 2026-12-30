@@ -103,6 +103,17 @@ Future<void> press(
   await tester.pump();
 }
 
+Future<void> pressHideText(WidgetTester tester, {int repeats = 0}) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.backspace);
+  for (var repeat = 0; repeat < repeats; repeat++) {
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.backspace);
+  }
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.backspace);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  await tester.pump();
+}
+
 Future<void> typeDigits(WidgetTester tester, String digits) async {
   for (final digit in digits.split('')) {
     await press(

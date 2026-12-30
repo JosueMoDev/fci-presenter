@@ -99,23 +99,23 @@ void main() {
     expect(bible.settings, const AppSettings());
   });
 
-  for (final mode in ['Pantalla negra', 'Solo fondo']) {
-    testWidgets('CA-08 applying keeps the live line and $mode', (tester) async {
-      await openApp(tester);
-      await openContent(tester, shortSong);
-      await tapOn(tester, lineTile(2));
-      await tapText(tester, mode);
-      final live = shownState(tester);
-      await openSection(tester, 'settings');
+  testWidgets('CA-08 applying keeps the live line and Solo fondo', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await openContent(tester, shortSong);
+    await tapOn(tester, lineTile(2));
+    await tapText(tester, 'Solo fondo');
+    final live = shownState(tester);
+    await openSection(tester, 'settings');
 
-      await tapText(tester, 'Crema');
-      await tapText(tester, 'Aplicar');
+    await tapText(tester, 'Crema');
+    await tapText(tester, 'Aplicar');
 
-      expect(shownState(tester), live);
-      expect(liveTheme(tester).tone, TextTone.cream);
-      expect(bible.settings.theme.tone, TextTone.cream);
-    });
-  }
+    expect(shownState(tester), live);
+    expect(liveTheme(tester).tone, TextTone.cream);
+    expect(bible.settings.theme.tone, TextTone.cream);
+  });
 
   testWidgets('CA-08 the output windows use the applied theme', (tester) async {
     const theme = ProjectionTheme(tone: TextTone.yellow);
@@ -290,7 +290,7 @@ void main() {
     expect(liveText(tester), 'Tres, texto 1');
     await press(tester, LogicalKeyboardKey.arrowDown);
     expect(liveText(tester), 'Tres, texto 2');
-    await press(tester, LogicalKeyboardKey.keyT, character: 't');
+    await pressHideText(tester);
     expect(shownState(tester).mode, ProjectionMode.textHidden);
   });
 

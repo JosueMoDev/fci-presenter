@@ -56,6 +56,18 @@ void main() {
     expect(after.read(outputBackgroundProvider), OutputBackgroundStyle.sunset);
   });
 
+  test('CA-08 what was cleared does not come back', () async {
+    final before = await openApp();
+    before.read(projectionProvider.notifier)
+      ..project(longSong, longSong.fragments[3])
+      ..clear();
+    await pumpEventQueue();
+
+    final after = await openApp();
+
+    expect(after.read(projectionProvider), const ProjectionState());
+  });
+
   test('a live verse comes back', () async {
     final chapter = FakeBible.chapterOf(
       FakeBible.version,

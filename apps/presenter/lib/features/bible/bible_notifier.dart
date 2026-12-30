@@ -125,6 +125,15 @@ class BibleNotifier extends Notifier<BibleState> {
     return (book, step > 0 ? 1 : book.chapterCount);
   }
 
+  Future<void> returnToStart() async {
+    _focus.clear();
+    final isReading =
+        ref.read(workspaceProvider).opened[LibrarySection.bible] != null;
+    if (await _openFirstChapter(_begin(), isReading: isReading)) {
+      state = state.reopened();
+    }
+  }
+
   void select(int verse) {
     final part = state.chapter?.verseWith(verse);
     if (part == null) return;
@@ -226,10 +235,17 @@ class BibleNotifier extends Notifier<BibleState> {
     ];
   }
 
-  Future<bool> _openFirstChapter(int request) async {
+  Future<bool> _openFirstChapter(int request, {bool isReading = true}) async {
     final book = _bookWith(_firstBookId);
     return book != null &&
-        await _loadChapter(book, 1, null, request, from: LibrarySection.bible);
+        await _loadChapter(
+          book,
+          1,
+          null,
+          request,
+          from: LibrarySection.bible,
+          isReading: isReading,
+        );
   }
 
   Future<bool> _reopen([BibleVersion? other, LibrarySection? section]) async {

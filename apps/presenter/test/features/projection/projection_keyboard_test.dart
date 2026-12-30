@@ -111,10 +111,9 @@ void main() {
     final actions = <String, Future<void> Function(WidgetTester)>{
       'Esc': (tester) => press(tester, LogicalKeyboardKey.escape),
       'an arrow': (tester) => press(tester, LogicalKeyboardKey.arrowDown),
-      'T': (tester) => press(tester, LogicalKeyboardKey.keyT, character: 't'),
+      '⌥⌫': pressHideText,
       'a click on a line': (tester) => tapOn(tester, lineTile(7)),
-      'a click on a button': (tester) =>
-          tapOn(tester, find.text('Pantalla negra')),
+      'a click on a button': (tester) => tapOn(tester, find.text('Solo fondo')),
       'opening another content': (tester) => openContent(tester, shortSong),
     };
 
@@ -185,7 +184,6 @@ void main() {
       'Anterior': find.byTooltip('Anterior'),
       'Siguiente': find.byTooltip('Siguiente'),
       'Solo fondo': find.text('Solo fondo'),
-      'Pantalla negra': find.text('Pantalla negra'),
     }.entries) {
       testWidgets('CA-24 the keyboard still works after $button', (
         tester,
@@ -202,7 +200,7 @@ void main() {
         expect(liveText(tester), 'Doce, texto 8');
         await press(tester, LogicalKeyboardKey.arrowDown);
         expect(liveText(tester), 'Doce, texto 9');
-        await press(tester, LogicalKeyboardKey.keyT, character: 't');
+        await pressHideText(tester);
         expect(shownState(tester).mode, ProjectionMode.textHidden);
       });
     }

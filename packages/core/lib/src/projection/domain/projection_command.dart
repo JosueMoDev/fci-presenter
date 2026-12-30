@@ -30,4 +30,7 @@ sealed class ProjectionCommand with _$ProjectionCommand {
     ProjectionMode mode, {
     @Default(CommandOrigin.operator) CommandOrigin origin,
   }) = SetMode;
+
+  const factory clear({@Default(CommandOrigin.operator) CommandOrigin origin}) =
+      Clear;
 }

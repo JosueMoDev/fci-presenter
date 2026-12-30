@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,18 +61,14 @@ void main() {
   });
 
   group('Modes', () {
-    Future<void> pressT(WidgetTester tester) =>
-        press(tester, LogicalKeyboardKey.keyT, character: 't');
+    Future<void> useKeys(WidgetTester tester) => pressHideText(tester);
     Future<void> clickHideText(WidgetTester tester) =>
         tapOn(tester, find.text('Solo fondo'));
-    Future<void> clickBlack(WidgetTester tester) =>
-        tapOn(tester, find.text('Pantalla negra'));
 
     final controls =
         <String, (Future<void> Function(WidgetTester), ProjectionMode)>{
-          'T': (pressT, ProjectionMode.textHidden),
+          '⌥⌫': (useKeys, ProjectionMode.textHidden),
           'the Solo fondo button': (clickHideText, ProjectionMode.textHidden),
-          'the Pantalla negra button': (clickBlack, ProjectionMode.black),
         };
 
     for (final MapEntry(key: name, value: (use, mode)) in controls.entries) {
@@ -89,22 +84,6 @@ void main() {
         expect(liveText(tester), 'Doce, texto 2');
       });
     }
-
-    testWidgets('CA-17 the other control switches directly to its mode', (
-      tester,
-    ) async {
-      await pumpPanel(tester);
-
-      await clickBlack(tester);
-      await pressT(tester);
-      expect(shownState(tester).mode, ProjectionMode.textHidden);
-
-      await clickBlack(tester);
-      expect(shownState(tester).mode, ProjectionMode.black);
-
-      await clickHideText(tester);
-      expect(shownState(tester).mode, ProjectionMode.textHidden);
-    });
   });
 
   testWidgets('the Anterior and Siguiente buttons move the live fragment', (

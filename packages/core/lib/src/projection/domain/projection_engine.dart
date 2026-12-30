@@ -19,6 +19,7 @@ ProjectionState applyCommand(
   Next() => _moveBy(state, 1),
   Previous() => _moveBy(state, -1),
   SetMode(:final mode) => state.copyWith(mode: mode),
+  Clear() => const ProjectionState(),
 };
 
 ProjectionState _project(

@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,9 +56,6 @@ class ProjectionShortcuts extends ConsumerWidget {
       LogicalKeyboardKey.enter ||
       LogicalKeyboardKey.numpadEnter when isWritingNumber => lineNumber.confirm,
       LogicalKeyboardKey.escape when isWritingNumber => lineNumber.discard,
-      LogicalKeyboardKey.keyT => discardingNumber(
-        () => projection.toggleMode(ProjectionMode.textHidden),
-      ),
       _ => null,
     };
   }

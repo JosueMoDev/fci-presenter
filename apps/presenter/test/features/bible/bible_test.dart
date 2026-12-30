@@ -464,13 +464,13 @@ void main() {
       expect(shownState(tester).liveFragment?.citation, 'Juan 3:2-3 · XYZ');
     });
 
-    testWidgets('CA-06 the black screen stays black', (tester) async {
+    testWidgets('CA-06 the hidden text stays hidden', (tester) async {
       await projectJohn(tester, 'Juan 3, texto 1.');
-      await tapText(tester, 'Pantalla negra');
+      await tapText(tester, 'Solo fondo');
 
       await useVersion(tester, '8');
 
-      expect(shownState(tester).mode, ProjectionMode.black);
+      expect(shownState(tester).mode, ProjectionMode.textHidden);
       expect(shownState(tester).liveFragment?.citation, 'Juan 3:1 · XYZ');
     });
 

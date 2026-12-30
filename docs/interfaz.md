@@ -7,7 +7,7 @@ Distribución en escritorio:
 | Zona | Contenido |
 |---|---|
 | Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos), Pantallas y Ajustes |
-| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
+| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
 | Derecha, 60 % | Contenido de la pestaña elegida |
 
 Contenido de cada pestaña:

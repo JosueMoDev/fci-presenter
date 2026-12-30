@@ -131,10 +131,10 @@ void main() {
     for (final key in [
       LogicalKeyboardKey.escape,
       LogicalKeyboardKey.arrowDown,
-      LogicalKeyboardKey.keyT,
     ]) {
       await press(tester, key);
     }
+    await pressHideText(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(MovingScreen), findsOneWidget);

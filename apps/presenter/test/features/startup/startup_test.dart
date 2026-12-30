@@ -228,7 +228,7 @@ void main() {
     expect(before.liveFragment, longSong.fragments[1]);
 
     await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.keyT, character: 't');
+    await pressHideText(tester);
     await typeDigits(tester, '5');
 
     expect(projection(), before);

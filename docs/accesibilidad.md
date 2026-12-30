@@ -6,7 +6,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 
 - Todo lo que se hace con el ratón debe poder hacerse con el teclado.
 - Moverse por el panel nunca cambia lo que está en vivo. Solo lo cambian las teclas de proyección.
-- En el panel, las teclas sin `⌘` son para proyectar. Los comandos con `⌘` son para moverse y abrir cosas.
+- En el panel, las flechas, los números y Enter son para proyectar. Los comandos con `⌘` y `⌥` son para moverse y abrir cosas, con dos excepciones: `⌘⌫` limpia y `⌥⌫` oculta el texto.
 - Al escribir en un campo, las teclas escriben. Un comando no debe quitarle a la persona una forma habitual de editar texto.
 - Con una ventana abierta, los comandos del panel que está detrás no responden.
 - Un comando nuevo no repite uno de la app ni uno de su menú, y se agrega a la tabla de este documento.
@@ -20,7 +20,8 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `↓` `→` | Proyecta la línea o el versículo siguiente. En un capítulo recién abierto, empieza desde el versículo marcado | Todo el panel |
 | `↑` `←` | Proyecta el anterior | Todo el panel |
 | Números y Enter | Proyecta esa línea o ese versículo | Con un contenido abierto a la vista |
-| `T` | Quita o devuelve el texto y deja el fondo | Todo el panel |
+| `⌥⌫` | Quita o devuelve el texto y deja el fondo | Todo el panel |
+| `⌘⌫` | Limpia: quita lo que está en vivo. En un campo con texto, lo borra | Todo el panel |
 | `⌘←` `⌘→` | Pasa a la pestaña anterior o siguiente. En un campo con texto, mueve el cursor | Todo el panel |
 | `⌥←` `⌥→` | Pasa a la versión anterior o siguiente. En un campo con texto, salta de palabra | Biblia |
 | `⌘K` | Va al buscador | Música, Biblia, Anuncios y la ventana de libros |

@@ -9,6 +9,7 @@ import 'package:presenter/features/bible/widgets/version_shortcuts.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
+import 'package:presenter/features/projection/widgets/screen_shortcuts.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
 import 'package:presenter/features/workspace/widgets/section_panel.dart';
@@ -51,26 +52,28 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
             _openBooks,
       },
       child: SectionShortcuts(
-        child: VersionShortcuts(
-          child: VerseShortcuts(
-            child: Scaffold(
-              body: ProjectionShortcuts(
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.medium),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Spacing.medium,
-                    children: [
-                      const SectionTabs(),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (_, constraints) =>
-                              constraints.maxWidth >= _minWidthSideBySide
-                              ? _sideBySide()
-                              : _stacked(constraints.maxHeight),
+        child: ScreenShortcuts(
+          child: VersionShortcuts(
+            child: VerseShortcuts(
+              child: Scaffold(
+                body: ProjectionShortcuts(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.medium),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Spacing.medium,
+                      children: [
+                        const SectionTabs(),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (_, constraints) =>
+                                constraints.maxWidth >= _minWidthSideBySide
+                                ? _sideBySide()
+                                : _stacked(constraints.maxHeight),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

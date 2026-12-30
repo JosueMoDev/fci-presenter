@@ -163,7 +163,7 @@ void main() {
     await openGallery(tester);
 
     await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.keyT, character: 't');
+    await pressHideText(tester);
 
     expect(shownState(tester), live);
   });

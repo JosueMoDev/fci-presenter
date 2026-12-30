@@ -5,6 +5,7 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/projection/clear_screen.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -14,29 +15,31 @@ class ProjectionControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final projection = ref.read(projectionProvider.notifier);
-    final mode = ref.watch(projectionProvider.select((state) => state.mode));
+    final isTextHidden = ref.watch(
+      projectionProvider.select(
+        (state) => state.mode == ProjectionMode.textHidden,
+      ),
+    );
     final pendingNumber = ref.watch(pendingLineNumberProvider);
 
     return Wrap(
       spacing: Spacing.small,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _modeButton(
+        _button(
           context,
-          projection,
-          mode: ProjectionMode.black,
-          currentMode: mode,
-          icon: LineIcons.square,
-          label: 'Pantalla negra',
+          icon: LineIcons.eraser,
+          label: 'Limpiar',
+          shortcut: '⌘ ⌫',
+          onPressed: () => clearScreen(ref),
         ),
-        _modeButton(
+        _button(
           context,
-          projection,
-          mode: ProjectionMode.textHidden,
-          currentMode: mode,
           icon: LineIcons.image,
           label: 'Solo fondo',
-          shortcut: 'T',
+          shortcut: '⌥ ⌫',
+          isActive: isTextHidden,
+          onPressed: () => projection.toggleMode(ProjectionMode.textHidden),
         ),
         IconButton(
           tooltip: 'Anterior',
@@ -57,36 +60,31 @@ class ProjectionControls extends ConsumerWidget {
     );
   }
 
-  Widget _modeButton(
-    BuildContext context,
-    ProjectionNotifier projection, {
-    required ProjectionMode mode,
-    required ProjectionMode currentMode,
+  Widget _button(
+    BuildContext context, {
     required LineIcons icon,
     required String label,
-    String? shortcut,
-  }) {
-    final isActive = mode == currentMode;
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        backgroundColor: isActive
-            ? context.palette.accentSurface
-            : context.palette.raised,
-        side: BorderSide(
-          color: isActive ? context.palette.accent : context.palette.border,
-        ),
+    required String shortcut,
+    required VoidCallback onPressed,
+    bool isActive = false,
+  }) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      backgroundColor: isActive
+          ? context.palette.accentSurface
+          : context.palette.raised,
+      side: BorderSide(
+        color: isActive ? context.palette.accent : context.palette.border,
       ),
-      onPressed: () => projection.toggleMode(mode),
-      icon: LineIcon(icon),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: Spacing.small,
-        children: [
-          Text(label),
-          if (shortcut != null)
-            Text(shortcut, style: TextStyle(color: context.palette.mutedText)),
-        ],
-      ),
-    );
-  }
+    ),
+    onPressed: onPressed,
+    icon: LineIcon(icon),
+    label: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: Spacing.small,
+      children: [
+        Text(label),
+        Text(shortcut, style: TextStyle(color: context.palette.mutedText)),
+      ],
+    ),
+  );
 }

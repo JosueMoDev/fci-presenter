@@ -127,7 +127,7 @@ void main() {
     final before = shownState(tester);
     await tapText(tester, 'Editar');
 
-    await press(tester, LogicalKeyboardKey.keyT, character: 't');
+    await pressHideText(tester);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.digit2, character: '2');
 

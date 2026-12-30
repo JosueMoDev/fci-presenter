@@ -23,6 +23,8 @@ class ProjectionNotifier extends Notifier<ProjectionState> {
 
   void previous() => _apply(const Previous());
 
+  void clear() => _apply(const Clear());
+
   void toggleMode(ProjectionMode mode) =>
       _apply(SetMode(state.mode == mode ? ProjectionMode.normal : mode));
 
