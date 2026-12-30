@@ -46,6 +46,7 @@ class ServiceItemRows extends Table {
   TextColumn get module => text()();
   TextColumn get contentId => text()();
   TextColumn get section => textEnum<ServiceSection>().nullable()();
+  TextColumn get title => text().nullable()();
   BoolColumn get isFinished => boolean().withDefault(const Constant(false))();
 }
 
@@ -71,7 +72,7 @@ class LibraryDatabase extends _$LibraryDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,8 +89,13 @@ class LibraryDatabase extends _$LibraryDatabase {
         await migrator.addColumn(announcementRows, announcementRows.isFinished);
         await migrator.createTable(serviceItemRows);
         await migrator.createTable(sessionRows);
-      } else if (from < 3) {
+        return;
+      }
+      if (from < 3) {
         await migrator.addColumn(serviceItemRows, serviceItemRows.section);
+      }
+      if (from < 4) {
+        await migrator.addColumn(serviceItemRows, serviceItemRows.title);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

@@ -1,0 +1,102 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/library/library_section.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/workspace/workspace_notifier.dart';
+
+class SectionTabs extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(
+      workspaceProvider.select((workspace) => workspace.section),
+    );
+    final serviceCount = ref.watch(
+      servicePlanProvider.select((service) => service.items.length),
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          for (final section in LibrarySection.values)
+            Flexible(
+              child: _Tab(
+                section: section,
+                isSelected: section == current,
+                count: section == LibrarySection.service ? serviceCount : 0,
+                onTap: () => _show(ref, section, isCurrent: section == current),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _show(WidgetRef ref, LibrarySection section, {required bool isCurrent}) {
+    final workspace = ref.read(workspaceProvider.notifier);
+    if (!isCurrent) {
+      workspace.show(section);
+    } else if (section != LibrarySection.bible) {
+      workspace.close();
+    }
+  }
+}
+
+class _Tab extends StatelessWidget {
+  new({
+    required this.section,
+    required this.isSelected,
+    required this.count,
+    required this.onTap,
+  }) : super(key: ValueKey('section-${section.name}'));
+
+  final LibrarySection section;
+  final bool isSelected;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isSelected ? AppColors.accent : AppColors.mutedText;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(Spacing.medium),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 2,
+              color: isSelected ? AppColors.accent : Colors.transparent,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Spacing.small,
+          children: [
+            Icon(section.icon, size: 20, color: color),
+            Flexible(
+              child: Text(
+                section.label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color),
+              ),
+            ),
+            if (count > 0)
+              Badge(
+                key: const ValueKey('service-count'),
+                backgroundColor: AppColors.accentSurface,
+                textColor: AppColors.accent,
+                label: Text('$count'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

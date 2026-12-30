@@ -65,20 +65,16 @@ Future<void> _pumpSamples(WidgetTester tester) async {
   await tapOn(tester, _item('song-1'));
 }
 
-Future<void> _openSection(WidgetTester tester, String name) async {
-  await tapOn(tester, find.byKey(ValueKey('section-$name')));
-  await tester.pumpAndSettle();
-}
-
 Finder _item(String id) => find.byKey(ValueKey('open-$id'));
 
 void main() {
   testWidgets('each section lists its own contents', (tester) async {
     await _pumpSamples(tester);
+    await goBack(tester);
     expect(_item('song-1'), findsOneWidget);
     expect(_item('announcement-1'), findsNothing);
 
-    await _openSection(tester, 'announcements');
+    await openSection(tester, 'announcements');
     expect(_item('song-1'), findsNothing);
     expect(_item('announcement-1'), findsOneWidget);
   });
@@ -87,6 +83,7 @@ void main() {
     tester,
   ) async {
     await _pumpSamples(tester);
+    await goBack(tester);
 
     await tester.enterText(find.byType(TextField), 'CORAZON');
     await tester.pumpAndSettle();
@@ -100,6 +97,7 @@ void main() {
   ) async {
     await _pumpSamples(tester);
     await tapOn(tester, lineTile(2));
+    await goBack(tester);
     await tester.enterText(find.byType(TextField), 'corazon');
     await tester.pumpAndSettle();
     expect(_item('song-1'), findsNothing);
@@ -114,7 +112,7 @@ void main() {
 
   testWidgets('opening an announcement projects nothing', (tester) async {
     await _pumpSamples(tester);
-    await _openSection(tester, 'announcements');
+    await openSection(tester, 'announcements');
 
     await tapOn(tester, _item('announcement-2'));
 
@@ -124,7 +122,7 @@ void main() {
 
   testWidgets('an announcement can be projected from the list', (tester) async {
     await _pumpSamples(tester);
-    await _openSection(tester, 'announcements');
+    await openSection(tester, 'announcements');
 
     await tapOn(tester, find.byTooltip('Proyectar').last);
     expect(liveText(tester), 'Unidos en oración');
@@ -133,7 +131,7 @@ void main() {
     expect(liveText(tester), 'Comparte tu petición con nuestro equipo');
   });
 
-  testWidgets('clicking a line leaves the search and restores the keyboard', (
+  testWidgets('opening a song leaves the search and restores the keyboard', (
     tester,
   ) async {
     await _pumpSamples(tester);
@@ -143,10 +141,70 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     expect(liveText(tester), isNull);
 
+    await tapOn(tester, _item('song-1'));
     await tapOn(tester, lineTile(2));
     await press(tester, LogicalKeyboardKey.arrowDown);
 
     expect(liveText(tester), startsWith('Primera frase de la línea 3'));
+  });
+
+  testWidgets('each section remembers what it had open', (tester) async {
+    await _pumpSamples(tester);
+    await tapOn(tester, lineTile(2));
+    final before = shownState(tester);
+
+    await openSection(tester, 'announcements');
+    expect(lineTile(1), findsNothing);
+    await openSection(tester, 'songs');
+
+    expect(lineTile(12), findsOneWidget);
+    expect(shownState(tester), before);
+  });
+
+  testWidgets('numbers never project what is not shown', (tester) async {
+    await _pumpSamples(tester);
+
+    await goBack(tester);
+    await typeDigits(tester, '5');
+    await openSection(tester, 'service');
+    await typeDigits(tester, '5');
+
+    expect(liveText(tester), isNull);
+  });
+
+  testWidgets('the selected tab returns to its list', (tester) async {
+    await _pumpSamples(tester);
+
+    await openSection(tester, 'songs');
+
+    expect(_item('song-1'), findsOneWidget);
+  });
+
+  testWidgets('the service tab counts what is added', (tester) async {
+    await _pumpSamples(tester);
+    await goBack(tester);
+
+    await tapOn(tester, find.byTooltip('Agregar al servicio').first);
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('service-count')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a narrow window keeps the preview and the content', (
+    tester,
+  ) async {
+    await _pumpSamples(tester);
+    tester.view.physicalSize = const Size(800, 700);
+    await tester.pumpAndSettle();
+
+    await tapOn(tester, lineTile(1));
+
+    expect(liveText(tester), startsWith('Primera frase de la línea 1'));
   });
 
   testWidgets('choosing a background changes only the background', (

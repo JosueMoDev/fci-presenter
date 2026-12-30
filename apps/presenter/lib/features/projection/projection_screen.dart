@@ -1,24 +1,27 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
-import 'package:presenter/features/library/library_panel.dart';
-import 'package:presenter/features/projection/widgets/content_panel.dart';
+import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
-import 'package:presenter/features/service_plan/widgets/service_plan_panel.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
+import 'package:presenter/features/workspace/widgets/section_panel.dart';
+import 'package:presenter/features/workspace/widgets/section_tabs.dart';
+import 'package:presenter/features/workspace/workspace_notifier.dart';
 
-class ProjectionScreen extends StatefulWidget {
+class ProjectionScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<ProjectionScreen> createState() => _ProjectionScreenState();
+  ConsumerState<ProjectionScreen> createState() => _ProjectionScreenState();
 }
 
-class _ProjectionScreenState extends State<ProjectionScreen> {
-  static const double _libraryWidth = 300;
-  static const double _planWidth = 280;
-  static const double _minWidthWithPlan = 1100;
+class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
+  static const double _minWidthSideBySide = 1000;
+  static const int _previewShare = 2;
+  static const int _contentShare = 3;
 
   final _searchFocus = FocusNode();
 
@@ -29,46 +32,104 @@ class _ProjectionScreenState extends State<ProjectionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-    bindings: {
-      const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-          _searchFocus.requestFocus,
-      const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-          _searchFocus.requestFocus,
-    },
-    child: Scaffold(
-      body: ProjectionShortcuts(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.medium),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
+  Widget build(BuildContext context) {
+    ref.listen(
+      servicePlanProvider.select((service) => service.hasFailed),
+      (_, hasFailed) => _warnAboutService(hasFailed: hasFailed),
+    );
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _search,
+      },
+      child: Scaffold(
+        body: ProjectionShortcuts(
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.medium),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Spacing.medium,
               children: [
-                SizedBox(
-                  width: _libraryWidth,
-                  child: LibraryPanel(searchFocus: _searchFocus),
-                ),
-                const Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Spacing.medium,
-                      children: [
-                        LivePanel(),
-                        ContentPanel(),
-                        BackgroundPicker(),
-                      ],
-                    ),
+                const SectionTabs(),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (_, constraints) =>
+                        constraints.maxWidth >= _minWidthSideBySide
+                        ? _sideBySide()
+                        : _stacked(constraints.maxHeight),
                   ),
                 ),
-                if (constraints.maxWidth >= _minWidthWithPlan)
-                  const SizedBox(width: _planWidth, child: ServicePlanPanel()),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _sideBySide() => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.medium,
+    children: [
+      const Expanded(flex: _previewShare, child: _Preview()),
+      Expanded(
+        flex: _contentShare,
+        child: SectionPanel(searchFocus: _searchFocus),
+      ),
+    ],
+  );
+
+  Widget _stacked(double height) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.medium,
+    children: [
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: height / 2),
+        child: _Preview(maxHeight: height / 4),
+      ),
+      Expanded(child: SectionPanel(searchFocus: _searchFocus)),
+    ],
+  );
+
+  void _search() {
+    final workspace = ref.read(workspaceProvider);
+    switch (workspace.section) {
+      case LibrarySection.service || LibrarySection.outputs:
+        return;
+      case LibrarySection.songs || LibrarySection.announcements:
+        if (workspace.content != null) {
+          ref.read(workspaceProvider.notifier).close();
+        }
+      case LibrarySection.bible:
+        break;
+    }
+    _searchFocus.requestFocus();
+  }
+
+  void _warnAboutService({required bool hasFailed}) {
+    final section = ref.read(workspaceProvider).section;
+    if (!hasFailed || section == LibrarySection.service) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('No se pudo guardar Mi servicio.')),
+    );
+  }
+}
+
+class _Preview extends StatelessWidget {
+  const new({this.maxHeight = double.infinity});
+
+  final double maxHeight;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    primary: false,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.medium,
+      children: [
+        LivePanel(maxPreviewHeight: maxHeight),
+        const BackgroundPicker(),
+      ],
     ),
   );
 }

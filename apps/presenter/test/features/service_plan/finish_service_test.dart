@@ -16,6 +16,7 @@ void main() {
     tester,
   ) async {
     await pumpLibraryApp(tester, service: FakeServicePlanRepository(_saved));
+    await openSection(tester, 'service');
 
     expect(_planItem, findsOneWidget);
   });
@@ -30,6 +31,7 @@ void main() {
     await tapOn(tester, find.byTooltip('Agregar al servicio'));
     expect(service.saved, _saved.items);
 
+    await openSection(tester, 'service');
     await tapOn(tester, find.byTooltip('Quitar del servicio'));
     expect(service.saved, isEmpty);
     expect(await songs.find('song'), _song);
@@ -38,6 +40,7 @@ void main() {
   testWidgets('finishing asks first and can be recovered', (tester) async {
     final service = FakeServicePlanRepository(_saved);
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await tapText(tester, 'Finalizar servicio');
     await tapText(tester, 'Cancelar');
@@ -59,9 +62,11 @@ void main() {
       songs: FakeSongRepository([_song]),
       service: FakeServicePlanRepository(_saved),
     );
+    await openSection(tester, 'service');
     await tapOn(tester, _planItem);
     await tapOn(tester, lineTile(2));
     final before = shownState(tester);
+    await goBack(tester);
 
     await tapText(tester, 'Finalizar servicio');
     await tapText(tester, 'Finalizar');
@@ -72,6 +77,7 @@ void main() {
   testWidgets('there is nothing to finish in an empty service', (tester) async {
     final service = FakeServicePlanRepository();
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await tapText(tester, 'Finalizar servicio');
 
@@ -89,7 +95,9 @@ void main() {
     await tapOn(tester, find.byTooltip('Agregar al servicio'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('No se pudo guardar'), findsOneWidget);
+    expect(find.text('No se pudo guardar Mi servicio.'), findsOneWidget);
+    await openSection(tester, 'service');
+    expect(find.textContaining('guardar o abrir'), findsOneWidget);
     expect(_planItem, findsOneWidget);
   });
 }

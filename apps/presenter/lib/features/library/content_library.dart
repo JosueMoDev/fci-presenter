@@ -75,6 +75,7 @@ class ContentLibrary extends ConsumerWidget {
       return _Message(isSearching ? 'Sin resultados' : emptyMessage);
     }
     return ListView.builder(
+      key: PageStorageKey(section),
       primary: false,
       padding: const EdgeInsets.all(Spacing.small),
       itemCount: tiles.length,

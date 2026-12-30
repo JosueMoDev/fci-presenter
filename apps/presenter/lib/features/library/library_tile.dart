@@ -26,7 +26,11 @@ class LibraryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOpen = ref.watch(openContentProvider)?.origin == content.origin;
+    final isLive = ref.watch(
+      projectionProvider.select(
+        (state) => state.liveContent?.origin == content.origin,
+      ),
+    );
     final quickFragment = this.quickFragment;
 
     return ListTile(
@@ -34,9 +38,9 @@ class LibraryTile extends ConsumerWidget {
       contentPadding: const EdgeInsets.only(left: Spacing.small),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Spacing.controlRadius),
-        side: BorderSide(color: isOpen ? AppColors.accent : Colors.transparent),
+        side: BorderSide(color: isLive ? AppColors.accent : Colors.transparent),
       ),
-      selected: isOpen,
+      selected: isLive,
       selectedColor: AppColors.text,
       selectedTileColor: AppColors.accentSurface,
       leading: Icon(icon, color: AppColors.accent),

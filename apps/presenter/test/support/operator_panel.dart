@@ -11,6 +11,7 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/output/output_view.dart';
 
+import 'fake_bible.dart';
 import 'fake_display_gateway.dart';
 import 'fake_repositories.dart';
 
@@ -30,6 +31,7 @@ Song _songWith(int lines, {required String id, required String title}) => Song(
 Widget withSampleContents(Widget child, {DisplayGateway? gateway}) =>
     ProviderScope(
       overrides: [
+        ...FakeBible().overrides,
         displayGatewayProvider.overrideWithValue(
           gateway ?? FakeDisplayGateway(),
         ),
@@ -71,8 +73,24 @@ Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
-Future<void> openContent(WidgetTester tester, ProjectableContent content) =>
-    tapOn(tester, find.byKey(ValueKey('open-${content.origin.id}')));
+Future<void> openSection(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(ValueKey('section-$name')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.text('Volver'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> openContent(
+  WidgetTester tester,
+  ProjectableContent content,
+) async {
+  final back = find.text('Volver');
+  if (back.evaluate().isNotEmpty) await tapOn(tester, back);
+  await tapOn(tester, find.byKey(ValueKey('open-${content.origin.id}')));
+}
 
 Future<void> press(
   WidgetTester tester,

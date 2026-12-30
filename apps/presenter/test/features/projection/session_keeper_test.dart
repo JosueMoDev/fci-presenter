@@ -6,6 +6,7 @@ import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/projection/session_keeper.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 
+import '../../support/fake_bible.dart';
 import '../../support/operator_panel.dart';
 
 class _MemorySessionStore implements SessionStore {
@@ -53,6 +54,27 @@ void main() {
 
     expect(after.read(projectionProvider).liveFragment, longSong.fragments[3]);
     expect(after.read(outputBackgroundProvider), OutputBackgroundStyle.sunset);
+  });
+
+  test('a live verse comes back', () async {
+    final chapter = FakeBible.chapterOf(
+      FakeBible.version,
+      FakeBible.john,
+      3,
+    ).toProjectable();
+    final container = await openApp();
+
+    container
+        .read(projectionProvider.notifier)
+        .project(chapter, chapter.fragments.first);
+    await pumpEventQueue();
+
+    final after = await openApp();
+
+    expect(
+      after.read(projectionProvider).liveFragment,
+      chapter.fragments.first,
+    );
   });
 
   test('a damaged session or a full disk never stops projecting', () async {

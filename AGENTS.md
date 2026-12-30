@@ -16,7 +16,7 @@ Leer el que corresponda antes de empezar la tarea. No hace falta leerlos todos.
 | `docs/arquitectura.md` | Crear o mover código, casos de uso, puertos o tests |
 | `docs/proyeccion.md` | Tocar el motor, las salidas, los fondos o el rendimiento |
 | `docs/datos.md` | Tocar tablas, migraciones o búsqueda |
-| `docs/biblia.md` | Tocar YouVersion, versiones o descargas |
+| `docs/biblia.md` | Tocar la Biblia, sus versiones o sus archivos |
 | `docs/interfaz.md` | Crear o cambiar pantallas |
 
 Cada regla vive en un solo documento. Si cambia una decisión, se actualiza ahí.
@@ -58,7 +58,6 @@ El escritorio es el uso principal y define el diseño. No se sacrifica la experi
 | Modelos inmutables | freezed, con freezed_annotation 3.1.0 | 4.0.3 | Igualdad por valor y tipos sellados |
 | Generación de código | build_runner | 2.17.2 | Ejecuta los generadores de freezed y drift |
 | Generador de drift | drift_dev | 2.35.3 | Genera las consultas tipadas |
-| HTTP | dio | 5.11.1 | Cancelación, tiempos límite e interceptores |
 | Ventanas de salida | multiview_desktop | 2.1.0 | Todas las ventanas comparten un motor y un estado |
 | Selección de archivos | file_selector | 1.1.0 | Cubre todas las plataformas |
 | Análisis estático | very_good_analysis | 11.0.0 | Reglas estrictas ya definidas |
@@ -78,10 +77,10 @@ Es una sola app, sin servidor. El front es `apps/presenter`; el back son los paq
 
 | Paquete | Puede importar | No puede importar |
 |---|---|---|
-| `core` | Dart y freezed | Flutter, Drift, dio, plugins |
-| `infrastructure` | `core`, drift, dio | `display`, `presenter` |
+| `core` | Dart y freezed | Flutter, Drift, plugins |
+| `infrastructure` | `core`, drift | `display`, `presenter` |
 | `display` | `core`, Flutter, plugin de ventanas | `infrastructure`, `presenter` |
-| `presenter` | `core`; los demás solo en `bootstrap/` | Drift, dio o el plugin de ventanas, directamente |
+| `presenter` | `core`; los demás solo en `bootstrap/` | Drift o el plugin de ventanas, directamente |
 
 Son paquetes separados para que una dependencia indebida no compile, en lugar de depender de la disciplina.
 

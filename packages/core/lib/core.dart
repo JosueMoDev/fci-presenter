@@ -1,6 +1,17 @@
 export 'src/announcements/application/save_announcement.dart';
 export 'src/announcements/domain/announcement.dart';
 export 'src/announcements/ports/announcement_repository.dart';
+export 'src/bible/domain/bible_book.dart';
+export 'src/bible/domain/bible_chapter.dart';
+export 'src/bible/domain/bible_failure.dart';
+export 'src/bible/domain/bible_matches.dart';
+export 'src/bible/domain/bible_reference.dart';
+export 'src/bible/domain/bible_settings.dart';
+export 'src/bible/domain/bible_version.dart';
+export 'src/bible/domain/spanish_books.dart';
+export 'src/bible/domain/verse_id.dart';
+export 'src/bible/ports/bible_provider.dart';
+export 'src/bible/ports/bible_settings_store.dart';
 export 'src/projection/domain/command_origin.dart';
 export 'src/projection/domain/content_origin.dart';
 export 'src/projection/domain/fragment.dart';

@@ -1,0 +1,122 @@
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/overline.dart';
+import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/bible_failure_text.dart';
+import 'package:presenter/features/bible/bible_matches_provider.dart';
+import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/bible_state.dart';
+import 'package:presenter/features/bible/widgets/bible_search_field.dart';
+import 'package:presenter/features/bible/widgets/book_picker.dart';
+import 'package:presenter/features/bible/widgets/chapter_reader.dart';
+import 'package:presenter/features/bible/widgets/verse_match_tile.dart';
+import 'package:presenter/features/bible/widgets/version_buttons.dart';
+import 'package:presenter/features/projection/open_content_notifier.dart';
+
+class BibleLibrary extends ConsumerWidget {
+  const new({required this.searchFocus, super.key});
+
+  final FocusNode searchFocus;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(bibleProvider);
+    final chapter = ref.watch(openContentProvider) == null
+        ? null
+        : state.chapter;
+    final canReturn = chapter != null && ref.watch(bibleWordsProvider) != null;
+    final failure = state.failure;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.version != null)
+          Padding(
+            padding: const EdgeInsets.all(Spacing.medium),
+            child: Row(
+              spacing: Spacing.small,
+              children: [
+                Expanded(child: BibleSearchField(focusNode: searchFocus)),
+                if (canReturn)
+                  OutlinedButton.icon(
+                    onPressed: ref.read(openContentProvider.notifier).close,
+                    icon: const Icon(Icons.chevron_left, size: 18),
+                    label: const Text('Resultados'),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: () => showBookPicker(context),
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: Text(state.chapter?.title ?? 'Libros y capítulos'),
+                ),
+              ],
+            ),
+          ),
+        if (failure != null)
+          Padding(
+            padding: const EdgeInsets.all(Spacing.medium),
+            child: _failure(ref, failure),
+          ),
+        const Divider(),
+        Expanded(
+          child: chapter == null
+              ? _results(ref, state)
+              : ChapterReader(chapter: chapter),
+        ),
+      ],
+    );
+  }
+
+  Widget _results(WidgetRef ref, BibleState state) {
+    final matches = ref.watch(bibleMatchesProvider).value;
+    final isEmpty =
+        !state.isLoading && state.failure == null && state.versions.isEmpty;
+    return ListView(
+      key: const PageStorageKey('bible-matches'),
+      primary: false,
+      padding: const EdgeInsets.all(Spacing.medium),
+      children: [
+        const VersionButtons(),
+        if (state.isLoading)
+          const Padding(
+            padding: EdgeInsets.all(Spacing.medium),
+            child: LinearProgressIndicator(),
+          ),
+        if (matches != null) ..._matches(matches),
+        if (isEmpty) const Text('No hay versiones de la Biblia disponibles.'),
+      ],
+    );
+  }
+
+  List<Widget> _matches(BibleMatches matches) => [
+    Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.medium),
+      child: Overline(switch (matches) {
+        BibleMatches(total: 0) => 'Sin resultados',
+        BibleMatches(:final total, :final shown) when total > shown.length =>
+          'Primeros ${shown.length} de $total versículos',
+        BibleMatches(total: 1) => '1 versículo',
+        BibleMatches(:final total) => '$total versículos',
+      }),
+    ),
+    for (final match in matches.shown)
+      VerseMatchTile(key: ValueKey('match-${match.citation}'), match: match),
+  ];
+
+  Widget _failure(WidgetRef ref, BibleFailure failure) => Row(
+    spacing: Spacing.medium,
+    children: [
+      Expanded(
+        child: Text(
+          bibleFailureText(failure),
+          style: const TextStyle(color: AppColors.mutedText),
+        ),
+      ),
+      OutlinedButton(
+        onPressed: ref.read(bibleProvider.notifier).reload,
+        child: const Text('Reintentar'),
+      ),
+    ],
+  );
+}

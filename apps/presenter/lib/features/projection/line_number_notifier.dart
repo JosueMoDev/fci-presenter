@@ -26,10 +26,10 @@ class LineNumberNotifier extends Notifier<int?> {
     if (content == null) return;
 
     final number = (state ?? 0) * 10 + digit;
-    final lineCount = content.fragments.length;
-    if (number < 1 || number > lineCount) return;
+    final lastNumber = _numberOf(content, content.fragments.length - 1);
+    if (number < 1 || number > lastNumber) return;
 
-    final canStartLargerNumber = number * 10 <= lineCount;
+    final canStartLargerNumber = number * 10 <= lastNumber;
     if (canStartLargerNumber) {
       _wait(number);
     } else {
@@ -57,10 +57,19 @@ class LineNumberNotifier extends Notifier<int?> {
 
   void _project(ProjectableContent content, int number) {
     discard();
+    final index = content.fragments.lastIndexWhere(
+      (fragment) =>
+          _numberOf(content, content.fragments.indexOf(fragment)) <= number,
+    );
+    if (index < 0) return;
     ref
         .read(projectionProvider.notifier)
-        .project(content, content.fragments[number - 1]);
+        .project(content, content.fragments[index]);
   }
+
+  int _numberOf(ProjectableContent content, int index) => index < 0
+      ? 0
+      : BibleChapter.verseOf(content.fragments[index]) ?? index + 1;
 
   void _cancelTimer() => _timer?.cancel();
 }

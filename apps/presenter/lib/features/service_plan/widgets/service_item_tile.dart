@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
 import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/bible_failure_text.dart';
+import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
@@ -25,9 +27,7 @@ class ServiceItemTile extends ConsumerWidget {
     final content = item.content;
     final service = ref.read(servicePlanProvider.notifier);
     final isLive = ref.watch(
-      projectionProvider.select(
-        (state) => state.liveContent?.origin == content.origin,
-      ),
+      projectionProvider.select((state) => _isLiveIn(state, content.origin)),
     );
 
     return ReorderableDragStartListener(
@@ -54,7 +54,9 @@ class ServiceItemTile extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(lineCountLabel(content.fragments.length)),
+          subtitle: Text(
+            _isVerse ? 'Versículo' : lineCountLabel(content.fragments.length),
+          ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -73,10 +75,35 @@ class ServiceItemTile extends ConsumerWidget {
               ),
             ],
           ),
-          onTap: () => ref.read(openContentProvider.notifier).open(content),
+          onTap: () => _open(context, ref),
         ),
       ),
     );
+  }
+
+  bool get _isVerse => item.content.origin.module == BibleChapter.module;
+
+  bool _isLiveIn(ProjectionState state, ContentOrigin origin) {
+    final live = state.liveContent;
+    final fragment = state.liveFragment;
+    if (!_isVerse) return live?.origin == origin;
+    if (live == null || fragment == null) return false;
+    return live.origin.module == origin.module &&
+        '${live.origin.id}.${BibleChapter.verseOf(fragment)}' == origin.id;
+  }
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final verse = _isVerse ? VerseId.tryParse(item.content.origin.id) : null;
+    if (verse == null) {
+      ref.read(openContentProvider.notifier).open(item.content);
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(bibleProvider.notifier).openVerse(verse);
+    if (!context.mounted) return;
+    final failure = ref.read(bibleProvider).failure;
+    if (failure == null) return;
+    messenger.showSnackBar(SnackBar(content: Text(bibleFailureText(failure))));
   }
 
   Widget? _leading({required bool isLive}) {

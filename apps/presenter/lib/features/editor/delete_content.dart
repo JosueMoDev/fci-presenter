@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
-import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
+import 'package:presenter/features/workspace/workspace_notifier.dart';
 
 Future<void> confirmAndDelete(
   BuildContext context,
@@ -37,7 +37,7 @@ Future<void> confirmAndDelete(
   }
 
   container.read(servicePlanProvider.notifier).forget(origin);
-  if (container.read(openContentProvider)?.origin == origin) {
-    container.read(openContentProvider.notifier).close();
-  }
+  container
+      .read(workspaceProvider.notifier)
+      .closeWhere((opened) => opened == origin);
 }

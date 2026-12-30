@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
-import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/workspace/workspace_notifier.dart';
 
 class ServicePlanActions extends ConsumerWidget {
   const new({super.key});
@@ -18,8 +18,10 @@ class ServicePlanActions extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.all(Spacing.medium),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: Spacing.small,
         spacing: Spacing.small,
         children: [
           if (service.hasFailed)
@@ -65,11 +67,9 @@ class ServicePlanActions extends ConsumerWidget {
     );
     if (!isConfirmed || !context.mounted) return;
     await ref.read(servicePlanProvider.notifier).finish();
-    if (!context.mounted) return;
-    final open = ref.read(openContentProvider);
-    if (open?.origin.module == Announcement.module &&
-        !ref.read(servicePlanProvider).hasFailed) {
-      ref.read(openContentProvider.notifier).close();
-    }
+    if (!context.mounted || ref.read(servicePlanProvider).hasFailed) return;
+    ref
+        .read(workspaceProvider.notifier)
+        .closeWhere((origin) => origin.module == Announcement.module);
   }
 }

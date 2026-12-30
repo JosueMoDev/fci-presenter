@@ -1,0 +1,1 @@
+enum BibleFailure { versionNotFound, unavailable }

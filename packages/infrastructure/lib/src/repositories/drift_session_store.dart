@@ -12,7 +12,9 @@ class DriftSessionStore implements SessionStore {
 
   @override
   Future<Session?> load() async {
-    final row = await _database.select(_database.sessionRows).getSingleOrNull();
+    final row = await (_database.select(
+      _database.sessionRows,
+    )..where((table) => table.id.equals(_rowId))).getSingleOrNull();
     if (row == null) return null;
     final json = jsonDecode(row.data);
     if (json is! Map<String, Object?>) {

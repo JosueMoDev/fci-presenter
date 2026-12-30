@@ -35,9 +35,10 @@ void main() {
     await tapText(tester, 'Guardar');
 
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Ana · Luis · 2 líneas'), findsOneWidget);
     expect(lineTile(2), findsOneWidget);
     expect(liveText(tester), isNull);
+    await goBack(tester);
+    expect(find.text('Ana · Luis · 2 líneas'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'corazon');
     await tester.pumpAndSettle();
@@ -91,9 +92,11 @@ void main() {
     await tapText(tester, 'Guardar');
 
     expect(shownState(tester), before);
-    expect(find.text('3 líneas'), findsOneWidget);
     expect(tester.widget<ListTile>(lineTile(1)).selected, isFalse);
     expect(lineTile(3), findsOneWidget);
+    await openSection(tester, 'service');
+    expect(find.text('Nuevo'), findsOneWidget);
+    expect(find.text('3 líneas'), findsOneWidget);
   });
 
   testWidgets('asks before discarding changes', (tester) async {
@@ -112,7 +115,7 @@ void main() {
     await tapText(tester, 'Cancelar');
     await tapText(tester, 'Descartar cambios');
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Canta'), findsNWidgets(2));
+    expect(find.text('Canta'), findsOneWidget);
   });
 
   testWidgets('keys typed in the editor never reach the screen', (

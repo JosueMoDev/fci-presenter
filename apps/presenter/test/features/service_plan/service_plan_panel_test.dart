@@ -49,6 +49,7 @@ void main() {
 
   testWidgets('the four sections are always there, in order', (tester) async {
     await pumpLibraryApp(tester);
+    await openSection(tester, 'service');
 
     final heights = [
       for (final label in ['BIENVENIDA', 'MÚSICA', 'VERSÍCULOS', 'ANUNCIOS'])
@@ -61,6 +62,7 @@ void main() {
     tester,
   ) async {
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await _drag(tester, _item(ServiceSection.music, 2), -160);
 
@@ -74,6 +76,7 @@ void main() {
 
   testWidgets('a row never leaves its section', (tester) async {
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await _drag(tester, _item(ServiceSection.music, 0), 600);
 
@@ -83,6 +86,7 @@ void main() {
 
   testWidgets('a click opens the content and projects nothing', (tester) async {
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await tapOn(tester, _item(ServiceSection.music, 1));
 
@@ -94,6 +98,7 @@ void main() {
     tester,
   ) async {
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
     expect(find.textContaining('márcalo como bienvenida'), findsOneWidget);
 
     await tapOn(tester, find.byTooltip('Usar como bienvenida').first);
@@ -107,6 +112,7 @@ void main() {
 
   testWidgets('removes only the chosen row', (tester) async {
     await pumpLibraryApp(tester, service: service);
+    await openSection(tester, 'service');
 
     await tapOn(
       tester,

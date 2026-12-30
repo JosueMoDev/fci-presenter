@@ -4,17 +4,28 @@ Distribución en escritorio:
 
 | Zona | Contenido |
 |---|---|
-| Izquierda: Biblioteca | Pestañas Música, Biblia, Anuncios y Pantallas, con buscador (`⌘K`) en las que tienen contenido |
-| Centro, arriba | Vista previa grande de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente |
-| Centro, abajo | Contenido abierto, como lista numerada de líneas o versículos. El que está en vivo queda resaltado. Un clic proyecta |
-| Centro, al final | Fondo de proyección |
-| Derecha: Mi servicio | Secciones fijas de Bienvenida, Música, Versículos y Anuncios. Agregar, abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior |
+| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos) y Pantallas |
+| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente, y el fondo de proyección. Siempre visible |
+| Derecha, 60 % | Contenido de la pestaña elegida |
 
-- La columna central se desplaza; los paneles laterales quedan fijos.
+Contenido de cada pestaña:
+
+- **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
+- **Biblia:** el buscador, los libros y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
+- **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
+- **Pantallas:** las pantallas externas detectadas.
+
+Reglas:
+
+- Un clic proyecta; en la Biblia, el clic derecho solo marca el versículo. Lo que está en vivo queda resaltado.
+- Cada pestaña recuerda lo que tenía abierto. `Volver`, o un clic en la pestaña elegida, regresa a su lista.
+- Los números del teclado solo proyectan el contenido que está a la vista.
+- Cambiar de pestaña no cambia lo que está en vivo.
 - La pantalla del operador solo tiene vista previa si su salida está abierta.
+- El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están a un clic, siempre a la vista entre las flechas.
 - El color de acento es morado.
 - Tema oscuro, superficies planas, esquinas redondeadas y un solo color de acento.
 - Colores, íconos e identidad propios.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.
-- En ventanas angostas se oculta Mi servicio. El diseño para tablet y teléfono está pendiente.
+- En ventanas angostas la vista previa va arriba y el contenido abajo. El diseño para tablet y teléfono está pendiente.
 - La interfaz está en español.

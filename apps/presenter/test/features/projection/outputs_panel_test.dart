@@ -81,6 +81,7 @@ void main() {
   testWidgets('disconnecting an output keeps what is live', (tester) async {
     final gateway = await _pumpWithOutputs(tester);
     await tapOn(tester, find.text('Abrir salida'));
+    await openSection(tester, 'songs');
     await tapOn(tester, lineTile(2));
     final before = shownState(tester);
 
@@ -90,7 +91,7 @@ void main() {
     expect(shownState(tester), before);
 
     gateway.connect([_operatorMonitor, _projector]);
-    await tester.pumpAndSettle();
+    await openSection(tester, 'outputs');
     expect(find.text('Cerrar salida'), findsOneWidget);
   });
 
@@ -98,7 +99,9 @@ void main() {
     tester,
   ) async {
     await _pumpWithOutputs(tester);
+    await openSection(tester, 'songs');
     await tapOn(tester, lineTile(2));
+    await openSection(tester, 'outputs');
 
     await tapOn(tester, find.text('Abrir salida'));
     await press(tester, LogicalKeyboardKey.arrowDown);

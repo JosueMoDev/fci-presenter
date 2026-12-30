@@ -14,7 +14,9 @@ import 'package:presenter/features/projection/widgets/projection_controls.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 
 class LivePanel extends ConsumerWidget {
-  const new({super.key});
+  const new({this.maxPreviewHeight = double.infinity, super.key});
+
+  final double maxPreviewHeight;
 
   static const double _defaultAspectRatio = 16 / 9;
   static const double _labelHeight = 32;
@@ -48,7 +50,10 @@ class LivePanel extends ConsumerWidget {
                 ),
                 LayoutBuilder(
                   builder: (context, constraints) => SizedBox(
-                    height: _heightFor(previewed, constraints.maxWidth),
+                    height: min(
+                      _heightFor(previewed, constraints.maxWidth),
+                      maxPreviewHeight,
+                    ),
                     child: OutputPreviews(
                       state: projection,
                       outputs: previewed,

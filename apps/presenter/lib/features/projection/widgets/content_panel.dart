@@ -1,54 +1,70 @@
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/design_system/overline.dart';
-import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/widgets/chapter_reader.dart';
 import 'package:presenter/features/editor/content_actions.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/fragment_list.dart';
 
 class ContentPanel extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.content, super.key});
+
+  final ProjectableContent content;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final content = ref.watch(openContentProvider);
-    if (content == null) {
-      return const PanelCard(
-        child: Padding(
-          padding: EdgeInsets.all(Spacing.medium),
-          child: Text('Elige una canción o un anuncio de la biblioteca.'),
+    final chapter = content.origin.module == BibleChapter.module
+        ? ref.watch(bibleProvider.select((state) => state.chapter))
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(Spacing.medium),
+          child: Row(
+            spacing: Spacing.medium,
+            children: [
+              OutlinedButton.icon(
+                onPressed: ref.read(openContentProvider.notifier).close,
+                icon: const Icon(Icons.chevron_left, size: 18),
+                label: const Text('Volver'),
+              ),
+              Expanded(child: _heading(context, isChapter: chapter != null)),
+              if (chapter == null) ContentActions(origin: content.origin),
+            ],
+          ),
         ),
-      );
-    }
-
-    return PanelCard(
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.medium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Spacing.small,
-          children: [
-            Overline(
-              'Contenido abierto · ${lineCountLabel(content.fragments.length)}',
-            ),
-            Row(
-              spacing: Spacing.small,
-              children: [
-                Expanded(
-                  child: Text(
-                    content.title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                ContentActions(origin: content.origin),
-              ],
-            ),
-            const FragmentList(),
-          ],
+        const Divider(),
+        Expanded(
+          child: chapter == null
+              ? SingleChildScrollView(
+                  key: ValueKey(content.origin),
+                  primary: false,
+                  padding: const EdgeInsets.all(Spacing.medium),
+                  child: const FragmentList(),
+                )
+              : ChapterReader(chapter: chapter),
         ),
-      ),
+      ],
     );
   }
+
+  Widget _heading(BuildContext context, {required bool isChapter}) => isChapter
+      ? const SizedBox.shrink()
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Overline(lineCountLabel(content.fragments.length)),
+            Text(
+              content.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        );
 }

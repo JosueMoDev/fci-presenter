@@ -31,6 +31,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
               module: item.content.origin.module,
               contentId: item.content.origin.id,
               section: Value(item.section),
+              title: Value(_storedTitle(item.content)),
             ),
         ]);
       });
@@ -95,6 +96,9 @@ class DriftServicePlanRepository implements ServicePlanRepository {
     ]),
   );
 
+  String? _storedTitle(ProjectableContent content) =>
+      content.origin.module == BibleChapter.module ? content.title : null;
+
   bool _isWelcome(ServiceItemRow row) => row.section == ServiceSection.welcome;
 
   ServiceItemRowsCompanion _copyOf(ServiceItemRow row) =>
@@ -103,6 +107,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
         module: row.module,
         contentId: row.contentId,
         section: Value(row.section),
+        title: Value(row.title),
       );
 
   Future<ServiceItem?> _itemFrom(ServiceItemRow row) async {
@@ -136,6 +141,14 @@ class DriftServicePlanRepository implements ServicePlanRepository {
           title: row.title,
           text: row.body,
         ).toProjectable();
+      case BibleChapter.module:
+        final title = item.title;
+        if (title == null) return null;
+        return ProjectableContent(
+          origin: ContentOrigin(module: item.module, id: item.contentId),
+          title: title,
+          fragments: const [],
+        );
       default:
         return null;
     }

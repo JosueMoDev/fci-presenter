@@ -50,6 +50,12 @@ INSERT INTO service_item_rows (position, module, content_id)
   VALUES (0, 'announcements', 'w'), (1, 'songs', 'song')
 ''';
 
+const _thirdVersionSql =
+    '''
+$_secondVersionSql;
+ALTER TABLE service_item_rows ADD COLUMN "section" TEXT NULL
+''';
+
 class _OldVersion extends GeneratedDatabase {
   new(super.executor, this.schemaVersion, this._sql);
 
@@ -160,6 +166,29 @@ void main() {
     expect((await storage.servicePlan.load()).canRecover, isFalse);
   });
 
+  test('keeps the reference of a verse without its text', () async {
+    const verse = ProjectableContent(
+      origin: ContentOrigin(module: 'bible', id: '7/JHN.3.16'),
+      title: 'Juan 3:16 · ABC',
+      fragments: [],
+    );
+    await storage.servicePlan.saveItems([ServiceItem.inItsSection(verse)]);
+    await storage.servicePlan.finish();
+    await storage.servicePlan.recover();
+
+    final plan = await storage.servicePlan.load();
+
+    expect(plan.itemsIn(ServiceSection.verses).single.content, verse);
+  });
+
+  test('keeps the Bible settings apart from the session', () async {
+    const settings = BibleSettings(versionId: '7');
+    await storage.bibleSettings.save(settings);
+
+    expect(await storage.bibleSettings.load(), settings);
+    expect(await storage.session.load(), isNull);
+  });
+
   test('keeps the last session', () async {
     expect(await storage.session.load(), isNull);
     final content = _song.toProjectable();
@@ -200,6 +229,7 @@ void main() {
   for (final (version, sql, itemCount) in [
     (1, _firstVersionSql, 0),
     (2, _secondVersionSql, 2),
+    (3, _thirdVersionSql, 2),
   ]) {
     test('a library from version $version keeps its data', () async {
       final folder = await Directory.systemTemp.createTemp('library');

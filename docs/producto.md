@@ -61,12 +61,11 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ## Biblia
 
-- Fuente principal: API de YouVersion Platform.
+- Versiones guardadas en la app, sin internet ni cuentas.
 - Buscar por referencia, con abreviaturas y formatos comunes: `jn 3 16`, `Juan 3:16`, `1 co 13`.
-- Buscar por palabras.
+- Buscar por palabras, con la frase exacta primero.
 - Reina-Valera es la versión habitual. También NVI, NTV y las demás que estén disponibles.
 - Cambiar de versión sin perder el pasaje.
-- Descargar versiones para usarlas sin internet, cuando su licencia lo permita.
 - Al abrir una referencia, mostrar el capítulo completo y ubicarse en el versículo buscado, sin proyectarlo.
 - Proyectar un versículo al hacer clic en él. Siempre uno a la vez, nunca varios juntos.
 - En pantalla sale el versículo con su cita y su versión: `Juan 3:16 · RVR1960`.

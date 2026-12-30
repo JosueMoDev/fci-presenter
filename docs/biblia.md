@@ -1,18 +1,12 @@
-# Biblia y YouVersion
+# Biblia
 
-Todas las fuentes implementan el puerto `BibleProvider`. La interfaz no sabe de cuál viene un pasaje.
+La Biblia funciona sin internet. `LocalBibleProvider` implementa el puerto `BibleProvider` y lee los archivos JSON de `apps/presenter/assets/bibles/`. La interfaz no sabe de dónde viene un pasaje.
 
-| Proveedor | Uso |
-|---|---|
-| `YouVersionProvider` | Principal: catálogo, pasajes y búsqueda |
-| `LocalBibleProvider` | Versiones guardadas en el dispositivo, incluidas las de dominio público |
+- Cada archivo se registra en `local_bibles.dart` con su nombre, editorial y derechos. Solo se ofrecen las que tienen su archivo presente.
+- La Reina-Valera 1909 es de dominio público: viene en el repositorio y es la versión por defecto.
 
-- No hay SDK oficial para Flutter. Se consume la API REST con dio, solo dentro de `bible_providers/youversion/`.
-- La búsqueda de YouVersion devuelve referencias, no texto. El texto se pide después, solo para lo que se va a mostrar.
-- Los permisos son por versión: `canProject`, `canStoreOffline`. Mientras no se confirmen en su licencia, valen `false`.
-- Una versión sin `canProject` no se ofrece para proyectar, y una sin `canStoreOffline` no se guarda.
-- Se respeta `Cache-Control` y el límite de peticiones. Los reintentos esperan cada vez más.
 - La atribución de la versión acompaña siempre al texto.
 - El texto bíblico nunca se altera, resume ni corrige.
-- Sin conexión, la app lo indica y ofrece las versiones guardadas. Nunca bloquea la interfaz.
-- La App Key no se escribe en el código ni se sube al repositorio. Se obtiene mediante el puerto `SecretStore`.
+- Si un archivo no se puede leer, la app lo indica y lo que está en vivo no cambia.
+- Mi servicio guarda solo la referencia del versículo.
+- Un test revisa que cada archivo presente tenga 66 libros, 1189 capítulos y ningún versículo vacío.

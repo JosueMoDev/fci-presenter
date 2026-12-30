@@ -68,7 +68,7 @@ Son requisitos con prueba, no recomendaciones.
 - Los degradados se dibujan por código. No se guardan como imagen.
 - Al importar una imagen se crea una copia ajustada a las salidas. Nunca se proyecta la original.
 - Solo permanecen en memoria el fondo actual y el siguiente.
-- Importar, descargar, indexar y migrar se hace fuera del hilo de la interfaz.
+- Importar, leer Biblias, indexar y migrar se hace fuera del hilo de la interfaz.
 - Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.
 - Una imagen dañada o una falla de red no cambia lo que está en vivo.
 - La sesión se guarda en cada cambio y se recupera al abrir la app.

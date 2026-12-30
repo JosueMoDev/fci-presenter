@@ -10,8 +10,8 @@
 | `Announcement` | Título, texto y último día de vigencia. El tema visual llega con los temas |
 | `ServicePlan` | Fecha y elementos ordenados, que apuntan a una canción, un versículo o un anuncio |
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
-| `BibleVersion` | Proveedor, idioma, atribución y permisos |
-| `Verse` | Versión, libro, capítulo, número y texto |
+| `BibleVersion` | desde archivos json en local|
+| `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
 | `Theme` | Fondo, tipografía y composición |
 
 - Los nombres de artistas, géneros y temas se guardan con cada canción, en una sola tabla.
@@ -22,7 +22,8 @@
 
 ## Búsqueda
 
-- Índice FTS5 por canción, con la letra completa, y por versículo guardado. Una frase se encuentra aunque abarque dos líneas.
+- La Biblia no usa FTS5: su índice de palabras se crea en memoria al abrir cada versión, fuera del hilo de la interfaz.
+- Índice FTS5 por canción, con la letra completa. Una frase se encuentra aunque abarque dos líneas.
 - Ignora mayúsculas, tildes y signos: `corazon` encuentra `corazón`.
 - Acepta palabras incompletas mientras se escribe.
 - Orden de relevancia: título, artista, letra.

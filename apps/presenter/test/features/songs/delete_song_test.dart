@@ -9,6 +9,7 @@ import '../../support/operator_panel.dart';
 const _song = Song(id: 'song', title: 'Canta', lyrics: 'Uno\n\nDos');
 
 Future<void> _tapDelete(WidgetTester tester) async {
+  await goBack(tester);
   await tester.tap(find.byTooltip('Borrar'));
   await tester.pumpAndSettle();
 }
@@ -51,9 +52,9 @@ void main() {
 
     expect(await songs.find('song'), isNull);
     expect(find.byKey(const ValueKey('open-song')), findsNothing);
-    expect(find.byKey(const ValueKey('plan-music-0')), findsNothing);
-    expect(lineTile(1), findsNothing);
     expect(shownState(tester), before);
+    await openSection(tester, 'service');
+    expect(find.byKey(const ValueKey('plan-music-0')), findsNothing);
   });
 
   testWidgets('says when it could not be deleted', (tester) async {
@@ -65,6 +66,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('No se pudo borrar'), findsOneWidget);
-    expect(lineTile(1), findsOneWidget);
+    expect(find.byKey(const ValueKey('open-song')), findsOneWidget);
   });
 }

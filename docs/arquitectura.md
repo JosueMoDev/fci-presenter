@@ -19,7 +19,7 @@ BACK    packages/core
           +------------+-------------+
           |                          |
 packages/infrastructure       packages/display
-SQLite, YouVersion,           Ventanas y pantallas
+SQLite, Biblias locales,      Ventanas y pantallas
 archivos                      del sistema
 ```
 
@@ -59,7 +59,6 @@ packages/infrastructure/lib/src/
   database/                Tablas, DAOs, migraciones, índices FTS5
   repositories/            Implementaciones de los puertos de datos
   bible_providers/
-    youversion/
     local/
   media/                   Importación y ajuste de imágenes
 
@@ -76,7 +75,7 @@ Flujo en una sola dirección:
 `Widget → Notifier → Caso de uso → Puerto`, y el estado regresa como un objeto inmutable.
 
 - Un widget dibuja y emite intenciones. No contiene reglas de negocio.
-- Un notifier coordina la pantalla. No conoce SQL, HTTP ni ventanas.
+- Un notifier coordina la pantalla. No conoce SQL, archivos ni ventanas.
 - El estado de una pantalla es un tipo sellado: cargando, listo, vacío o error.
 - Colores, espacios y tipografías salen de `design_system`, nunca escritos a mano.
 - Los tamaños se deciden por el espacio disponible, no por el tipo de dispositivo.
@@ -99,10 +98,9 @@ Son los contratos entre el back y el exterior. `core` los define y nadie más lo
 | `ServicePlanRepository` | Guardar y listar órdenes de culto | Drift |
 | `ImportantDateRepository` | Guardar fechas y obtener las próximas | Drift |
 | `ThemeRepository` | Guardar temas y fondos | Drift |
-| `BibleProvider` | Versiones, capítulos y búsqueda | YouVersion y local |
+| `BibleProvider` | Versiones, libros, capítulos y búsqueda | Archivos JSON locales |
 | `MediaStore` | Importar imágenes y entregar su copia ajustada | Sistema de archivos |
 | `SessionStore` | Guardar y recuperar lo que estaba en vivo | Drift |
-| `SecretStore` | Leer la App Key | Almacenamiento seguro del sistema |
 | `DisplayGateway` | Listar pantallas, abrir y cerrar salidas, avisar cambios | Plugin de ventanas |
 
 `bootstrap/` es el único lugar donde se elige qué implementación usa cada puerto. Los tests los sustituyen ahí mismo.
@@ -125,7 +123,7 @@ Toda acción nueva sigue este mismo recorrido.
 | Capa | Tipo | Qué se comprueba |
 |---|---|---|
 | `core` | Unitarios | Reglas, casos de uso y motor de proyección |
-| `infrastructure` | Integración con SQLite en memoria y HTTP simulado | Consultas, migraciones, proveedores |
+| `infrastructure` | Integración con SQLite en memoria y archivos de Biblia | Consultas, migraciones, proveedores |
 | `presenter` | Widgets y capturas de referencia | Estados, teclado y tamaños de pantalla |
 | App completa | `integration_test` | Buscar, abrir y proyectar un fragmento |
 
