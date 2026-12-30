@@ -24,14 +24,11 @@ class LetterSample extends StatelessWidget {
     return Text(
       letters,
       strutStyle: ChoiceButton.strutOf(context),
-      style: TextStyle(
-        fontSize: fontSize,
-        fontFamily: projected.fontFamily,
-        fontFamilyFallback: projected.fontFamilyFallback,
-        fontWeight: projected.fontWeight,
+      style: projected.copyWith(
+        color: DefaultTextStyle.of(context).style.color,
         shadows: theme.hasShadow
             ? [Shadow(color: context.palette.mutedText, offset: _shadowOffset)]
-            : null,
+            : const [],
       ),
     );
   }

@@ -10,7 +10,9 @@ import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
 import 'package:presenter/features/projection/widgets/screen_shortcuts.dart';
+import 'package:presenter/features/service_plan/choose_passage.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/service_plan/service_step_notifier.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
 import 'package:presenter/features/workspace/widgets/section_panel.dart';
 import 'package:presenter/features/workspace/widgets/section_shortcuts.dart';
@@ -126,6 +128,17 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   }
 
   Future<void> _openBooks() async {
+    final workspace = ref.read(workspaceProvider);
+    final isArranging =
+        workspace.section == LibrarySection.service &&
+        workspace.content == null;
+    final choosing = isArranging
+        ? choosePassageFor(context, ref.read(serviceStepProvider))
+        : null;
+    if (choosing != null) {
+      await choosing;
+      return;
+    }
     ref.read(workspaceProvider.notifier).show(LibrarySection.bible);
     await ref.read(bibleProvider.notifier).ready;
     if (!mounted || ref.read(bibleProvider).books.isEmpty) return;

@@ -194,6 +194,7 @@ void main() {
     final before = plan(tester);
     expect(before, hasLength(2));
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.sermon);
     await tapText(tester, 'Juan 3:4 · ABC');
     await press(tester, _enter);
     expect(liveText(tester), 'Juan 3, texto 4.');

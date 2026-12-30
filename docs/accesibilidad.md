@@ -25,13 +25,14 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `⌘←` `⌘→` | Pasa a la pestaña anterior o siguiente. En un campo con texto, mueve el cursor | Todo el panel |
 | `⌥←` `⌥→` | Pasa a la versión anterior o siguiente. En un campo con texto, salta de palabra | Biblia |
 | `⌘K` | Va al buscador | Música, Biblia, Anuncios y la ventana de libros |
-| `⌘L` | Abre los libros de la Biblia | Todo el panel |
-| `⌘↓` `⌘↑` | Mueve el foco por los versículos, sin proyectar | Con un capítulo a la vista |
+| `⌘L` | Abre los libros de la Biblia. En Lectura inicial y Predicación, el buscador de Mi servicio | Todo el panel |
+| `⌘↓` `⌘↑` | Mueve el foco por los versículos, sin proyectar. Con un rango de Mi servicio, la primera vez solo lo suelta | Con un capítulo a la vista |
 | Enter | Proyecta el versículo con foco | Con un capítulo a la vista |
 | `⌘Enter` | Agrega el versículo con foco a Mi servicio | Con un capítulo a la vista |
 | `↓` `↑` | Pasa al libro siguiente o anterior | Ventana de libros |
 | `⌥` y flechas | Se mueve por los capítulos | Ventana de libros |
 | Enter | Abre el capítulo marcado | Ventana de libros |
+| Flechas, Enter y `⌘Enter` | Recorren los versículos, eligen uno o un rango, y lo confirman | Versículos del buscador de Mi servicio |
 | Escape | Sale del buscador, cancela el número escrito, quita el foco o cierra la ventana | Según el caso |
 
 ## Etapas

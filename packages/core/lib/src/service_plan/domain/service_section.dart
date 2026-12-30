@@ -3,7 +3,7 @@ import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/songs/domain/song.dart';
 
 enum ServiceSection {
-  welcome,
+  reading,
   music,
   verses,
   announcements;

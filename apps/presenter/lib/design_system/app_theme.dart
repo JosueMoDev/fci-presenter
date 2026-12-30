@@ -3,6 +3,8 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
 
 abstract final class AppTheme {
+  static const family = 'Inter';
+
   static final _controlShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(Spacing.controlRadius),
   );
@@ -15,6 +17,7 @@ abstract final class AppTheme {
   static ThemeData _themeFor(AppPalette palette, Brightness brightness) =>
       ThemeData(
         extensions: [palette],
+        fontFamily: family,
         scaffoldBackgroundColor: palette.background,
         textTheme: const TextTheme(
           titleMedium: TextStyle(fontWeight: FontWeight.w400),

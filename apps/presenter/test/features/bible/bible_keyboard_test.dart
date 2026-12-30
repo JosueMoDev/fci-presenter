@@ -597,6 +597,7 @@ void main() {
     await hold(tester, _command, _enter);
     await openChapter(tester, 'marcos 1');
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.sermon);
     await tapText(tester, 'Juan 3:4 · ABC');
 
     expect(focused(tester), 4);

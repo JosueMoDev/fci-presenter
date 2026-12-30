@@ -82,7 +82,8 @@ class VerseShortcuts extends ConsumerWidget {
     return () {
       KeyboardState.focusedField?.focusNode.unfocus();
       ref.read(pendingLineNumberProvider.notifier).discard();
-      ref.read(bibleProvider.notifier).moveFocus(step);
+      final bible = ref.read(bibleProvider.notifier);
+      if (!bible.releaseRange()) bible.moveFocus(step);
     };
   }
 
@@ -90,10 +91,11 @@ class VerseShortcuts extends ConsumerWidget {
     if (KeyboardState.focusedField != null) return null;
     final adds = KeyboardState.hasOnlyCommand;
     if (!adds && !KeyboardState.hasNoModifier) return null;
+    final chapter = _visibleChapter(ref);
+    if (chapter == null) return null;
     return () {
-      final chapter = _visibleChapter(ref);
       final verse = ref.read(verseFocusProvider);
-      if (chapter == null || verse == null) return;
+      if (verse == null) return;
       adds
           ? addVerseToService(context, ref, chapter, verse)
           : ref.read(bibleProvider.notifier).projectFocused();

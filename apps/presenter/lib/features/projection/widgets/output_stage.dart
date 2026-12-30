@@ -44,6 +44,7 @@ class _LiveScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
+    isAnimated: !MediaQuery.disableAnimationsOf(context),
     state: ref.watch(projectionProvider),
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,

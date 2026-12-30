@@ -58,6 +58,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Cada anuncio tiene un botón Proyectar, que pone en vivo su primera línea. Abrirlo no lo proyecta.
 - Título, líneas y vigencia opcional. Los vencidos se archivan, no se borran.
 - Pertenecen al servicio: al finalizarlo se quitan todos, y vuelven si se recupera.
+- Cada uno tiene un tipo: Aviso, Cumpleaños o Navidad. Un cumpleaños en vivo lleva confeti detrás del texto. La nieve de Navidad está pendiente.
 
 ## Biblia
 
@@ -84,13 +85,15 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ## Mi servicio
 
-- Una lista con canciones, versículos y anuncios. Por ahora hay un solo servicio a la vez, sin fecha.
+- Es la primera pantalla y contiene el itinerario del culto en cinco pasos: Bienvenida, Lectura inicial, Alabanza, Predicación y Anuncios. Llenarlo es opcional.
+- Por ahora hay un solo servicio a la vez. Su título lleva la fecha en que se abre la app.
+- La bienvenida y «Ofrendas y diezmos» están siempre. El tema y quién predica se proyectan en una tarjeta inferior.
 - Quitar un elemento no lo borra de la biblioteca.
-- Finalizar el servicio lo vacía y quita los anuncios, con confirmación. El último finalizado se puede recuperar.
-- Si la app se cierra, todo vuelve al abrirla.
-- Secciones fijas: Bienvenida (un anuncio), Música, Versículos y Anuncios.
-- Lo prepara el operador en la misma app: agregar, quitar y reordenar arrastrando dentro de cada sección.
-- Hacer clic en un elemento lo abre en el panel. No lo proyecta.
+- Finalizar el servicio lo vacía, quita los anuncios y deja solo el fondo, con confirmación. El último finalizado se puede recuperar.
+- Si la app se cierra sin finalizar el servicio, al abrirla sigue donde se quedó. Si se finalizó, empieza con la bienvenida en vivo.
+- Al cerrar la app con un servicio sin finalizar, pregunta si se finaliza.
+- Lo prepara el operador en la misma app: agregar, quitar y reordenar arrastrando dentro de cada paso.
+- Hacer clic en un elemento lo abre en el panel. Su botón Proyectar pone en vivo el primer fragmento. Quitar lo que está en vivo deja solo el fondo.
 - Sin plantillas ni responsables.
 
 ## Fechas importantes

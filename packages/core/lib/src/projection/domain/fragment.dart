@@ -1,3 +1,4 @@
+import 'package:core/src/projection/domain/fragment_layout.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'fragment.freezed.dart';
@@ -9,5 +10,6 @@ abstract class Fragment with _$Fragment {
     required String text,
     String? citation,
     String? attribution,
+    @Default(FragmentLayout.full) FragmentLayout layout,
   }) = _Fragment;
 }

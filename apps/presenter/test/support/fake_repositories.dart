@@ -92,6 +92,16 @@ class FakeServicePlanRepository implements ServicePlanRepository {
   }
 
   @override
+  Future<void> saveWelcome(String text) async {
+    if (fails) throw Exception('disk');
+  }
+
+  @override
+  Future<void> saveSermon(Sermon sermon) async {
+    if (fails) throw Exception('disk');
+  }
+
+  @override
   Future<void> finish() async {
     finishedTimes++;
     plan = const ServicePlan(canRecover: true);

@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
+import 'package:presenter/features/projection/session_keeper.dart';
+import 'package:presenter/features/service_plan/live_service.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/service_plan/widgets/finish_question.dart';
 
 class CloseGuard {
   new(this._container);
@@ -12,11 +16,17 @@ class CloseGuard {
 
   Future<bool> confirmClose() async {
     if (_isAsking) return false;
-    if (_container.read(outputsProvider).openIds.isEmpty) return true;
+    final hasOutputs = _container.read(outputsProvider).openIds.isNotEmpty;
+    final hasService = hasUnfinishedService(_container);
+    if (!hasOutputs && !hasService) return true;
     final context = navigatorKey.currentContext;
     if (context == null) return true;
     _isAsking = true;
     try {
+      if (hasService) {
+        final choice = await askToFinish(context, hasOutputs: hasOutputs);
+        return await _closeAfter(choice);
+      }
       return await askConfirmation(
         context,
         title: 'Cerrar la app',
@@ -27,6 +37,21 @@ class CloseGuard {
       );
     } finally {
       _isAsking = false;
+    }
+  }
+
+  Future<bool> _closeAfter(CloseChoice choice) async {
+    switch (choice) {
+      case CloseChoice.cancel:
+        return false;
+      case CloseChoice.close:
+        return true;
+      case CloseChoice.finishAndClose:
+        final hasFinished = await _container
+            .read(servicePlanProvider.notifier)
+            .finish();
+        if (hasFinished) await saveSession(_container);
+        return hasFinished;
     }
   }
 }

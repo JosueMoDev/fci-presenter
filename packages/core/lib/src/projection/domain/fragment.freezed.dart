@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Fragment {
 
- String get id; String get text; String? get citation; String? get attribution;
+ String get id; String get text; String? get citation; String? get attribution; FragmentLayout get layout;
 /// Create a copy of Fragment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $FragmentCopyWith<Fragment> get copyWith => _$FragmentCopyWithImpl<Fragment>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Fragment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Fragment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.citation, _this.citation) || other.citation == _this.citation)&&(identical(other.attribution, _this.attribution) || other.attribution == _this.attribution));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Fragment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.citation, _this.citation) || other.citation == _this.citation)&&(identical(other.attribution, _this.attribution) || other.attribution == _this.attribution)&&(identical(other.layout, _this.layout) || other.layout == _this.layout));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Fragment;
-  return Object.hash(runtimeType,_this.id,_this.text,_this.citation,_this.attribution);
+  return Object.hash(runtimeType,_this.id,_this.text,_this.citation,_this.attribution,_this.layout);
 }
 
 @override
 String toString() {
   final _this = this as Fragment;
-  return 'Fragment(id: ${_this.id}, text: ${_this.text}, citation: ${_this.citation}, attribution: ${_this.attribution})';
+  return 'Fragment(id: ${_this.id}, text: ${_this.text}, citation: ${_this.citation}, attribution: ${_this.attribution}, layout: ${_this.layout})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $FragmentCopyWith<$Res>  {
   factory $FragmentCopyWith(Fragment value, $Res Function(Fragment) _then) = _$FragmentCopyWithImpl;
 @useResult
 $Res call({
- String id, String text, String? citation, String? attribution
+ String id, String text, String? citation, String? attribution, FragmentLayout layout
 });
 
 
@@ -68,13 +68,14 @@ class _$FragmentCopyWithImpl<$Res>
 
 /// Create a copy of Fragment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,Object? layout = null,}) {
   return _then(Fragment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,citation: freezed == citation ? _self.citation : citation // ignore: cast_nullable_to_non_nullable
 as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
+as FragmentLayout,
   ));
 }
 
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution,  FragmentLayout layout)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Fragment() when $default != null:
-return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+return $default(_that.id,_that.text,_that.citation,_that.attribution,_that.layout);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  String? citation,  String? attribution,  FragmentLayout layout)  $default,) {final _that = this;
 switch (_that) {
 case _Fragment():
-return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+return $default(_that.id,_that.text,_that.citation,_that.attribution,_that.layout);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  String? citation,  String? attribution)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  String? citation,  String? attribution,  FragmentLayout layout)?  $default,) {final _that = this;
 switch (_that) {
 case _Fragment() when $default != null:
-return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
+return $default(_that.id,_that.text,_that.citation,_that.attribution,_that.layout);case _:
   return null;
 
 }
@@ -215,13 +216,14 @@ return $default(_that.id,_that.text,_that.citation,_that.attribution);case _:
 
 
 class _Fragment implements Fragment {
-  const _Fragment({required this.id, required this.text, this.citation, this.attribution});
+  const _Fragment({required this.id, required this.text, this.citation, this.attribution, this.layout = FragmentLayout.full});
   
 
 @override final  String id;
 @override final  String text;
 @override final  String? citation;
 @override final  String? attribution;
+@override@JsonKey() final  FragmentLayout layout;
 
 /// Create a copy of Fragment
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +235,18 @@ _$FragmentCopyWith<_Fragment> get copyWith => __$FragmentCopyWithImpl<_Fragment>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Fragment&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.citation, citation) || other.citation == citation)&&(identical(other.attribution, attribution) || other.attribution == attribution));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Fragment&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.citation, citation) || other.citation == citation)&&(identical(other.attribution, attribution) || other.attribution == attribution)&&(identical(other.layout, layout) || other.layout == layout));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,text,citation,attribution);
+    return Object.hash(runtimeType,id,text,citation,attribution,layout);
 }
 
 @override
 String toString() {
-    return 'Fragment(id: $id, text: $text, citation: $citation, attribution: $attribution)';
+    return 'Fragment(id: $id, text: $text, citation: $citation, attribution: $attribution, layout: $layout)';
 }
 
 
@@ -255,7 +257,7 @@ abstract mixin class _$FragmentCopyWith<$Res> implements $FragmentCopyWith<$Res>
   factory _$FragmentCopyWith(_Fragment value, $Res Function(_Fragment) _then) = __$FragmentCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String text, String? citation, String? attribution
+ String id, String text, String? citation, String? attribution, FragmentLayout layout
 });
 
 
@@ -272,13 +274,14 @@ class __$FragmentCopyWithImpl<$Res>
 
 /// Create a copy of Fragment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? citation = freezed,Object? attribution = freezed,Object? layout = null,}) {
   return _then(_Fragment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,citation: freezed == citation ? _self.citation : citation // ignore: cast_nullable_to_non_nullable
 as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,layout: null == layout ? _self.layout : layout // ignore: cast_nullable_to_non_nullable
+as FragmentLayout,
   ));
 }
 

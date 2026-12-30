@@ -1,5 +1,7 @@
 import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/projection/domain/fragment.dart';
+import 'package:core/src/projection/domain/fragment_layout.dart';
+import 'package:core/src/projection/domain/occasion_animation.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 import 'package:core/src/projection/domain/projection_mode.dart';
 import 'package:core/src/projection/domain/projection_state.dart';
@@ -39,6 +41,7 @@ Map<String, Object?> _contentToJson(ProjectableContent content) => {
   'id': content.origin.id,
   'title': content.title,
   'fragments': content.fragments.map(_fragmentToJson).toList(),
+  'animation': content.animation?.name,
 };
 
 ProjectableContent _contentFromJson(Object json) => switch (json) {
@@ -52,6 +55,7 @@ ProjectableContent _contentFromJson(Object json) => switch (json) {
       origin: ContentOrigin(module: module, id: id),
       title: title,
       fragments: List.unmodifiable(fragments.map(_fragmentFromJson)),
+      animation: OccasionAnimation.values.asNameMap()[json['animation']],
     ),
   _ => throw const FormatException('Invalid projectable content'),
 };
@@ -61,6 +65,7 @@ Map<String, Object?> _fragmentToJson(Fragment fragment) => {
   'text': fragment.text,
   'citation': fragment.citation,
   'attribution': fragment.attribution,
+  'layout': fragment.layout.name,
 };
 
 Fragment _fragmentFromJson(Object? json) => switch (json) {
@@ -70,6 +75,14 @@ Fragment _fragmentFromJson(Object? json) => switch (json) {
     'citation': final String? citation,
     'attribution': final String? attribution,
   } =>
-    Fragment(id: id, text: text, citation: citation, attribution: attribution),
+    Fragment(
+      id: id,
+      text: text,
+      citation: citation,
+      attribution: attribution,
+      layout:
+          FragmentLayout.values.asNameMap()[json['layout']] ??
+          FragmentLayout.full,
+    ),
   _ => throw const FormatException('Invalid fragment'),
 };

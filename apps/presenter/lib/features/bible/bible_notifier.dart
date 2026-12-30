@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/bible_state.dart';
 import 'package:presenter/features/bible/verse_focus_notifier.dart';
+import 'package:presenter/features/bible/verse_range.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -44,8 +45,11 @@ class BibleNotifier extends Notifier<BibleState> {
   Future<bool> useVersion(BibleVersion version) async {
     final isReading =
         ref.read(openContentProvider)?.origin.module == BibleChapter.module;
+    final range = state.chapter?.liveRangeIn(
+      ref.read(projectionProvider).liveContent,
+    );
     final isOpen = await _reopen(version);
-    return !isOpen || !isReading || _refreshLive();
+    return !isOpen || !isReading || _refreshLive(range);
   }
 
   Future<void> readIn(String versionId) async {
@@ -101,6 +105,7 @@ class BibleNotifier extends Notifier<BibleState> {
       (first: id.verse, last: id.lastVerse),
       next,
       from: from,
+      passage: id,
     );
   }
 
@@ -141,23 +146,58 @@ class BibleNotifier extends Notifier<BibleState> {
   }
 
   void project(int verse) {
-    final content = state.chapter?.toProjectable();
+    final range = _rangeWith(verse);
+    final content = range == null
+        ? state.chapter?.toProjectable()
+        : state.chapter?.passageContent(range);
     final fragment = content?.fragments
         .where((part) => part.id == BibleChapter.fragmentId(verse))
         .firstOrNull;
     if (content == null || fragment == null) return;
-    select(verse);
+    if (range == null) select(verse);
     _focus.clear();
     ref.read(projectionProvider.notifier).project(content, fragment);
   }
 
   void projectFocused({int step = 0}) {
-    if (ref.read(verseFocusProvider) == null) return;
+    final before = ref.read(verseFocusProvider);
+    if (before == null) return;
+    final range = _rangeWith(before);
     if (step != 0) moveFocus(step);
     final focused = ref.read(verseFocusProvider);
     if (focused == null) return;
-    final part = state.chapter?.verseWith(focused);
+    final leavesRange = range != null && !range.covers(focused);
+    final part = state.chapter?.verseWith(leavesRange ? before : focused);
     if (part != null) project(part.verse);
+  }
+
+  VerseId? get _openedRange {
+    final passage = state.passage;
+    return passage != null && (state.chapter?.hasSeveral(passage) ?? false)
+        ? passage
+        : null;
+  }
+
+  VerseId? _rangeWith(int verse) {
+    final ranges = [_liveRange, _openedRange].nonNulls;
+    return ranges.where((range) => range.covers(verse)).firstOrNull;
+  }
+
+  VerseId? get _liveRange {
+    final chapter = state.chapter;
+    final live = ref.read(projectionProvider).liveContent;
+    return live?.origin == chapter?.toProjectable().origin
+        ? chapter?.liveRangeIn(live)
+        : null;
+  }
+
+  bool releaseRange() {
+    final liveRange = _liveRange;
+    final range = liveRange ?? _openedRange;
+    if (range == null) return false;
+    if (liveRange != null) _refreshLive(null);
+    select(ref.read(verseFocusProvider) ?? _liveVerse ?? range.verse);
+    return true;
   }
 
   void moveFocus(int step) {
@@ -189,9 +229,18 @@ class BibleNotifier extends Notifier<BibleState> {
     VerseSelection? selection,
     int request, {
     required LibrarySection from,
+    VerseId? passage,
   }) async {
     _focus.clear();
-    if (await _loadChapter(book, number, selection, request, from: from)) {
+    final isOpen = await _loadChapter(
+      book,
+      number,
+      selection,
+      request,
+      from: from,
+      passage: passage,
+    );
+    if (isOpen) {
       _focusOpened(selection?.first);
     }
   }
@@ -264,11 +313,12 @@ class BibleNotifier extends Notifier<BibleState> {
       state.selection,
       request,
       from: from,
+      passage: state.passage,
       isReading: workspace.opened[from]?.origin.module == BibleChapter.module,
     );
   }
 
-  bool _refreshLive() {
+  bool _refreshLive(VerseId? range) {
     final chapter = state.chapter;
     final live = ref.read(projectionProvider);
     final content = live.liveContent;
@@ -281,7 +331,12 @@ class BibleNotifier extends Notifier<BibleState> {
     if (found == null) return false;
     ref
         .read(projectionProvider.notifier)
-        .replace(chapter.toProjectable(), BibleChapter.fragmentId(found.verse));
+        .replace(
+          range == null
+              ? chapter.toProjectable()
+              : chapter.passageContent(range),
+          BibleChapter.fragmentId(found.verse),
+        );
     return true;
   }
 
@@ -299,6 +354,7 @@ class BibleNotifier extends Notifier<BibleState> {
     int request, {
     required LibrarySection from,
     bool isReading = true,
+    VerseId? passage,
   }) async {
     final version = state.version;
     if (version == null) return false;
@@ -308,7 +364,7 @@ class BibleNotifier extends Notifier<BibleState> {
       request,
     );
     if (chapter == null) return false;
-    state = state.withChapter(chapter, selection);
+    state = state.withChapter(chapter, selection, passage: passage);
     final isUntouched = ref.read(workspaceProvider).opened[from] == openBefore;
     ref
         .read(workspaceProvider.notifier)

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:core/src/bible/domain/bible_book.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
 import 'package:core/src/bible/domain/verse_id.dart';
@@ -81,30 +83,46 @@ abstract class BibleChapter with _$BibleChapter {
   ProjectableContent toProjectable() => ProjectableContent(
     origin: ContentOrigin(module: module, id: '${version.id}/$_reading'),
     title: '$title · ${version.abbreviation}',
-    fragments: [
-      for (final verse in verses)
-        Fragment(
-          id: fragmentId(verse.verse),
-          text: verse.text,
-          citation: citation(verse.label),
-        ),
-    ],
+    fragments: verses.map(_fragmentOf).toList(),
   );
 
-  ProjectableContent? serviceReference(int verse) {
-    final found = verseWith(verse);
-    if (found == null) return null;
-    final id = VerseId(
+  ProjectableContent? serviceReference(int verse) =>
+      passageReference(verse, verse);
+
+  ProjectableContent? passageReference(int from, int to) {
+    final first = verseWith(min(from, to));
+    final last = verseWith(max(from, to));
+    if (first == null || last == null) return null;
+    return referenceTo([
+      for (var verse = first.verse; verse <= last.lastVerse; verse++) verse,
+    ]);
+  }
+
+  ProjectableContent? referenceTo(Iterable<int> chosen) {
+    final id = VerseId.ofVerses(
       versionId: version.id,
       bookId: book.id,
       chapter: number,
-      verse: found.verse,
-      lastVerse: found.lastVerse,
+      verses: chosen,
     );
+    if (id == null) return null;
     return ProjectableContent(
       origin: ContentOrigin(module: module, id: '$id'),
-      title: citation(found.label),
+      title: citation(id.label),
       fragments: const [],
     );
   }
+
+  ProjectableContent passageContent(VerseId id) => toProjectable().copyWith(
+    fragments: [
+      for (final verse in verses)
+        if (id.touches(verse.verse, verse.lastVerse)) _fragmentOf(verse),
+    ],
+  );
+
+  Fragment _fragmentOf(VerseText verse) => Fragment(
+    id: fragmentId(verse.verse),
+    text: verse.text,
+    citation: citation(verse.label),
+  );
 }

@@ -1,4 +1,5 @@
 import 'package:core/src/announcements/domain/announcement.dart';
+import 'package:core/src/announcements/domain/announcement_kind.dart';
 import 'package:core/src/announcements/ports/announcement_repository.dart';
 import 'package:core/src/shared/new_id.dart';
 import 'package:core/src/shared/projectable_lines.dart';
@@ -15,6 +16,7 @@ class SaveAnnouncement {
     required String text,
     String? id,
     DateTime? expiresOn,
+    AnnouncementKind kind = AnnouncementKind.notice,
   }) async {
     if (title.trim().isEmpty) return const Failure(SaveFailure.missingTitle);
     if (projectableLines(text).isEmpty) {
@@ -25,6 +27,7 @@ class SaveAnnouncement {
       title: title.trim(),
       text: text.trim(),
       expiresOn: expiresOn,
+      kind: kind,
     );
     try {
       await _repository.save(announcement);

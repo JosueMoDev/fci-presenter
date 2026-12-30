@@ -1,3 +1,4 @@
+import 'package:core/src/announcements/domain/announcement_kind.dart';
 import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 import 'package:core/src/shared/projectable_lines.dart';
@@ -12,6 +13,7 @@ abstract class Announcement with _$Announcement {
     required String title,
     required String text,
     DateTime? expiresOn,
+    @Default(AnnouncementKind.notice) AnnouncementKind kind,
   }) = _Announcement;
 
   const new _();
@@ -28,5 +30,6 @@ abstract class Announcement with _$Announcement {
     origin: ContentOrigin(module: module, id: id),
     title: title,
     fragments: lineFragments(text),
+    animation: kind.animation,
   );
 }

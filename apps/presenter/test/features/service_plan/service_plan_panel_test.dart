@@ -47,15 +47,15 @@ void main() {
 
   setUp(() => service = FakeServicePlanRepository(_plan));
 
-  testWidgets('the four sections are always there, in order', (tester) async {
+  testWidgets('the five steps are always there, in order', (tester) async {
     await pumpLibraryApp(tester);
     await openSection(tester, 'service');
 
-    final heights = [
-      for (final label in ['BIENVENIDA', 'MÚSICA', 'VERSÍCULOS', 'ANUNCIOS'])
-        tester.getTopLeft(find.text(label)).dy,
+    final positions = [
+      for (final step in ServiceStep.values)
+        tester.getCenter(find.byKey(ValueKey('service-step-${step.name}'))).dx,
     ];
-    expect(heights, [...heights]..sort());
+    expect(positions, [...positions]..sort());
   });
 
   testWidgets('dragging a row changes the order inside its section', (
@@ -63,6 +63,7 @@ void main() {
   ) async {
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await _drag(tester, _item(ServiceSection.music, 2), -160);
 
@@ -77,6 +78,7 @@ void main() {
   testWidgets('a row never leaves its section', (tester) async {
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await _drag(tester, _item(ServiceSection.music, 0), 600);
 
@@ -87,6 +89,7 @@ void main() {
   testWidgets('a click opens the content and projects nothing', (tester) async {
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await tapOn(tester, _item(ServiceSection.music, 1));
 
@@ -94,25 +97,10 @@ void main() {
     expect(liveText(tester), isNull);
   });
 
-  testWidgets('an announcement can be the welcome and be replaced', (
-    tester,
-  ) async {
-    await pumpLibraryApp(tester, service: service);
-    await openSection(tester, 'service');
-    expect(find.textContaining('márcalo como bienvenida'), findsOneWidget);
-
-    await tapOn(tester, find.byTooltip('Usar como bienvenida').first);
-    expect(_saved(service, ServiceSection.welcome), ['Bienvenidos']);
-    expect(_item(ServiceSection.welcome, 0), findsOneWidget);
-
-    await tapOn(tester, find.byTooltip('Usar como bienvenida'));
-    expect(_saved(service, ServiceSection.welcome), ['Retiro']);
-    expect(_saved(service, ServiceSection.announcements), ['Bienvenidos']);
-  });
-
   testWidgets('removes only the chosen row', (tester) async {
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await tapOn(
       tester,

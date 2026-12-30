@@ -633,12 +633,23 @@ class $AnnouncementRowsTable extends AnnouncementRows
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<AnnouncementKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AnnouncementKind.notice.name),
+      ).withConverter<AnnouncementKind>($AnnouncementRowsTable.$converterkind);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
     body,
     expiresOn,
     isFinished,
+    kind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -714,6 +725,12 @@ class $AnnouncementRowsTable extends AnnouncementRows
         DriftSqlType.bool,
         data['${effectivePrefix}is_finished'],
       )!,
+      kind: $AnnouncementRowsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
     );
   }
 
@@ -721,6 +738,9 @@ class $AnnouncementRowsTable extends AnnouncementRows
   $AnnouncementRowsTable createAlias(String alias) {
     return $AnnouncementRowsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<AnnouncementKind, String, String> $converterkind =
+      const EnumNameConverter<AnnouncementKind>(AnnouncementKind.values);
 }
 
 class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
@@ -729,12 +749,14 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
   final String body;
   final String? expiresOn;
   final bool isFinished;
+  final AnnouncementKind kind;
   const AnnouncementRow({
     required this.id,
     required this.title,
     required this.body,
     this.expiresOn,
     required this.isFinished,
+    required this.kind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -746,6 +768,11 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       map['expires_on'] = Variable<String>(expiresOn);
     }
     map['is_finished'] = Variable<bool>(isFinished);
+    {
+      map['kind'] = Variable<String>(
+        $AnnouncementRowsTable.$converterkind.toSql(kind),
+      );
+    }
     return map;
   }
 
@@ -758,6 +785,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
           ? const Value.absent()
           : Value(expiresOn),
       isFinished: Value(isFinished),
+      kind: Value(kind),
     );
   }
 
@@ -772,6 +800,9 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       body: serializer.fromJson<String>(json['body']),
       expiresOn: serializer.fromJson<String?>(json['expiresOn']),
       isFinished: serializer.fromJson<bool>(json['isFinished']),
+      kind: $AnnouncementRowsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
     );
   }
   @override
@@ -783,6 +814,9 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       'body': serializer.toJson<String>(body),
       'expiresOn': serializer.toJson<String?>(expiresOn),
       'isFinished': serializer.toJson<bool>(isFinished),
+      'kind': serializer.toJson<String>(
+        $AnnouncementRowsTable.$converterkind.toJson(kind),
+      ),
     };
   }
 
@@ -792,12 +826,14 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
     String? body,
     Value<String?> expiresOn = const Value.absent(),
     bool? isFinished,
+    AnnouncementKind? kind,
   }) => AnnouncementRow(
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
     expiresOn: expiresOn.present ? expiresOn.value : this.expiresOn,
     isFinished: isFinished ?? this.isFinished,
+    kind: kind ?? this.kind,
   );
   AnnouncementRow copyWithCompanion(AnnouncementRowsCompanion data) {
     return AnnouncementRow(
@@ -808,6 +844,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       isFinished: data.isFinished.present
           ? data.isFinished.value
           : this.isFinished,
+      kind: data.kind.present ? data.kind.value : this.kind,
     );
   }
 
@@ -818,13 +855,14 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
           ..write('title: $title, ')
           ..write('body: $body, ')
           ..write('expiresOn: $expiresOn, ')
-          ..write('isFinished: $isFinished')
+          ..write('isFinished: $isFinished, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, title, body, expiresOn, isFinished);
+  int get hashCode => Object.hash(id, title, body, expiresOn, isFinished, kind);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -833,7 +871,8 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
           other.title == this.title &&
           other.body == this.body &&
           other.expiresOn == this.expiresOn &&
-          other.isFinished == this.isFinished);
+          other.isFinished == this.isFinished &&
+          other.kind == this.kind);
 }
 
 class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
@@ -842,6 +881,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
   final Value<String> body;
   final Value<String?> expiresOn;
   final Value<bool> isFinished;
+  final Value<AnnouncementKind> kind;
   final Value<int> rowid;
   const AnnouncementRowsCompanion({
     this.id = const Value.absent(),
@@ -849,6 +889,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     this.body = const Value.absent(),
     this.expiresOn = const Value.absent(),
     this.isFinished = const Value.absent(),
+    this.kind = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AnnouncementRowsCompanion.insert({
@@ -857,6 +898,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     required String body,
     this.expiresOn = const Value.absent(),
     this.isFinished = const Value.absent(),
+    this.kind = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -867,6 +909,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     Expression<String>? body,
     Expression<String>? expiresOn,
     Expression<bool>? isFinished,
+    Expression<String>? kind,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -875,6 +918,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
       if (body != null) 'body': body,
       if (expiresOn != null) 'expires_on': expiresOn,
       if (isFinished != null) 'is_finished': isFinished,
+      if (kind != null) 'kind': kind,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -885,6 +929,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     Value<String>? body,
     Value<String?>? expiresOn,
     Value<bool>? isFinished,
+    Value<AnnouncementKind>? kind,
     Value<int>? rowid,
   }) {
     return AnnouncementRowsCompanion(
@@ -893,6 +938,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
       body: body ?? this.body,
       expiresOn: expiresOn ?? this.expiresOn,
       isFinished: isFinished ?? this.isFinished,
+      kind: kind ?? this.kind,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -915,6 +961,11 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     if (isFinished.present) {
       map['is_finished'] = Variable<bool>(isFinished.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $AnnouncementRowsTable.$converterkind.toSql(kind.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -929,6 +980,276 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
           ..write('body: $body, ')
           ..write('expiresOn: $expiresOn, ')
           ..write('isFinished: $isFinished, ')
+          ..write('kind: $kind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SermonRowsTable extends SermonRows
+    with TableInfo<$SermonRowsTable, SermonRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SermonRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _isFinishedMeta = const VerificationMeta(
+    'isFinished',
+  );
+  @override
+  late final GeneratedColumn<bool> isFinished = GeneratedColumn<bool>(
+    'is_finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_finished" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+    'topic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _preacherMeta = const VerificationMeta(
+    'preacher',
+  );
+  @override
+  late final GeneratedColumn<String> preacher = GeneratedColumn<String>(
+    'preacher',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [isFinished, topic, preacher];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sermon_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SermonRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('is_finished')) {
+      context.handle(
+        _isFinishedMeta,
+        isFinished.isAcceptableOrUnknown(data['is_finished']!, _isFinishedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isFinishedMeta);
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicMeta);
+    }
+    if (data.containsKey('preacher')) {
+      context.handle(
+        _preacherMeta,
+        preacher.isAcceptableOrUnknown(data['preacher']!, _preacherMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_preacherMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {isFinished};
+  @override
+  SermonRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SermonRow(
+      isFinished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_finished'],
+      )!,
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      )!,
+      preacher: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preacher'],
+      )!,
+    );
+  }
+
+  @override
+  $SermonRowsTable createAlias(String alias) {
+    return $SermonRowsTable(attachedDatabase, alias);
+  }
+}
+
+class SermonRow extends DataClass implements Insertable<SermonRow> {
+  final bool isFinished;
+  final String topic;
+  final String preacher;
+  const SermonRow({
+    required this.isFinished,
+    required this.topic,
+    required this.preacher,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['is_finished'] = Variable<bool>(isFinished);
+    map['topic'] = Variable<String>(topic);
+    map['preacher'] = Variable<String>(preacher);
+    return map;
+  }
+
+  SermonRowsCompanion toCompanion(bool nullToAbsent) {
+    return SermonRowsCompanion(
+      isFinished: Value(isFinished),
+      topic: Value(topic),
+      preacher: Value(preacher),
+    );
+  }
+
+  factory SermonRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SermonRow(
+      isFinished: serializer.fromJson<bool>(json['isFinished']),
+      topic: serializer.fromJson<String>(json['topic']),
+      preacher: serializer.fromJson<String>(json['preacher']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'isFinished': serializer.toJson<bool>(isFinished),
+      'topic': serializer.toJson<String>(topic),
+      'preacher': serializer.toJson<String>(preacher),
+    };
+  }
+
+  SermonRow copyWith({bool? isFinished, String? topic, String? preacher}) =>
+      SermonRow(
+        isFinished: isFinished ?? this.isFinished,
+        topic: topic ?? this.topic,
+        preacher: preacher ?? this.preacher,
+      );
+  SermonRow copyWithCompanion(SermonRowsCompanion data) {
+    return SermonRow(
+      isFinished: data.isFinished.present
+          ? data.isFinished.value
+          : this.isFinished,
+      topic: data.topic.present ? data.topic.value : this.topic,
+      preacher: data.preacher.present ? data.preacher.value : this.preacher,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SermonRow(')
+          ..write('isFinished: $isFinished, ')
+          ..write('topic: $topic, ')
+          ..write('preacher: $preacher')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(isFinished, topic, preacher);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SermonRow &&
+          other.isFinished == this.isFinished &&
+          other.topic == this.topic &&
+          other.preacher == this.preacher);
+}
+
+class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
+  final Value<bool> isFinished;
+  final Value<String> topic;
+  final Value<String> preacher;
+  final Value<int> rowid;
+  const SermonRowsCompanion({
+    this.isFinished = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.preacher = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SermonRowsCompanion.insert({
+    required bool isFinished,
+    required String topic,
+    required String preacher,
+    this.rowid = const Value.absent(),
+  }) : isFinished = Value(isFinished),
+       topic = Value(topic),
+       preacher = Value(preacher);
+  static Insertable<SermonRow> custom({
+    Expression<bool>? isFinished,
+    Expression<String>? topic,
+    Expression<String>? preacher,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (isFinished != null) 'is_finished': isFinished,
+      if (topic != null) 'topic': topic,
+      if (preacher != null) 'preacher': preacher,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SermonRowsCompanion copyWith({
+    Value<bool>? isFinished,
+    Value<String>? topic,
+    Value<String>? preacher,
+    Value<int>? rowid,
+  }) {
+    return SermonRowsCompanion(
+      isFinished: isFinished ?? this.isFinished,
+      topic: topic ?? this.topic,
+      preacher: preacher ?? this.preacher,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (isFinished.present) {
+      map['is_finished'] = Variable<bool>(isFinished.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (preacher.present) {
+      map['preacher'] = Variable<String>(preacher.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SermonRowsCompanion(')
+          ..write('isFinished: $isFinished, ')
+          ..write('topic: $topic, ')
+          ..write('preacher: $preacher, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1583,6 +1904,7 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
   late final $AnnouncementRowsTable announcementRows = $AnnouncementRowsTable(
     this,
   );
+  late final $SermonRowsTable sermonRows = $SermonRowsTable(this);
   late final $ServiceItemRowsTable serviceItemRows = $ServiceItemRowsTable(
     this,
   );
@@ -1595,6 +1917,7 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
     songRows,
     songLabelRows,
     announcementRows,
+    sermonRows,
     serviceItemRows,
     sessionRows,
   ];
@@ -2185,6 +2508,7 @@ typedef $$AnnouncementRowsTableCreateCompanionBuilder =
       required String body,
       Value<String?> expiresOn,
       Value<bool> isFinished,
+      Value<AnnouncementKind> kind,
       Value<int> rowid,
     });
 typedef $$AnnouncementRowsTableUpdateCompanionBuilder =
@@ -2194,6 +2518,7 @@ typedef $$AnnouncementRowsTableUpdateCompanionBuilder =
       Value<String> body,
       Value<String?> expiresOn,
       Value<bool> isFinished,
+      Value<AnnouncementKind> kind,
       Value<int> rowid,
     });
 
@@ -2230,6 +2555,12 @@ class $$AnnouncementRowsTableFilterComposer
     column: $table.isFinished,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<AnnouncementKind, AnnouncementKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$AnnouncementRowsTableOrderingComposer
@@ -2265,6 +2596,11 @@ class $$AnnouncementRowsTableOrderingComposer
     column: $table.isFinished,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AnnouncementRowsTableAnnotationComposer
@@ -2292,6 +2628,9 @@ class $$AnnouncementRowsTableAnnotationComposer
     column: $table.isFinished,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<AnnouncementKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 }
 
 class $$AnnouncementRowsTableTableManager
@@ -2336,6 +2675,7 @@ class $$AnnouncementRowsTableTableManager
                 Value<String> body = const Value.absent(),
                 Value<String?> expiresOn = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
+                Value<AnnouncementKind> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnnouncementRowsCompanion(
                 id: id,
@@ -2343,6 +2683,7 @@ class $$AnnouncementRowsTableTableManager
                 body: body,
                 expiresOn: expiresOn,
                 isFinished: isFinished,
+                kind: kind,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2352,6 +2693,7 @@ class $$AnnouncementRowsTableTableManager
                 required String body,
                 Value<String?> expiresOn = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
+                Value<AnnouncementKind> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnnouncementRowsCompanion.insert(
                 id: id,
@@ -2359,6 +2701,7 @@ class $$AnnouncementRowsTableTableManager
                 body: body,
                 expiresOn: expiresOn,
                 isFinished: isFinished,
+                kind: kind,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2397,6 +2740,177 @@ typedef $$AnnouncementRowsTableProcessedTableManager =
         >,
       ),
       AnnouncementRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SermonRowsTableCreateCompanionBuilder = SermonRowsCompanion Function({
+  required bool isFinished,
+  required String topic,
+  required String preacher,
+  Value<int> rowid,
+});
+typedef $$SermonRowsTableUpdateCompanionBuilder = SermonRowsCompanion Function({
+  Value<bool> isFinished,
+  Value<String> topic,
+  Value<String> preacher,
+  Value<int> rowid,
+});
+
+class $$SermonRowsTableFilterComposer
+    extends Composer<_$LibraryDatabase, $SermonRowsTable> {
+  $$SermonRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preacher => $composableBuilder(
+    column: $table.preacher,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SermonRowsTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $SermonRowsTable> {
+  $$SermonRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preacher => $composableBuilder(
+    column: $table.preacher,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SermonRowsTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $SermonRowsTable> {
+  $$SermonRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<String> get preacher =>
+      $composableBuilder(column: $table.preacher, builder: (column) => column);
+}
+
+class $$SermonRowsTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $SermonRowsTable,
+          SermonRow,
+          $$SermonRowsTableFilterComposer,
+          $$SermonRowsTableOrderingComposer,
+          $$SermonRowsTableAnnotationComposer,
+          $$SermonRowsTableCreateCompanionBuilder,
+          $$SermonRowsTableUpdateCompanionBuilder,
+          (
+            SermonRow,
+            BaseReferences<_$LibraryDatabase, $SermonRowsTable, SermonRow>,
+          ),
+          SermonRow,
+          PrefetchHooks Function()
+        > {
+  $$SermonRowsTableTableManager(_$LibraryDatabase db, $SermonRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SermonRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SermonRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SermonRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<bool> isFinished = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                Value<String> preacher = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SermonRowsCompanion(
+                isFinished: isFinished,
+                topic: topic,
+                preacher: preacher,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required bool isFinished,
+                required String topic,
+                required String preacher,
+                Value<int> rowid = const Value.absent(),
+              }) => SermonRowsCompanion.insert(
+                isFinished: isFinished,
+                topic: topic,
+                preacher: preacher,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SermonRowsTable, SermonRow>(table),
+                  BaseReferences<
+                    _$LibraryDatabase,
+                    $SermonRowsTable,
+                    SermonRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SermonRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $SermonRowsTable,
+      SermonRow,
+      $$SermonRowsTableFilterComposer,
+      $$SermonRowsTableOrderingComposer,
+      $$SermonRowsTableAnnotationComposer,
+      $$SermonRowsTableCreateCompanionBuilder,
+      $$SermonRowsTableUpdateCompanionBuilder,
+      (
+        SermonRow,
+        BaseReferences<_$LibraryDatabase, $SermonRowsTable, SermonRow>,
+      ),
+      SermonRow,
       PrefetchHooks Function()
     >;
 typedef $$ServiceItemRowsTableCreateCompanionBuilder =
@@ -2795,6 +3309,8 @@ class $LibraryDatabaseManager {
       $$SongLabelRowsTableTableManager(_db, _db.songLabelRows);
   $$AnnouncementRowsTableTableManager get announcementRows =>
       $$AnnouncementRowsTableTableManager(_db, _db.announcementRows);
+  $$SermonRowsTableTableManager get sermonRows =>
+      $$SermonRowsTableTableManager(_db, _db.sermonRows);
   $$ServiceItemRowsTableTableManager get serviceItemRows =>
       $$ServiceItemRowsTableTableManager(_db, _db.serviceItemRows);
   $$SessionRowsTableTableManager get sessionRows =>

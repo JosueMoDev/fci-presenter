@@ -1,0 +1,107 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/service_plan/choose_passage.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/service_plan/widgets/bible_search_button.dart';
+import 'package:presenter/features/service_plan/widgets/project_button.dart';
+import 'package:presenter/features/service_plan/widgets/projection_sample.dart';
+import 'package:presenter/features/service_plan/widgets/service_item_list.dart';
+import 'package:presenter/features/service_plan/widgets/service_text_field.dart';
+import 'package:presenter/features/service_plan/widgets/side_by_side.dart';
+
+class SermonStep extends ConsumerWidget {
+  const new({super.key});
+
+  static const double _sampleWidth = 256;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sermon = ref.watch(
+      servicePlanProvider.select((state) => state.plan.sermon),
+    );
+    final service = ref.read(servicePlanProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
+      children: [
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: ServiceTextField(
+                label: 'Tema',
+                fieldKey: const ValueKey('sermon-topic'),
+                text: sermon.topic,
+                onChanged: (topic) => unawaited(
+                  service.writeSermon(_current(ref).copyWith(topic: topic)),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ServiceTextField(
+                label: 'Predica',
+                fieldKey: const ValueKey('sermon-preacher'),
+                text: sermon.preacher,
+                onChanged: (preacher) => unawaited(
+                  service.writeSermon(
+                    _current(ref).copyWith(preacher: preacher),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        SideBySide(
+          fixedWidth: _sampleWidth,
+          isFixedFirst: false,
+          fixedChild: _card(context, sermon),
+          child: _verses(context, service),
+        ),
+      ],
+    );
+  }
+
+  Sermon _current(WidgetRef ref) => ref.read(servicePlanProvider).plan.sermon;
+
+  Widget _verses(BuildContext context, ServicePlanNotifier service) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.small,
+    children: [
+      _label(context, 'Versículos'),
+      BibleSearchButton(
+        key: const ValueKey('verse-search'),
+        confirmLabel: verseLabel,
+        onChosen: (chosen) => unawaited(service.add(chosen)),
+      ),
+      const ServiceItemList(section: ServiceSection.verses),
+    ],
+  );
+
+  Widget _card(BuildContext context, Sermon sermon) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.small,
+    children: [
+      _label(context, 'Tarjeta en pantalla'),
+      ProjectionSample(
+        key: const ValueKey('sermon-sample'),
+        content: sermon.toProjectable(),
+      ),
+      projectButton(
+        context,
+        key: const ValueKey('project-sermon'),
+        label: 'Proyectar tarjeta',
+        content: sermon.isEmpty ? null : sermon.toProjectable(),
+      ),
+    ],
+  );
+
+  Widget _label(BuildContext context, String text) => Text(
+    text,
+    style: TextStyle(fontSize: 13, color: context.palette.mutedText),
+  );
+}

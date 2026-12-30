@@ -34,9 +34,22 @@ class AnnouncementRows extends Table {
   TextColumn get body => text()();
   TextColumn get expiresOn => text().nullable()();
   BoolColumn get isFinished => boolean().withDefault(const Constant(false))();
+  TextColumn get kind => textEnum<AnnouncementKind>().withDefault(
+    Constant(AnnouncementKind.notice.name),
+  )();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('SermonRow')
+class SermonRows extends Table {
+  BoolColumn get isFinished => boolean()();
+  TextColumn get topic => text()();
+  TextColumn get preacher => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {isFinished};
 }
 
 @DataClassName('ServiceItemRow')
@@ -64,6 +77,7 @@ class SessionRows extends Table {
     SongRows,
     SongLabelRows,
     AnnouncementRows,
+    SermonRows,
     ServiceItemRows,
     SessionRows,
   ],
@@ -71,8 +85,10 @@ class SessionRows extends Table {
 class LibraryDatabase extends _$LibraryDatabase {
   new(super.e);
 
+  static const welcomeRowId = 4;
+
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,17 +105,43 @@ class LibraryDatabase extends _$LibraryDatabase {
         await migrator.addColumn(announcementRows, announcementRows.isFinished);
         await migrator.createTable(serviceItemRows);
         await migrator.createTable(sessionRows);
-        return;
       }
-      if (from < 3) {
+      if (from == 2) {
         await migrator.addColumn(serviceItemRows, serviceItemRows.section);
       }
-      if (from < 4) {
+      if (from == 2 || from == 3) {
         await migrator.addColumn(serviceItemRows, serviceItemRows.title);
+      }
+      if (from < 5) {
+        await migrator.addColumn(announcementRows, announcementRows.kind);
+        await migrator.createTable(sermonRows);
+        await _fixWelcome();
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  Future<void> _fixWelcome() async {
+    const marked =
+        'SELECT content_id FROM service_item_rows '
+        "WHERE section = 'welcome' AND is_finished = 0";
+    await customStatement(
+      'INSERT INTO session_rows (id, data) '
+      'SELECT $welcomeRowId, body FROM announcement_rows '
+      'WHERE id IN ($marked) LIMIT 1',
+    );
+    await customStatement(
+      'DELETE FROM announcement_rows WHERE id IN ($marked)',
+    );
+    await customStatement(
+      'DELETE FROM service_item_rows WHERE is_finished = 0 '
+      "AND module = 'announcements' AND content_id IN ($marked)",
+    );
+    await customStatement(
+      "UPDATE service_item_rows SET section = 'announcements' "
+      "WHERE section = 'welcome'",
+    );
+  }
 
   Future<void> removeFromService(ContentOrigin origin) =>
       (delete(serviceItemRows)..where(

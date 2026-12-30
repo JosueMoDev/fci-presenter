@@ -9,11 +9,17 @@ class PickerDialog extends StatelessWidget {
     required this.title,
     required this.side,
     required this.child,
+    this.subtitle,
+    this.leading,
+    this.footer,
     super.key,
   });
 
   final String title;
   final Widget child;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? footer;
   final Widget side;
 
   @override
@@ -47,12 +53,8 @@ class PickerDialog extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ),
+                      ?leading,
+                      Expanded(child: _heading(context)),
                       IconButton(
                         tooltip: 'Cerrar',
                         icon: const LineIcon(LineIcons.close),
@@ -61,6 +63,7 @@ class PickerDialog extends StatelessWidget {
                     ],
                   ),
                   Expanded(child: child),
+                  ?footer,
                 ],
               ),
             ),
@@ -68,5 +71,14 @@ class PickerDialog extends StatelessWidget {
         ],
       ),
     ),
+  );
+
+  Widget _heading(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: Theme.of(context).textTheme.headlineSmall),
+      if (subtitle case final subtitle?)
+        Text(subtitle, style: TextStyle(color: context.palette.mutedText)),
+    ],
   );
 }

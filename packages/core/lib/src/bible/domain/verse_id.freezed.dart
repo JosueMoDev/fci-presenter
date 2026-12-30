@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VerseId {
 
- String get versionId; String get bookId; int get chapter; int get verse; int get lastVerse;
+ String get versionId; String get bookId; int get chapter; int get verse; int get lastVerse; Set<int> get skipped;
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $VerseIdCopyWith<VerseId> get copyWith => _$VerseIdCopyWithImpl<VerseId>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as VerseId;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VerseId&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.bookId, _this.bookId) || other.bookId == _this.bookId)&&(identical(other.chapter, _this.chapter) || other.chapter == _this.chapter)&&(identical(other.verse, _this.verse) || other.verse == _this.verse)&&(identical(other.lastVerse, _this.lastVerse) || other.lastVerse == _this.lastVerse));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VerseId&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.bookId, _this.bookId) || other.bookId == _this.bookId)&&(identical(other.chapter, _this.chapter) || other.chapter == _this.chapter)&&(identical(other.verse, _this.verse) || other.verse == _this.verse)&&(identical(other.lastVerse, _this.lastVerse) || other.lastVerse == _this.lastVerse)&&const DeepCollectionEquality().equals(other.skipped, _this.skipped));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VerseId;
-  return Object.hash(runtimeType,_this.versionId,_this.bookId,_this.chapter,_this.verse,_this.lastVerse);
+  return Object.hash(runtimeType,_this.versionId,_this.bookId,_this.chapter,_this.verse,_this.lastVerse,const DeepCollectionEquality().hash(_this.skipped));
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $VerseIdCopyWith<$Res>  {
   factory $VerseIdCopyWith(VerseId value, $Res Function(VerseId) _then) = _$VerseIdCopyWithImpl;
 @useResult
 $Res call({
- String versionId, String bookId, int chapter, int verse, int lastVerse
+ String versionId, String bookId, int chapter, int verse, int lastVerse, Set<int> skipped
 });
 
 
@@ -63,14 +63,15 @@ class _$VerseIdCopyWithImpl<$Res>
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,Object? skipped = null,}) {
   return _then(VerseId(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
 as String,bookId: null == bookId ? _self.bookId : bookId // ignore: cast_nullable_to_non_nullable
 as String,chapter: null == chapter ? _self.chapter : chapter // ignore: cast_nullable_to_non_nullable
 as int,verse: null == verse ? _self.verse : verse // ignore: cast_nullable_to_non_nullable
 as int,lastVerse: null == lastVerse ? _self.lastVerse : lastVerse // ignore: cast_nullable_to_non_nullable
-as int,
+as int,skipped: null == skipped ? _self.skipped : skipped // ignore: cast_nullable_to_non_nullable
+as Set<int>,
   ));
 }
 
@@ -155,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse,  Set<int> skipped)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VerseId() when $default != null:
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse,_that.skipped);case _:
   return orElse();
 
 }
@@ -176,10 +177,10 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse,  Set<int> skipped)  $default,) {final _that = this;
 switch (_that) {
 case _VerseId():
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse,_that.skipped);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +197,10 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String bookId,  int chapter,  int verse,  int lastVerse,  Set<int> skipped)?  $default,) {final _that = this;
 switch (_that) {
 case _VerseId() when $default != null:
-return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse);case _:
+return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.lastVerse,_that.skipped);case _:
   return null;
 
 }
@@ -211,7 +212,7 @@ return $default(_that.versionId,_that.bookId,_that.chapter,_that.verse,_that.las
 
 
 class _VerseId extends VerseId {
-  const _VerseId({required this.versionId, required this.bookId, required this.chapter, required this.verse, required this.lastVerse}): super._();
+  const _VerseId({required this.versionId, required this.bookId, required this.chapter, required this.verse, required this.lastVerse,  Set<int> skipped = const <int>{}}): _skipped = skipped,super._();
   
 
 @override final  String versionId;
@@ -219,6 +220,13 @@ class _VerseId extends VerseId {
 @override final  int chapter;
 @override final  int verse;
 @override final  int lastVerse;
+ final  Set<int> _skipped;
+@override@JsonKey() Set<int> get skipped {
+  if (_skipped is EqualUnmodifiableSetView) return _skipped;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_skipped);
+}
+
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
@@ -230,13 +238,13 @@ _$VerseIdCopyWith<_VerseId> get copyWith => __$VerseIdCopyWithImpl<_VerseId>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VerseId&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.chapter, chapter) || other.chapter == chapter)&&(identical(other.verse, verse) || other.verse == verse)&&(identical(other.lastVerse, lastVerse) || other.lastVerse == lastVerse));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VerseId&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.chapter, chapter) || other.chapter == chapter)&&(identical(other.verse, verse) || other.verse == verse)&&(identical(other.lastVerse, lastVerse) || other.lastVerse == lastVerse)&&const DeepCollectionEquality().equals(other.skipped, _skipped));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,versionId,bookId,chapter,verse,lastVerse);
+    return Object.hash(runtimeType,versionId,bookId,chapter,verse,lastVerse,const DeepCollectionEquality().hash(_skipped));
 }
 
 
@@ -248,7 +256,7 @@ abstract mixin class _$VerseIdCopyWith<$Res> implements $VerseIdCopyWith<$Res> {
   factory _$VerseIdCopyWith(_VerseId value, $Res Function(_VerseId) _then) = __$VerseIdCopyWithImpl;
 @override @useResult
 $Res call({
- String versionId, String bookId, int chapter, int verse, int lastVerse
+ String versionId, String bookId, int chapter, int verse, int lastVerse, Set<int> skipped
 });
 
 
@@ -265,14 +273,15 @@ class __$VerseIdCopyWithImpl<$Res>
 
 /// Create a copy of VerseId
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? bookId = null,Object? chapter = null,Object? verse = null,Object? lastVerse = null,Object? skipped = null,}) {
   return _then(_VerseId(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
 as String,bookId: null == bookId ? _self.bookId : bookId // ignore: cast_nullable_to_non_nullable
 as String,chapter: null == chapter ? _self.chapter : chapter // ignore: cast_nullable_to_non_nullable
 as int,verse: null == verse ? _self.verse : verse // ignore: cast_nullable_to_non_nullable
 as int,lastVerse: null == lastVerse ? _self.lastVerse : lastVerse // ignore: cast_nullable_to_non_nullable
-as int,
+as int,skipped: null == skipped ? _self._skipped : skipped // ignore: cast_nullable_to_non_nullable
+as Set<int>,
   ));
 }
 

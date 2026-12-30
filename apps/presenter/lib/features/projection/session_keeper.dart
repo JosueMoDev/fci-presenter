@@ -17,23 +17,27 @@ Future<void> keepSession(ProviderContainer container) async {
   final store = container.read(sessionStoreProvider);
   await _restore(container, store);
 
-  Future<void> save() async {
-    try {
-      await store.save(
-        Session(
-          projection: container.read(projectionProvider),
-          background: _backgroundOf(container),
-        ),
-      );
-    } on Exception {
-      return;
-    }
-  }
+  void save() => unawaited(saveSession(container));
 
   container
-    ..listen(projectionProvider, (_, _) => unawaited(save()))
-    ..listen(outputBackgroundProvider, (_, _) => unawaited(save()))
-    ..listen(backgroundImageProvider, (_, _) => unawaited(save()));
+    ..listen(projectionProvider, (_, _) => save())
+    ..listen(outputBackgroundProvider, (_, _) => save())
+    ..listen(backgroundImageProvider, (_, _) => save());
+}
+
+Future<void> saveSession(ProviderContainer container) async {
+  try {
+    await container
+        .read(sessionStoreProvider)
+        .save(
+          Session(
+            projection: container.read(projectionProvider),
+            background: _backgroundOf(container),
+          ),
+        );
+  } on Exception {
+    return;
+  }
 }
 
 String _backgroundOf(ProviderContainer container) {

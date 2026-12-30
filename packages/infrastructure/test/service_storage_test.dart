@@ -11,10 +11,7 @@ const _song = Song(id: 'song', title: 'Canta', lyrics: 'Uno\n\nDos');
 const _welcome = Announcement(id: 'w', title: 'Bienvenidos', text: 'Hola');
 const _retreat = Announcement(id: 'r', title: 'Retiro', text: 'Pronto');
 final _songItem = ServiceItem.inItsSection(_song.toProjectable());
-final _welcomeItem = ServiceItem(
-  section: ServiceSection.welcome,
-  content: _welcome.toProjectable(),
-);
+final _welcomeItem = ServiceItem.inItsSection(_welcome.toProjectable());
 
 const _firstVersionSql = '''
 CREATE TABLE "song_rows" (
@@ -237,24 +234,6 @@ void main() {
     await storage.session.save(session);
 
     expect(await storage.session.load(), session);
-  });
-
-  test('two welcomes are never left after recovering', () async {
-    await storage.servicePlan.finish();
-    const other = Announcement(id: 'o', title: 'Otra', text: 'Hola');
-    await storage.announcements.save(other);
-    await storage.servicePlan.saveItems([
-      ServiceItem(
-        section: ServiceSection.welcome,
-        content: other.toProjectable(),
-      ),
-    ]);
-
-    await storage.servicePlan.recover();
-
-    final plan = await storage.servicePlan.load();
-    expect(plan.itemsIn(ServiceSection.welcome), [_welcomeItem]);
-    expect(plan.itemsIn(ServiceSection.announcements), hasLength(1));
   });
 
   for (final (version, sql, itemCount) in [

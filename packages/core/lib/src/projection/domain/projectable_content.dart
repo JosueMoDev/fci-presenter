@@ -1,5 +1,6 @@
 import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/projection/domain/fragment.dart';
+import 'package:core/src/projection/domain/occasion_animation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'projectable_content.freezed.dart';
@@ -10,5 +11,6 @@ abstract class ProjectableContent with _$ProjectableContent {
     required ContentOrigin origin,
     required String title,
     required List<Fragment> fragments,
+    OccasionAnimation? animation,
   }) = _ProjectableContent;
 }

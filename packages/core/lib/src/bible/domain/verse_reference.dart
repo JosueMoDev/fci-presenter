@@ -1,7 +1,7 @@
 import 'package:core/src/bible/domain/verse_id.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 
-final _verses = RegExp(r':[\d-]+(?= · )');
+final _verses = RegExp(r':[\d,-]+(?= · )');
 
 ProjectableContent? joinReferences(
   ProjectableContent reference,

@@ -37,6 +37,7 @@ class DriftAnnouncementRepository implements AnnouncementRepository {
           expiresOn: Value(
             announcement.expiresOn?.toIso8601String().split('T').first,
           ),
+          kind: Value(announcement.kind),
         ),
       );
 
@@ -57,6 +58,7 @@ class DriftAnnouncementRepository implements AnnouncementRepository {
       title: row.title,
       text: row.body,
       expiresOn: expiresOn == null ? null : DateTime.tryParse(expiresOn),
+      kind: row.kind,
     );
   }
 }

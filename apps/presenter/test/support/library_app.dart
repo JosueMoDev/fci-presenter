@@ -11,6 +11,7 @@ import 'fake_assets.dart';
 import 'fake_bible.dart';
 import 'fake_display_gateway.dart';
 import 'fake_repositories.dart';
+import 'operator_panel.dart';
 
 Future<void> pumpLibraryApp(
   WidgetTester tester, {
@@ -46,6 +47,7 @@ Future<void> pumpLibraryApp(
     ),
   );
   await tester.pumpAndSettle();
+  await openSection(tester, 'songs');
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {

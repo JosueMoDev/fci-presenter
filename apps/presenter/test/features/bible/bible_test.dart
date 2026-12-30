@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/bible/bible_state.dart';
 import 'package:presenter/features/bible/widgets/chapter_reader.dart';
 import 'package:presenter/features/bible/widgets/chapter_text.dart';
@@ -197,7 +196,7 @@ void main() {
 
     expect(service.saved.single.content.title, 'Juan 3:1-4 · ABC');
     await openSection(tester, 'service');
-    expect(find.text('4 versículos'), findsOneWidget);
+    await openServiceStep(tester, ServiceStep.sermon);
     await tapText(tester, 'Juan 3:1-4 · ABC');
     expect(selection(tester), (first: 1, last: 4));
     expect(liveText(tester), isNull);
@@ -206,7 +205,7 @@ void main() {
     await goBack(tester);
     final item = find.byKey(const ValueKey('plan-verses-0'));
     expect(
-      find.descendant(of: item, matching: lineIcon(LineIcons.live)),
+      find.descendant(of: item, matching: find.text('En vivo')),
       findsOneWidget,
     );
   });
@@ -222,6 +221,7 @@ void main() {
     service.plan = const ServicePlan().add(verse!);
     await pumpLibraryApp(tester, bible: bible, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.sermon);
 
     await tapText(tester, 'Juan 3:4 · ABC');
 
@@ -444,6 +444,7 @@ void main() {
       await search(tester, 'jn 3');
       await addVerse(tester, 'Juan 3, texto 4.');
       await openSection(tester, 'service');
+      await openServiceStep(tester, ServiceStep.sermon);
       await tapText(tester, 'Juan 3:4 · ABC');
       await tapVerse(tester, 'Juan 3, texto 4.');
 
@@ -609,6 +610,7 @@ void main() {
     service.plan = const ServicePlan().add(verse!);
     await pumpLibraryApp(tester, bible: bible, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.sermon);
     await tapText(tester, 'Juan 3:4 · ABC');
 
     await openSection(tester, 'bible');

@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/design_system/output_style.dart';
 import 'package:presenter/output/output_background.dart';
+import 'package:presenter/output/output_card.dart';
+import 'package:presenter/output/output_confetti.dart';
 import 'package:presenter/output/output_text.dart';
 import 'package:presenter/output/text_scrim.dart';
 
@@ -16,6 +18,7 @@ class OutputView extends StatelessWidget {
     this.theme = const ProjectionTheme(),
     this.textSize = OutputTextSize.normal,
     this.imageShade = ImageShade.full,
+    this.isAnimated = true,
     super.key,
   });
 
@@ -25,6 +28,7 @@ class OutputView extends StatelessWidget {
   final ProjectionTheme theme;
   final OutputTextSize textSize;
   final ImageShade imageShade;
+  final bool isAnimated;
 
   @override
   Widget build(BuildContext context) => switch (state.mode) {
@@ -41,7 +45,17 @@ class OutputView extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         OutputBackground(style: background, image: image),
-        if (state.liveFragment case final fragment?) ...[
+        if (state.liveContent?.animation == OccasionAnimation.confetti)
+          OutputConfetti(isAnimated: isAnimated),
+        if (state.liveFragment case final fragment?
+            when fragment.layout == FragmentLayout.lowerCard)
+          OutputCard(
+            key: ValueKey(fragment),
+            fragment: fragment,
+            textSize: textSize,
+            isAnimated: isAnimated,
+          )
+        else if (state.liveFragment case final fragment?) ...[
           if (image != null) TextScrim(shade: imageShade),
           OutputText(fragment: fragment, theme: theme, textSize: textSize),
         ],

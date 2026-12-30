@@ -46,6 +46,7 @@ void main() {
       ),
     );
     await tester.pump();
+    await openSection(tester, 'songs');
     await openContent(tester, longSong);
     await tapOn(tester, lineTile(2));
 

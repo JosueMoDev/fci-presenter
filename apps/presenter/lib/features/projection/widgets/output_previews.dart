@@ -30,7 +30,7 @@ class OutputPreviews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (outputs.isEmpty) return _preview(_defaultAspectRatio);
+    if (outputs.isEmpty) return _preview(context, _defaultAspectRatio);
 
     return Row(
       spacing: Spacing.small,
@@ -42,6 +42,7 @@ class OutputPreviews extends StatelessWidget {
               children: [
                 Expanded(
                   child: _preview(
+                    context,
                     output.width / output.height,
                     textSize: textSizes[output.id],
                     imageShade: imageShades[output.id],
@@ -56,6 +57,7 @@ class OutputPreviews extends StatelessWidget {
   }
 
   Widget _preview(
+    BuildContext context,
     double aspectRatio, {
     OutputTextSize? textSize,
     ImageShade? imageShade,
@@ -63,6 +65,7 @@ class OutputPreviews extends StatelessWidget {
     child: AspectRatio(
       aspectRatio: aspectRatio,
       child: OutputView(
+        isAnimated: !MediaQuery.disableAnimationsOf(context),
         state: state,
         background: background,
         image: image,

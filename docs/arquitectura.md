@@ -138,4 +138,6 @@ Toda acción nueva sigue este mismo recorrido.
 
 `tool/check_outputs.sh` abre la app y comprueba las salidas en las pantallas externas conectadas. Desconectar el cable y revisar cómo se ve se hace a mano.
 
+`tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y confeti, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.
+
 Las salidas se prueban como mínimo en 1024×768, 1280×720, 1920×1080, 2560×1080 y 3840×2160.

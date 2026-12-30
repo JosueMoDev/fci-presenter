@@ -31,6 +31,7 @@ class OutputSample extends ConsumerWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Spacing.small),
             child: OutputView(
+              isAnimated: !MediaQuery.disableAnimationsOf(context),
               state: live.liveFragment == null
                   ? ThemeSample.verse
                   : live.copyWith(mode: ProjectionMode.normal),

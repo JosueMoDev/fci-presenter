@@ -1,0 +1,1 @@
+enum OccasionAnimation { confetti, snow }

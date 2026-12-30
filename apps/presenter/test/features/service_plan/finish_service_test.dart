@@ -17,6 +17,7 @@ void main() {
   ) async {
     await pumpLibraryApp(tester, service: FakeServicePlanRepository(_saved));
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     expect(_planItem, findsOneWidget);
   });
@@ -32,6 +33,7 @@ void main() {
     expect(service.saved, _saved.items);
 
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
     await tapOn(tester, find.byTooltip('Quitar del servicio'));
     expect(service.saved, isEmpty);
     expect(await songs.find('song'), _song);
@@ -41,6 +43,7 @@ void main() {
     final service = FakeServicePlanRepository(_saved);
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await tapText(tester, 'Finalizar servicio');
     await tapText(tester, 'Cancelar');
@@ -56,28 +59,30 @@ void main() {
     expect(find.text('Recuperar el anterior'), findsNothing);
   });
 
-  testWidgets('finishing does not change what is live', (tester) async {
+  testWidgets('finishing leaves only the background', (tester) async {
     await pumpLibraryApp(
       tester,
       songs: FakeSongRepository([_song]),
       service: FakeServicePlanRepository(_saved),
     );
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
     await tapOn(tester, _planItem);
     await tapOn(tester, lineTile(2));
-    final before = shownState(tester);
+    expect(liveText(tester), 'Dos');
     await goBack(tester);
 
     await tapText(tester, 'Finalizar servicio');
     await tapText(tester, 'Finalizar');
 
-    expect(shownState(tester), before);
+    expect(liveText(tester), isNull);
   });
 
   testWidgets('there is nothing to finish in an empty service', (tester) async {
     final service = FakeServicePlanRepository();
     await pumpLibraryApp(tester, service: service);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
 
     await tapText(tester, 'Finalizar servicio');
 
@@ -97,6 +102,7 @@ void main() {
 
     expect(find.text('No se pudo guardar Mi servicio.'), findsOneWidget);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
     expect(find.textContaining('guardar o abrir'), findsOneWidget);
     expect(_planItem, findsOneWidget);
   });

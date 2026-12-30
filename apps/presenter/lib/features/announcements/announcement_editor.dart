@@ -96,6 +96,7 @@ class _AnnouncementEditorState extends ConsumerState<AnnouncementEditor> {
           title: _title.text,
           text: _text.text,
           expiresOn: lastDay,
+          kind: widget.announcement?.kind ?? AnnouncementKind.notice,
         );
     switch (result) {
       case Success(:final value):

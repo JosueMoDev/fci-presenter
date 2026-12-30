@@ -1,8 +1,11 @@
 import 'package:core/src/bible/domain/verse_reference.dart';
 import 'package:core/src/projection/domain/content_origin.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
+import 'package:core/src/service_plan/domain/fixed_contents.dart';
+import 'package:core/src/service_plan/domain/sermon.dart';
 import 'package:core/src/service_plan/domain/service_item.dart';
 import 'package:core/src/service_plan/domain/service_section.dart';
+import 'package:core/src/service_plan/domain/service_step.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'service_plan.freezed.dart';
@@ -11,10 +14,29 @@ part 'service_plan.freezed.dart';
 abstract class ServicePlan with _$ServicePlan {
   const factory({
     @Default(<ServiceItem>[]) List<ServiceItem> items,
+    @Default(defaultWelcome) String welcome,
+    @Default(Sermon()) Sermon sermon,
     @Default(false) bool canRecover,
   }) = _ServicePlan;
 
   const new _();
+
+  bool get isEmpty => items.isEmpty && sermon.isEmpty;
+
+  ProjectableContent? get reading =>
+      itemsIn(ServiceSection.reading).firstOrNull?.content;
+
+  bool isReady(ServiceStep step) => switch (step) {
+    ServiceStep.welcome || ServiceStep.announcements => true,
+    ServiceStep.reading => reading != null,
+    ServiceStep.music => itemsIn(ServiceSection.music).isNotEmpty,
+    ServiceStep.sermon => sermon.isComplete,
+  };
+
+  ServicePlan withReading(ProjectableContent reading) => _withSection(
+    ServiceSection.reading,
+    [ServiceItem(section: ServiceSection.reading, content: reading)],
+  );
 
   List<ServiceItem> itemsIn(ServiceSection section) => [
     for (final item in items)
@@ -22,11 +44,17 @@ abstract class ServicePlan with _$ServicePlan {
   ];
 
   ServicePlan add(ProjectableContent content) {
+    final isAlreadyHere = _listed.any(
+      (item) => item.content.origin == content.origin,
+    );
+    if (isAlreadyHere) return this;
     final others = <ServiceItem>[];
     var added = content;
     int? position;
     for (final item in items) {
-      final joined = joinReferences(item.content, added);
+      final joined = item.section == ServiceSection.reading
+          ? null
+          : joinReferences(item.content, added);
       if (joined == null) {
         others.add(item);
       } else {
@@ -40,7 +68,10 @@ abstract class ServicePlan with _$ServicePlan {
     );
   }
 
-  ProjectableContent? holderOf(ProjectableContent reference) => items
+  Iterable<ServiceItem> get _listed =>
+      items.where((item) => item.section != ServiceSection.reading);
+
+  ProjectableContent? holderOf(ProjectableContent reference) => _listed
       .map((item) => item.content)
       .where((content) => joinReferences(content, reference) == content)
       .firstOrNull;
@@ -52,19 +83,6 @@ abstract class ServicePlan with _$ServicePlan {
     final sectionItems = itemsIn(section);
     final moved = sectionItems.removeAt(from);
     return _withSection(section, sectionItems..insert(to, moved));
-  }
-
-  ServicePlan useAsWelcome(int announcementIndex) {
-    final announcements = itemsIn(ServiceSection.announcements);
-    final welcome = announcements.removeAt(announcementIndex);
-    final previous = itemsIn(ServiceSection.welcome);
-    return _withSection(ServiceSection.welcome, [
-      welcome.copyWith(section: ServiceSection.welcome),
-    ])._withSection(ServiceSection.announcements, [
-      for (final item in previous)
-        item.copyWith(section: ServiceSection.announcements),
-      ...announcements,
-    ]);
   }
 
   ServicePlan refresh(ProjectableContent content) => copyWith(

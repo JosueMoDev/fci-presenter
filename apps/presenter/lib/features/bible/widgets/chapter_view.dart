@@ -6,6 +6,7 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/add_verse_to_service.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/verse_focus_notifier.dart';
+import 'package:presenter/features/bible/verse_range.dart';
 import 'package:presenter/features/bible/widgets/chapter_text.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -20,10 +21,19 @@ class ChapterView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bible = ref.read(bibleProvider.notifier);
-    final (selected, opening) = ref.watch(
-      bibleProvider.select((state) => (state.selection, state.openings)),
+    final (selected, passage, opening) = ref.watch(
+      bibleProvider.select(
+        (state) => (state.selection, state.passage, state.openings),
+      ),
     );
     final origin = chapter.toProjectable().origin;
+    final liveRange = ref.watch(
+      projectionProvider.select(
+        (state) => state.liveContent?.origin == origin
+            ? chapter.liveRangeIn(state.liveContent)
+            : null,
+      ),
+    );
     final liveFragment = ref.watch(
       projectionProvider.select(
         (state) =>
@@ -45,6 +55,8 @@ class ChapterView extends ConsumerWidget {
                 opening: opening,
                 selection: selected,
                 liveFragmentId: liveFragment,
+                liveRange: liveRange,
+                passage: passage,
                 focusedVerse: ref.watch(verseFocusProvider),
                 onProject: bible.project,
                 onAdd: (verse) =>

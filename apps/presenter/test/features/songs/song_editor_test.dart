@@ -95,8 +95,8 @@ void main() {
     expect(tester.widget<ListTile>(lineTile(1)).selected, isFalse);
     expect(lineTile(3), findsOneWidget);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
     expect(find.text('Nuevo'), findsOneWidget);
-    expect(find.text('3 líneas'), findsOneWidget);
   });
 
   testWidgets('asks before discarding changes', (tester) async {

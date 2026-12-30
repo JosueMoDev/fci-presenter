@@ -58,6 +58,7 @@ Future<void> pumpPanel(WidgetTester tester, {DisplayGateway? gateway}) async {
     withSampleContents(const PresenterApp(), gateway: gateway),
   );
   await tester.pump();
+  await openSection(tester, 'songs');
   await openContent(tester, longSong);
 }
 
@@ -77,6 +78,11 @@ Future<void> tapOn(WidgetTester tester, Finder finder) async {
 
 Future<void> openSection(WidgetTester tester, String name) async {
   await tester.tap(find.byKey(ValueKey('section-$name')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> openServiceStep(WidgetTester tester, ServiceStep step) async {
+  await tester.tap(find.byKey(ValueKey('service-step-${step.name}')));
   await tester.pumpAndSettle();
 }
 

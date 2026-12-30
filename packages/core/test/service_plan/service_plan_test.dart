@@ -22,7 +22,7 @@ List<String> _ids(ServicePlan plan, ServiceSection section) => [
 
 void main() {
   test('every content goes to its own section', () {
-    expect(_ids(_plan, ServiceSection.welcome), isEmpty);
+    expect(_ids(_plan, ServiceSection.reading), isEmpty);
     expect(_ids(_plan, ServiceSection.music), ['s1', 's2', 's3']);
     expect(_ids(_plan, ServiceSection.verses), ['v1']);
     expect(_ids(_plan, ServiceSection.announcements), ['a1', 'a2']);
@@ -36,16 +36,6 @@ void main() {
     final removed = moved.removeAt(ServiceSection.music, 1);
     expect(_ids(removed, ServiceSection.music), ['s3', 's2']);
     expect(removed.items, hasLength(5));
-  });
-
-  test('there is only one welcome; the previous one is not lost', () {
-    final first = _plan.useAsWelcome(1);
-    expect(_ids(first, ServiceSection.welcome), ['a2']);
-    expect(_ids(first, ServiceSection.announcements), ['a1']);
-
-    final second = first.useAsWelcome(0);
-    expect(_ids(second, ServiceSection.welcome), ['a1']);
-    expect(_ids(second, ServiceSection.announcements), ['a2']);
   });
 
   test('an edited content keeps its place, a deleted one leaves', () {

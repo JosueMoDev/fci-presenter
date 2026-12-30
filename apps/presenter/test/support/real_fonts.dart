@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:presenter/design_system/app_theme.dart';
 
 Future<void> loadRealFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
@@ -11,4 +12,11 @@ Future<void> loadRealFonts() async {
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
+
+  final interface = FontLoader(AppTheme.family);
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final bytes = File('assets/fonts/Inter-$weight.ttf').readAsBytesSync();
+    interface.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await interface.load();
 }

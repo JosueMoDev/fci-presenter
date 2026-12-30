@@ -54,6 +54,7 @@ void main() {
     expect(find.byKey(const ValueKey('open-song')), findsNothing);
     expect(shownState(tester), before);
     await openSection(tester, 'service');
+    await openServiceStep(tester, ServiceStep.music);
     expect(find.byKey(const ValueKey('plan-music-0')), findsNothing);
   });
 

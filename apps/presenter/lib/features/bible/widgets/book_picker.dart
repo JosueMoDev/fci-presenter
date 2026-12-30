@@ -7,10 +7,16 @@ import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/design_system/tall_controls.dart';
+import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/bible_providers.dart';
+import 'package:presenter/features/bible/passage_selection.dart';
 import 'package:presenter/features/bible/widgets/book_list.dart';
 import 'package:presenter/features/bible/widgets/book_picker_shortcuts.dart';
 import 'package:presenter/features/bible/widgets/chapter_grid.dart';
+import 'package:presenter/features/bible/widgets/passage_footer.dart';
+import 'package:presenter/features/bible/widgets/passage_text.dart';
 import 'package:presenter/features/bible/widgets/picker_dialog.dart';
 
 Future<void> showBookPicker(BuildContext context) {
@@ -18,8 +24,18 @@ Future<void> showBookPicker(BuildContext context) {
   return showDialog(context: context, builder: (_) => const _BookPicker());
 }
 
+Future<ProjectableContent?> showPassagePicker(
+  BuildContext context, {
+  required String confirmLabel,
+}) => showDialog<ProjectableContent>(
+  context: context,
+  builder: (_) => TallControls(child: _BookPicker(passageLabel: confirmLabel)),
+);
+
 class _BookPicker extends ConsumerStatefulWidget {
-  const new();
+  const new({this.passageLabel});
+
+  final String? passageLabel;
 
   @override
   ConsumerState<_BookPicker> createState() => _BookPickerState();
@@ -35,30 +51,60 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
   late BookSearch _search = BookSearch(books: _books);
   final _text = TextEditingController();
   final _searchFocus = FocusNode();
+  final _versesFocus = FocusNode();
   late int? _marked = _firstMarkOf(_initialBook);
   int? _verse;
   bool _isFiltered = false;
   String? _problem;
+  PassageSelection? _passage;
 
   @override
   void dispose() {
     _text.dispose();
     _searchFocus.dispose();
+    _versesFocus.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final book = _book;
+    final passage = _passage;
+    final passageLabel = widget.passageLabel;
     return BookPickerShortcuts(
       onWrite: _write,
       onMoveBook: _moveBook,
       onMoveChapter: _moveChapter,
-      onOpen: _openMarked,
+      onOpen: _pressEnter,
+      onMoveVerse: passage != null && _versesFocus.hasFocus ? _moveVerse : null,
+      onConfirm: passage == null ? null : _confirm,
       child: FocusScope(
         autofocus: true,
         child: PickerDialog(
-          title: book?.name ?? 'Libros',
+          title: passage?.chapter.title ?? book?.name ?? 'Libros',
+          subtitle: switch (passage) {
+            _ when passageLabel == null => null,
+            null => 'Elige un capítulo.',
+            _ => 'Arrastra para marcar varios. Doble clic para usarlos.',
+          },
+          leading: passage == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(right: Spacing.medium),
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('passage-chapters'),
+                    onPressed: _returnToChapters,
+                    icon: const LineIcon(LineIcons.left, size: 18),
+                    label: const Text('Capítulos'),
+                  ),
+                ),
+          footer: passage == null || passageLabel == null
+              ? null
+              : PassageFooter(
+                  selection: passage,
+                  confirmLabel: passageLabel,
+                  onConfirm: _confirm,
+                ),
           side: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -97,6 +143,13 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
           ),
           child: book == null
               ? const SizedBox.shrink()
+              : passage != null
+              ? PassageText(
+                  selection: passage,
+                  focusNode: _versesFocus,
+                  onChange: _choose,
+                  onConfirm: _confirm,
+                )
               : ChapterGrid(
                   book: book,
                   shownNumber: book.id == _shown?.book.id
@@ -108,6 +161,33 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
         ),
       ),
     );
+  }
+
+  void _pressEnter() {
+    final passage = _passage;
+    if (passage == null) {
+      _openMarked();
+    } else if (_versesFocus.hasPrimaryFocus) {
+      _choose(passage.choosing(passage.markedVerse));
+    }
+  }
+
+  void _choose(PassageSelection passage) {
+    setState(() => _passage = passage);
+    _versesFocus.requestFocus();
+  }
+
+  void _moveVerse(int step) =>
+      setState(() => _passage = _passage?.movingMark(step.sign));
+
+  void _returnToChapters() {
+    setState(() => _passage = null);
+    _searchFocus.requestFocus();
+  }
+
+  void _confirm() {
+    final reference = _passage?.reference;
+    if (reference != null) Navigator.of(context).pop(reference);
   }
 
   void _write() {
@@ -126,6 +206,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
         ? null
         : search.referenceTo(book);
     setState(() {
+      _passage = null;
       _search = search;
       _isFiltered = isFiltered;
       _book = book;
@@ -141,6 +222,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
   }
 
   void _select(BibleBook book) => setState(() {
+    _passage = null;
     _book = book;
     _marked = _firstMarkOf(book);
     _verse = null;
@@ -162,6 +244,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
     final next = marked == null ? 1 : marked + step;
     if (next < 1 || next > book.chapterCount) return;
     setState(() {
+      _passage = null;
       _marked = next;
       _verse = null;
       _problem = null;
@@ -184,9 +267,38 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
   }
 
   void _open(BibleBook book, int chapter, {int? verse}) {
+    if (widget.passageLabel != null) {
+      unawaited(_showVerses(book, chapter, verse));
+      return;
+    }
     Navigator.of(context).pop();
     unawaited(
       ref.read(bibleProvider.notifier).openChapter(book, chapter, verse: verse),
     );
+  }
+
+  Future<void> _showVerses(BibleBook book, int number, int? verse) async {
+    final version = ref.read(bibleProvider).version;
+    if (version == null) return;
+    final result = await ref
+        .read(bibleSourceProvider)
+        .chapter(version, book, number);
+    if (!mounted || _book != book) return;
+    setState(() {
+      switch (result) {
+        case Success(value: final chapter):
+          final selection = PassageSelection(chapter);
+          _marked = number;
+          _problem = null;
+          _passage = verse == null ? selection : selection.choosing(verse);
+        case Failure(:final reason):
+          _problem = bibleFailureText(reason);
+      }
+    });
+    if (_passage != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _versesFocus.requestFocus();
+      });
+    }
   }
 }

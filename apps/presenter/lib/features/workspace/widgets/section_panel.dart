@@ -23,6 +23,12 @@ class SectionPanel extends ConsumerWidget {
       workspaceProvider.select((workspace) => workspace.section),
     );
     final content = ref.watch(openContentProvider);
+    if (section == LibrarySection.service && content == null) {
+      return const Align(
+        alignment: Alignment.topCenter,
+        child: PanelCard(child: ServicePlanPanel()),
+      );
+    }
     return PanelCard(
       child: content != null && section != LibrarySection.bible
           ? ContentPanel(content: content)

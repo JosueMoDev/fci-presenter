@@ -14,9 +14,15 @@ class DriftServicePlanRepository implements ServicePlanRepository {
     ];
     final finishedItems = await _items(isFinished: true);
     final finishedAnnouncements = await _announcements(isFinished: true);
+    final finishedSermon = await _sermon(isFinished: true);
     return ServicePlan(
       items: items.nonNulls.toList(),
-      canRecover: finishedItems.isNotEmpty || finishedAnnouncements.isNotEmpty,
+      welcome: await _welcome() ?? defaultWelcome,
+      sermon: await _sermon(isFinished: false) ?? const Sermon(),
+      canRecover:
+          finishedItems.isNotEmpty ||
+          finishedAnnouncements.isNotEmpty ||
+          finishedSermon != null,
     );
   });
 
@@ -37,10 +43,31 @@ class DriftServicePlanRepository implements ServicePlanRepository {
       });
 
   @override
+  Future<void> saveWelcome(String text) => _database
+      .into(_database.sessionRows)
+      .insertOnConflictUpdate(
+        SessionRow(id: LibraryDatabase.welcomeRowId, data: text),
+      );
+
+  @override
+  Future<void> saveSermon(Sermon sermon) => sermon.isEmpty
+      ? _deleteSermon(isFinished: false)
+      : _database
+            .into(_database.sermonRows)
+            .insertOnConflictUpdate(
+              SermonRow(
+                isFinished: false,
+                topic: sermon.topic,
+                preacher: sermon.preacher,
+              ),
+            );
+
+  @override
   Future<void> finish() => _database.transaction(() async {
     final items = await _items(isFinished: false);
     final announcements = await _announcements(isFinished: false);
-    if (items.isEmpty && announcements.isEmpty) return;
+    final sermon = await _sermon(isFinished: false);
+    if (items.isEmpty && announcements.isEmpty && sermon == null) return;
 
     await _deleteItems(isFinished: true);
     await (_database.delete(
@@ -52,27 +79,53 @@ class DriftServicePlanRepository implements ServicePlanRepository {
     await _database
         .update(_database.announcementRows)
         .write(const AnnouncementRowsCompanion(isFinished: Value(true)));
+    await _deleteSermon(isFinished: true);
+    await _database
+        .update(_database.sermonRows)
+        .write(const SermonRowsCompanion(isFinished: Value(true)));
   });
 
   @override
   Future<void> recover() => _database.transaction(() async {
     final finished = await _items(isFinished: true);
     final current = await _items(isFinished: false);
-    final hasWelcome = finished.any(_isWelcome);
+    final hasReading = finished.any(_isReading);
     await _database.delete(_database.serviceItemRows).go();
     await _insert([
       for (final row in finished) _copyOf(row),
       for (final row in current)
-        if (hasWelcome && _isWelcome(row))
-          _copyOf(row)
-              .copyWith(section: const Value(ServiceSection.announcements))
-        else
-          _copyOf(row),
+        if (!hasReading || !_isReading(row)) _copyOf(row),
     ]);
     await _database
         .update(_database.announcementRows)
         .write(const AnnouncementRowsCompanion(isFinished: Value(false)));
+    if (await _sermon(isFinished: true) == null) return;
+    await _deleteSermon(isFinished: false);
+    await _database
+        .update(_database.sermonRows)
+        .write(const SermonRowsCompanion(isFinished: Value(false)));
   });
+
+  Future<String?> _welcome() async {
+    final row =
+        await (_database.select(_database.sessionRows)
+              ..where((table) => table.id.equals(LibraryDatabase.welcomeRowId)))
+            .getSingleOrNull();
+    return row?.data;
+  }
+
+  Future<Sermon?> _sermon({required bool isFinished}) async {
+    final row = await (_database.select(
+      _database.sermonRows,
+    )..where((table) => table.isFinished.equals(isFinished))).getSingleOrNull();
+    return row == null
+        ? null
+        : Sermon(topic: row.topic, preacher: row.preacher);
+  }
+
+  Future<void> _deleteSermon({required bool isFinished}) => (_database.delete(
+    _database.sermonRows,
+  )..where((table) => table.isFinished.equals(isFinished))).go();
 
   Future<List<ServiceItemRow>> _items({required bool isFinished}) =>
       (_database.select(_database.serviceItemRows)
@@ -99,7 +152,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
   String? _storedTitle(ProjectableContent content) =>
       content.origin.module == BibleChapter.module ? content.title : null;
 
-  bool _isWelcome(ServiceItemRow row) => row.section == ServiceSection.welcome;
+  bool _isReading(ServiceItemRow row) => row.section == ServiceSection.reading;
 
   ServiceItemRowsCompanion _copyOf(ServiceItemRow row) =>
       ServiceItemRowsCompanion.insert(
@@ -140,6 +193,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
           id: row.id,
           title: row.title,
           text: row.body,
+          kind: row.kind,
         ).toProjectable();
       case BibleChapter.module:
         final title = item.title;

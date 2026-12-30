@@ -17,6 +17,8 @@ class ChapterText extends StatefulWidget {
     required this.focusedVerse,
     required this.onProject,
     required this.onAdd,
+    this.liveRange,
+    this.passage,
     super.key,
   });
 
@@ -24,6 +26,8 @@ class ChapterText extends StatefulWidget {
   final int opening;
   final VerseSelection? selection;
   final String? liveFragmentId;
+  final VerseId? liveRange;
+  final VerseId? passage;
   final int? focusedVerse;
   final ValueChanged<int> onProject;
   final ValueChanged<int> onAdd;
@@ -87,7 +91,9 @@ class _ChapterTextState extends State<ChapterText> {
 
   bool _isSelected(VerseText part) => switch (widget.selection) {
     (:final first, :final last) =>
-      part.lastVerse >= first && part.verse <= last,
+      part.lastVerse >= first &&
+          part.verse <= last &&
+          (widget.passage?.touches(part.verse, part.lastVerse) ?? true),
     null => false,
   };
 
@@ -196,6 +202,8 @@ class _ChapterTextState extends State<ChapterText> {
     final isFocused = focused != null && part.covers(focused);
     final isMarked = part.verse == live || (isFocused && live == null);
     final isNext = isFocused && !isMarked;
+    final isInLiveRange =
+        widget.liveRange?.touches(part.verse, part.lastVerse) ?? false;
     final isUnderlined = isMarked || (live == null && _isSelected(part));
     final accent = context.palette.accent;
     final tap = _taps.putIfAbsent(
@@ -216,7 +224,9 @@ class _ChapterTextState extends State<ChapterText> {
         mouseCursor: SystemMouseCursors.click,
         style: TextStyle(
           color: isNext ? accent : null,
-          backgroundColor: isMarked ? context.palette.accentSurface : null,
+          backgroundColor: isMarked || isInLiveRange
+              ? context.palette.accentSurface
+              : null,
           decoration: isUnderlined ? TextDecoration.underline : null,
           decorationStyle: TextDecorationStyle.dotted,
           decorationColor: accent,

@@ -7,9 +7,11 @@ import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/projection/close_guard.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 
 import '../../support/fake_bible.dart';
 import '../../support/fake_display_gateway.dart';
+import '../../support/fake_repositories.dart';
 import '../../support/operator_panel.dart';
 
 const _hall = Output(id: 'hall', name: 'Salón', width: 1920, height: 1080);
@@ -27,6 +29,9 @@ void main() {
       overrides: [
         displayGatewayProvider.overrideWithValue(gateway),
         ...FakeBible().overrides,
+        servicePlanRepositoryProvider.overrideWithValue(
+          FakeServicePlanRepository(),
+        ),
       ],
     );
     addTearDown(container.dispose);

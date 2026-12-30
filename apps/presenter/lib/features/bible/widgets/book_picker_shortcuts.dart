@@ -10,6 +10,8 @@ class BookPickerShortcuts extends StatelessWidget {
     required this.onMoveChapter,
     required this.onOpen,
     required this.child,
+    this.onMoveVerse,
+    this.onConfirm,
     super.key,
   });
 
@@ -17,6 +19,8 @@ class BookPickerShortcuts extends StatelessWidget {
   final ValueChanged<int> onMoveBook;
   final ValueChanged<int> onMoveChapter;
   final VoidCallback onOpen;
+  final ValueChanged<int>? onMoveVerse;
+  final VoidCallback? onConfirm;
   final Widget child;
 
   @override
@@ -37,20 +41,26 @@ class BookPickerShortcuts extends StatelessWidget {
 
   VoidCallback? _actionFor(KeyEvent event) {
     final key = event.logicalKey;
+    final step = switch (key) {
+      LogicalKeyboardKey.arrowRight => 1,
+      LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.arrowDown => ChapterGrid.columns,
+      LogicalKeyboardKey.arrowUp => -ChapterGrid.columns,
+      _ => null,
+    };
     if (KeyboardState.hasOnlyOption) {
-      final step = switch (key) {
-        LogicalKeyboardKey.arrowRight => 1,
-        LogicalKeyboardKey.arrowLeft => -1,
-        LogicalKeyboardKey.arrowDown => ChapterGrid.columns,
-        LogicalKeyboardKey.arrowUp => -ChapterGrid.columns,
-        _ => null,
-      };
       return step == null ? null : () => onMoveChapter(step);
     }
     if (KeyboardState.hasOnlyCommand) {
-      return key == LogicalKeyboardKey.keyK ? onWrite : null;
+      return switch (key) {
+        LogicalKeyboardKey.keyK => onWrite,
+        LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter => onConfirm,
+        _ => null,
+      };
     }
     if (!KeyboardState.hasNoModifier) return null;
+    final moveVerse = onMoveVerse;
+    if (moveVerse != null && step != null) return () => moveVerse(step);
     final isFreshEnter =
         event is KeyDownEvent && KeyboardState.focusedField == null;
     return switch (key) {

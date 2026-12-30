@@ -62,6 +62,7 @@ Future<void> _pumpSamples(WidgetTester tester) async {
     ),
   );
   await tester.pump();
+  await openSection(tester, 'songs');
   await tapOn(tester, _item('song-1'));
 }
 

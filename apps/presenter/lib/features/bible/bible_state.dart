@@ -9,6 +9,7 @@ class BibleState {
     this.books = const [],
     this.chapter,
     this.selection,
+    this.passage,
     this.openings = 0,
     this.isLoading = false,
     this.failure,
@@ -19,6 +20,7 @@ class BibleState {
   final List<BibleBook> books;
   final BibleChapter? chapter;
   final VerseSelection? selection;
+  final VerseId? passage;
   final int openings;
   final bool isLoading;
   final BibleFailure? failure;
@@ -38,10 +40,15 @@ class BibleState {
         books: books,
         chapter: chapter,
         selection: selection,
+        passage: passage,
         openings: openings,
       );
 
-  BibleState withChapter(BibleChapter chapter, VerseSelection? selection) {
+  BibleState withChapter(
+    BibleChapter chapter,
+    VerseSelection? selection, {
+    VerseId? passage,
+  }) {
     final shown = this.chapter;
     final isSameReading =
         selection == null &&
@@ -51,6 +58,7 @@ class BibleState {
       chapter,
       selection,
       isSameReading ? openings : openings + 1,
+      passage: passage,
     );
   }
 
@@ -62,13 +70,15 @@ class BibleState {
   BibleState _showing(
     BibleChapter? chapter,
     VerseSelection? selection,
-    int openings,
-  ) => BibleState(
+    int openings, {
+    VerseId? passage,
+  }) => BibleState(
     versions: versions,
     version: version,
     books: books,
     chapter: chapter,
     selection: selection,
+    passage: passage,
     openings: openings,
   );
 
@@ -82,6 +92,7 @@ class BibleState {
     books: books,
     chapter: chapter,
     selection: selection,
+    passage: passage,
     openings: openings,
     isLoading: isLoading,
     failure: failure,
