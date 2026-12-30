@@ -13,7 +13,7 @@ Distribución en escritorio:
 Contenido de cada pestaña:
 
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
-- **Biblia:** el buscador, los libros y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
+- **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
 - **Pantallas:** las pantallas externas detectadas.
 - **Ajustes:** la versión de la Biblia por defecto, el tema de proyección, con un ejemplo, la apariencia del panel y la ubicación de la carpeta de imágenes. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.

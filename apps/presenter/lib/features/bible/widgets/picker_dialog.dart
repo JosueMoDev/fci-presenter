@@ -25,7 +25,7 @@ class PickerDialog extends StatelessWidget {
     ),
     child: SizedBox(
       width: 800,
-      height: 640,
+      height: 700,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -35,7 +35,12 @@ class PickerDialog extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(Spacing.medium),
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.large,
+                Spacing.large,
+                Spacing.large,
+                0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Spacing.medium,

@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
@@ -41,6 +43,9 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _search,
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): _openBooks,
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true):
+            _openBooks,
       },
       child: Scaffold(
         body: ProjectionShortcuts(
@@ -106,6 +111,16 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
         break;
     }
     _searchFocus.requestFocus();
+  }
+
+  Future<void> _openBooks() async {
+    ref.read(workspaceProvider.notifier).show(LibrarySection.bible);
+    await ref.read(bibleProvider.notifier).ready;
+    if (!mounted || ref.read(bibleProvider).books.isEmpty) return;
+    final isStillHere =
+        ref.read(workspaceProvider).section == LibrarySection.bible &&
+        (ModalRoute.of(context)?.isCurrent ?? false);
+    if (isStillHere) await showBookPicker(context);
   }
 
   void _warnAboutService({required bool hasFailed}) {

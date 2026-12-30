@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/overline.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/widgets/book_list.dart';
+import 'package:presenter/features/bible/widgets/chapter_grid.dart';
 import 'package:presenter/features/bible/widgets/picker_dialog.dart';
 
 Future<void> showBookPicker(BuildContext context) =>
@@ -20,102 +24,148 @@ class _BookPicker extends ConsumerStatefulWidget {
 }
 
 class _BookPickerState extends ConsumerState<_BookPicker> {
-  static const double _rowHeight = 44;
-
   late final List<BibleBook> _books = ref.read(bibleProvider).books;
   late final BibleChapter? _shown = ref.read(bibleProvider).chapter;
-  late BibleBook? _book =
+  late final BibleBook? _initialBook =
       _books.where((book) => book.id == _shown?.book.id).firstOrNull ??
       _books.firstOrNull;
-  late final _scroll = ScrollController(initialScrollOffset: _offsetOf(_book));
+  late BibleBook? _book = _initialBook;
+  late BookSearch _search = BookSearch(books: _books);
+  late final _scroll = ScrollController(
+    initialScrollOffset: _offsetOf(_initialBook),
+  );
+  final _text = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _isFiltered = false;
+  String? _problem;
 
   double _offsetOf(BibleBook? book) {
     final index = book == null ? 0 : _books.indexOf(book);
-    return index > 3 ? (index - 3) * _rowHeight : 0;
+    return index > 3 ? (index - 3) * BookList.rowHeight : 0;
   }
 
   @override
   void dispose() {
     _scroll.dispose();
+    _text.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final book = _book;
-    return PickerDialog(
-      title: book?.name ?? 'Libros',
-      side: ListView(
-        controller: _scroll,
-        padding: const EdgeInsets.all(Spacing.small),
-        children: [
-          for (final (testament, label) in const [
-            (Testament.old, 'Antiguo Testamento'),
-            (Testament.newer, 'Nuevo Testamento'),
-          ]) ...[
-            Padding(
-              padding: const EdgeInsets.all(Spacing.small),
-              child: Overline(label),
-            ),
-            for (final item in _books)
-              if (item.testament == testament)
-                SizedBox(height: _rowHeight, child: _bookTile(item)),
-          ],
-        ],
-      ),
-      child: book == null
-          ? const SizedBox.shrink()
-          : GridView.extent(
-              maxCrossAxisExtent: 84,
-              mainAxisSpacing: Spacing.small,
-              crossAxisSpacing: Spacing.small,
-              childAspectRatio: 1.3,
-              children: [
-                for (var number = 1; number <= book.chapterCount; number++)
-                  _chapterButton(book, number),
-              ],
-            ),
-    );
-  }
-
-  Widget _bookTile(BibleBook book) {
-    final isSelected = book == _book;
-    return ListTile(
-      key: ValueKey('book-${book.id}'),
-      dense: true,
-      selected: isSelected,
-      selectedColor: context.palette.onAccent,
-      selectedTileColor: context.palette.accent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      ),
-      title: Text(book.name, style: const TextStyle(fontSize: 15)),
-      onTap: () => setState(() => _book = book),
-    );
-  }
-
-  Widget _chapterButton(BibleBook book, int number) {
-    final isShown = book.id == _shown?.book.id && number == _shown?.number;
-    return Material(
-      color: isShown ? context.palette.accent : context.palette.raised,
-      borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      child: InkWell(
-        key: ValueKey('chapter-$number'),
-        borderRadius: BorderRadius.circular(Spacing.controlRadius),
-        onTap: () {
-          Navigator.of(context).pop();
-          unawaited(ref.read(bibleProvider.notifier).openChapter(book, number));
-        },
-        child: Center(
-          child: Text(
-            '$number',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: isShown ? context.palette.onAccent : context.palette.text,
-            ),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _write,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _write,
+      },
+      child: FocusScope(
+        autofocus: true,
+        child: PickerDialog(
+          title: book?.name ?? 'Libros',
+          side: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.large,
+                  Spacing.large,
+                  Spacing.large,
+                  Spacing.medium,
+                ),
+                child: TextField(
+                  key: const ValueKey('book-search'),
+                  controller: _text,
+                  focusNode: _searchFocus,
+                  autofocus: true,
+                  onChanged: _filter,
+                  onEditingComplete: _openSearched,
+                  decoration: InputDecoration(
+                    prefixIcon: const LineIcon(LineIcons.search, size: 20),
+                    hintText: 'Buscar libro',
+                    suffixText: '⌘ K',
+                    errorText: _problem,
+                    errorMaxLines: 2,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: BookList(
+                  books: _search.books,
+                  selected: book,
+                  isFiltered: _isFiltered,
+                  controller: _scroll,
+                  onSelect: _select,
+                ),
+              ),
+            ],
           ),
+          child: book == null
+              ? const SizedBox.shrink()
+              : ChapterGrid(
+                  book: book,
+                  shownNumber: book.id == _shown?.book.id
+                      ? _shown?.number
+                      : null,
+                  onOpen: (number) => _open(book, number),
+                ),
         ),
       ),
     );
   }
+
+  void _write() {
+    _searchFocus.requestFocus();
+    _text.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _text.text.length,
+    );
+  }
+
+  void _filter(String text) {
+    final search = BookSearch.of(text, _books);
+    final isFiltered = text.trim().isNotEmpty;
+    final book = isFiltered ? search.books.firstOrNull : _initialBook;
+    setState(() {
+      _search = search;
+      _isFiltered = isFiltered;
+      _book = book;
+      _problem = search.books.isEmpty ? 'No encuentro ese libro.' : null;
+    });
+    _scrollTo(isFiltered ? 0 : _offsetOf(book));
+  }
+
+  void _select(BibleBook book) => setState(() {
+    _book = book;
+    _problem = null;
+  });
+
+  void _openSearched() {
+    final book = _book;
+    if (book == null) return;
+    final reference = _search.referenceTo(book);
+    if (reference != null) {
+      _open(book, reference.chapter, verse: reference.verse);
+      return;
+    }
+    setState(
+      () => _problem = book.chapterCount == 1
+          ? '${book.name} tiene 1 capítulo.'
+          : '${book.name} tiene ${book.chapterCount} capítulos.',
+    );
+  }
+
+  void _open(BibleBook book, int chapter, {int? verse}) {
+    Navigator.of(context).pop();
+    unawaited(
+      ref.read(bibleProvider.notifier).openChapter(book, chapter, verse: verse),
+    );
+  }
+
+  void _scrollTo(double offset) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        _scroll.jumpTo(min(offset, _scroll.position.maxScrollExtent));
+      });
 }

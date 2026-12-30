@@ -50,7 +50,17 @@ class BibleLibrary extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () => showBookPicker(context),
                   icon: const LineIcon(LineIcons.book, size: 18),
-                  label: Text(state.chapter?.title ?? 'Libros y capítulos'),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: Spacing.small,
+                    children: [
+                      Text(state.chapter?.title ?? 'Libros y capítulos'),
+                      Text(
+                        '⌘ L',
+                        style: TextStyle(color: context.palette.mutedText),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

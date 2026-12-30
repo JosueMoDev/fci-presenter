@@ -1,6 +1,6 @@
 # 014 - Botones de la ventana
 
-Estado: **aprobada el 2026-12-29, implementada, pendiente de probar en la app real**
+Estado: **terminada, probada en la app real el 2026-12-29**
 
 ## Problema
 

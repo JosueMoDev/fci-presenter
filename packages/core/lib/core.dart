@@ -13,6 +13,7 @@ export 'src/bible/domain/bible_failure.dart';
 export 'src/bible/domain/bible_matches.dart';
 export 'src/bible/domain/bible_reference.dart';
 export 'src/bible/domain/bible_version.dart';
+export 'src/bible/domain/book_search.dart';
 export 'src/bible/domain/spanish_books.dart';
 export 'src/bible/domain/verse_id.dart';
 export 'src/bible/domain/verse_reference.dart';
