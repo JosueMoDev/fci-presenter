@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
@@ -29,7 +31,7 @@ class ServicePlanActions extends ConsumerWidget {
           if (service.plan.canRecover)
             TextButton.icon(
               onPressed: ref.read(servicePlanProvider.notifier).recover,
-              icon: const Icon(Icons.history),
+              icon: const LineIcon(LineIcons.history),
               label: const Text('Recuperar el anterior'),
             ),
           OutlinedButton.icon(
@@ -41,7 +43,7 @@ class ServicePlanActions extends ConsumerWidget {
                     announcementCount: announcements.length,
                   )
                 : null,
-            icon: const Icon(Icons.done_all),
+            icon: const LineIcon(LineIcons.doneAll),
             label: const Text('Finalizar servicio'),
           ),
         ],

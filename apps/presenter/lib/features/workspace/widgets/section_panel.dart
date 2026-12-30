@@ -8,6 +8,7 @@ import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/content_panel.dart';
 import 'package:presenter/features/projection/widgets/outputs_panel.dart';
 import 'package:presenter/features/service_plan/widgets/service_plan_panel.dart';
+import 'package:presenter/features/settings/widgets/settings_panel.dart';
 import 'package:presenter/features/songs/song_library.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
 
@@ -33,6 +34,7 @@ class SectionPanel extends ConsumerWidget {
               ),
               LibrarySection.service => const ServicePlanPanel(),
               LibrarySection.outputs => const OutputsPanel(),
+              LibrarySection.settings => const SettingsPanel(),
             },
     );
   }

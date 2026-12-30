@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/library/library_query_notifier.dart';
 import 'package:presenter/features/library/library_search_field.dart';
@@ -53,7 +55,7 @@ class ContentLibrary extends ConsumerWidget {
         padding: const EdgeInsets.all(Spacing.medium),
         child: OutlinedButton.icon(
           onPressed: onCreate,
-          icon: const Icon(Icons.add),
+          icon: const LineIcon(LineIcons.add),
           label: Text(createLabel),
         ),
       ),

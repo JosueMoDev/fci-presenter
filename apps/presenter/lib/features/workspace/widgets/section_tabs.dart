@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
@@ -8,6 +9,8 @@ import 'package:presenter/features/workspace/workspace_notifier.dart';
 
 class SectionTabs extends ConsumerWidget {
   const new({super.key});
+
+  static const double _minWidthWithIcons = 900;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,18 +24,22 @@ class SectionTabs extends ConsumerWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
-        children: [
-          for (final section in LibrarySection.values)
-            Flexible(
-              child: _Tab(
-                section: section,
-                isSelected: section == current,
-                count: section == LibrarySection.service ? serviceCount : 0,
-                onTap: () => _show(ref, section, isCurrent: section == current),
+      child: LayoutBuilder(
+        builder: (_, constraints) => Row(
+          children: [
+            for (final section in LibrarySection.values)
+              Flexible(
+                child: _Tab(
+                  section: section,
+                  isSelected: section == current,
+                  hasIcon: constraints.maxWidth >= _minWidthWithIcons,
+                  count: section == LibrarySection.service ? serviceCount : 0,
+                  onTap: () =>
+                      _show(ref, section, isCurrent: section == current),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -51,12 +58,14 @@ class _Tab extends StatelessWidget {
   new({
     required this.section,
     required this.isSelected,
+    required this.hasIcon,
     required this.count,
     required this.onTap,
   }) : super(key: ValueKey('section-${section.name}'));
 
   final LibrarySection section;
   final bool isSelected;
+  final bool hasIcon;
   final int count;
   final VoidCallback onTap;
 
@@ -79,7 +88,7 @@ class _Tab extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: Spacing.small,
           children: [
-            Icon(section.icon, size: 20, color: color),
+            if (hasIcon) LineIcon(section.icon, size: 20, color: color),
             Flexible(
               child: Text(
                 section.label,

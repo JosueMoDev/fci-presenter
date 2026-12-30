@@ -1,10 +1,11 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
+import 'package:presenter/features/settings/settings_notifier.dart';
 
-class FakeBible implements BibleProvider, BibleSettingsStore {
+class FakeBible implements BibleProvider, SettingsStore {
   new({
-    this.settings = const BibleSettings(),
+    this.settings = const AppSettings(),
     this.available = const [version, other],
   });
 
@@ -38,18 +39,19 @@ class FakeBible implements BibleProvider, BibleSettingsStore {
     testament: Testament.newer,
     chapterCount: 21,
   );
-  static const ready = BibleSettings(versionId: '7');
+  static const ready = AppSettings(defaultVersionId: '7');
 
   final List<BibleVersion> available;
-  BibleSettings settings;
+  AppSettings settings;
   BibleFailure? failure;
+  bool failsToSaveSettings = false;
   final damaged = <String>{};
   final omittedVerses = <String, Set<int>>{};
   final versionsWithoutGroups = <String>{};
 
   List<Override> get overrides => [
     bibleSourceProvider.overrideWithValue(this),
-    bibleSettingsStoreProvider.overrideWithValue(this),
+    settingsStoreProvider.overrideWithValue(this),
   ];
 
   static BibleChapter chapterOf(
@@ -137,8 +139,11 @@ class FakeBible implements BibleProvider, BibleSettingsStore {
   }
 
   @override
-  Future<BibleSettings> load() async => settings;
+  Future<AppSettings> load() async => settings;
 
   @override
-  Future<void> save(BibleSettings settings) async => this.settings = settings;
+  Future<void> save(AppSettings settings) async {
+    if (failsToSaveSettings) throw const FormatException('full');
+    this.settings = settings;
+  }
 }

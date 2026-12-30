@@ -6,7 +6,7 @@ Distribución en escritorio:
 
 | Zona | Contenido |
 |---|---|
-| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos) y Pantallas |
+| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos), Pantallas y Ajustes |
 | Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Pantalla negra, Solo fondo, Anterior y Siguiente, y el fondo de proyección. Siempre visible |
 | Derecha, 60 % | Contenido de la pestaña elegida |
 
@@ -16,6 +16,7 @@ Contenido de cada pestaña:
 - **Biblia:** el buscador, los libros y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** secciones fijas de Bienvenida, Música, Versículos y Anuncios. Abrir, reordenar arrastrando dentro de cada sección, quitar, finalizar y recuperar el anterior.
 - **Pantallas:** las pantallas externas detectadas.
+- **Ajustes:** la versión de la Biblia por defecto y el tema de proyección, con un ejemplo. Nada cambia ni se guarda hasta pulsar Aplicar.
 
 Reglas:
 
@@ -27,7 +28,7 @@ Reglas:
 - El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están en una franja fija encima del capítulo y nunca tapan el texto.
 - El color de acento es morado.
 - Tema oscuro, superficies planas, esquinas redondeadas y un solo color de acento.
-- Colores, íconos e identidad propios.
+- Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.
 - En ventanas angostas la vista previa va arriba y el contenido abajo. El diseño para tablet y teléfono está pendiente.
 - La interfaz está en español.

@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -23,26 +25,26 @@ class ProjectionControls extends ConsumerWidget {
           projection,
           mode: ProjectionMode.black,
           currentMode: mode,
-          icon: Icons.crop_square,
+          icon: LineIcons.square,
           label: 'Pantalla negra',
         ),
         _modeButton(
           projection,
           mode: ProjectionMode.textHidden,
           currentMode: mode,
-          icon: Icons.image_outlined,
+          icon: LineIcons.image,
           label: 'Solo fondo',
           shortcut: 'T',
         ),
         IconButton(
           tooltip: 'Anterior',
           onPressed: projection.previous,
-          icon: const Icon(Icons.keyboard_arrow_up),
+          icon: const LineIcon(LineIcons.up),
         ),
         IconButton(
           tooltip: 'Siguiente',
           onPressed: projection.next,
-          icon: const Icon(Icons.keyboard_arrow_down),
+          icon: const LineIcon(LineIcons.down),
         ),
         if (pendingNumber != null)
           Text(
@@ -57,7 +59,7 @@ class ProjectionControls extends ConsumerWidget {
     ProjectionNotifier projection, {
     required ProjectionMode mode,
     required ProjectionMode currentMode,
-    required IconData icon,
+    required LineIcons icon,
     required String label,
     String? shortcut,
   }) {
@@ -68,7 +70,7 @@ class ProjectionControls extends ConsumerWidget {
         side: BorderSide(color: isActive ? AppColors.accent : AppColors.border),
       ),
       onPressed: () => projection.toggleMode(mode),
-      icon: Icon(icon),
+      icon: LineIcon(icon),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: Spacing.small,

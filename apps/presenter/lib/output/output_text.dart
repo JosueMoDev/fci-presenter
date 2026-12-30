@@ -4,9 +4,14 @@ import 'package:presenter/design_system/output_style.dart';
 import 'package:presenter/output/output_text_sizes.dart';
 
 class OutputText extends StatelessWidget {
-  const new({required this.fragment, super.key});
+  const new({
+    required this.fragment,
+    this.theme = const ProjectionTheme(),
+    super.key,
+  });
 
   final Fragment fragment;
+  final ProjectionTheme theme;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -29,23 +34,32 @@ class OutputText extends StatelessWidget {
       reference: reference,
       area: margin.deflateSize(screen),
       screenHeight: screen.height,
+      theme: theme,
     );
 
     return Padding(
       padding: margin,
       child: Column(
+        textDirection: TextDirection.ltr,
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: switch (theme.placement) {
+          TextPlacement.center => CrossAxisAlignment.center,
+          TextPlacement.left => CrossAxisAlignment.start,
+        },
         children: [
           _line(fragment.text, sizes.text),
-          if (reference.isNotEmpty) _line(reference, sizes.reference),
+          if (reference.isNotEmpty) ...[
+            SizedBox(height: screen.height * OutputStyle.referenceGapFactor),
+            _line(reference, sizes.reference),
+          ],
         ],
       ),
     );
   }
 
   Widget _line(String text, double fontSize) => RichText(
-    text: TextSpan(text: text, style: OutputStyle.text(fontSize)),
-    textAlign: TextAlign.center,
+    text: TextSpan(text: text, style: OutputStyle.text(fontSize, theme)),
+    textAlign: OutputStyle.alignOf(theme.placement),
     textDirection: TextDirection.ltr,
   );
 }

@@ -38,7 +38,8 @@ apps/presenter/lib/
     important_dates/
     startup/               Carga inicial y pantalla de la llama
     workspace/             Pestañas y contenido abierto en cada una
-    themes/
+    settings/              Versión por defecto y tema de proyección
+    themes/                Fondo de proyección
       <feature>_screen.dart
       <feature>_notifier.dart
       widgets/
@@ -51,7 +52,7 @@ packages/core/lib/src/
   bible/
   service_plan/
   important_dates/
-  themes/
+  settings/
     domain/                Entidades, valores y reglas
     application/           Casos de uso
     ports/                 Interfaces
@@ -99,7 +100,7 @@ Son los contratos entre el back y el exterior. `core` los define y nadie más lo
 | `AnnouncementRepository` | Guardar y listar anuncios | Drift |
 | `ServicePlanRepository` | Guardar y listar órdenes de culto | Drift |
 | `ImportantDateRepository` | Guardar fechas y obtener las próximas | Drift |
-| `ThemeRepository` | Guardar temas y fondos | Drift |
+| `SettingsStore` | Guardar los ajustes: versión por defecto y tema | Drift |
 | `BibleProvider` | Versiones, libros, capítulos y búsqueda | Archivos JSON locales |
 | `MediaStore` | Importar imágenes y entregar su copia ajustada | Sistema de archivos |
 | `SessionStore` | Guardar y recuperar lo que estaba en vivo | Drift |

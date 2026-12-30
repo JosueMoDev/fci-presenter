@@ -9,6 +9,10 @@ abstract final class AppTheme {
 
   static final ThemeData dark = ThemeData(
     scaffoldBackgroundColor: AppColors.background,
+    textTheme: const TextTheme(
+      titleMedium: TextStyle(fontWeight: FontWeight.w400),
+      labelLarge: TextStyle(fontWeight: FontWeight.w400),
+    ),
     dividerTheme: const DividerThemeData(
       color: AppColors.border,
       space: 1,

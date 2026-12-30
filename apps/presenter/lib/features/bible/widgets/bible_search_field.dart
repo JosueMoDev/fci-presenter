@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/bible/bible_matches_provider.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/library/library_query_notifier.dart';
@@ -42,7 +44,7 @@ class _BibleSearchFieldState extends ConsumerState<BibleSearchField> {
       onEditingComplete: _open,
       onTapOutside: (_) => widget.focusNode.unfocus(),
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.search, size: 20),
+        prefixIcon: const LineIcon(LineIcons.search, size: 20),
         hintText: 'Juan 3 16 o palabras',
         suffixText: '⌘ K',
         errorText: _isUnknown

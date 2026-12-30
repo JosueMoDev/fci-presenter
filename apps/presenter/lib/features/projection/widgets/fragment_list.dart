@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -62,7 +64,7 @@ class _FragmentTile extends StatelessWidget {
     leading: Text('$number'),
     title: Text(text),
     trailing: isLive
-        ? const Icon(Icons.sensors, color: AppColors.accent)
+        ? const LineIcon(LineIcons.live, color: AppColors.accent)
         : null,
     onTap: onTap,
   );

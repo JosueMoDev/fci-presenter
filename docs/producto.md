@@ -65,7 +65,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Buscar por referencia, con abreviaturas y formatos comunes: `jn 3 16`, `Juan 3:16`, `1 co 13`.
 - Buscar por palabras, con la frase exacta primero.
 - Reina-Valera es la versión habitual. También NVI, NTV y las demás que estén disponibles.
-- Abrir siempre en Génesis 1, en la RVR1960.
+- Abrir siempre en Génesis 1, en la versión por defecto. Al inicio es la RVR1960 y se cambia en Ajustes.
 - Cambiar de versión sin perder el pasaje. Si el versículo en vivo es del capítulo abierto, también cambia en pantalla.
 - Al abrir una referencia, mostrar el capítulo completo y ubicarse en el versículo buscado, sin proyectarlo.
 - Proyectar un versículo al hacer clic en él. Siempre uno a la vez, nunca varios juntos.
@@ -76,7 +76,8 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 - Degradados y colores sólidos, dibujados por la app. Son la opción predeterminada.
 - Imágenes propias del usuario.
-- Un tema reúne fondo, tipografía, color, alineación y contraste, y se asigna por módulo o por elemento.
+- Un solo tema para toda la proyección: letra, grosor, tamaño máximo, color, alineación y sombra. Se prueba en Ajustes y se proyecta al aplicarlo.
+- Más adelante, temas distintos por módulo o por elemento.
 
 ## Mi servicio
 

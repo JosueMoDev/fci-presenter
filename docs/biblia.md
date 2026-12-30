@@ -4,7 +4,7 @@ La Biblia funciona sin internet. `LocalBibleProvider` implementa el puerto `Bibl
 
 - Cada archivo se registra en `local_bibles.dart` con su nombre, editorial y derechos. Solo se ofrecen las que tienen su archivo presente.
 - La Reina-Valera 1909 es de dominio público y viene en el repositorio.
-- La app siempre empieza en Génesis 1 de la RVR1960. Si no está o no se puede leer, usa la primera que funcione. La versión por defecto se podrá elegir en los ajustes.
+- La app siempre empieza en Génesis 1, en la versión por defecto de los Ajustes. Mientras no se elija ninguna es la RVR1960. Si no está o no se puede leer, usa la siguiente que funcione.
 - En pantalla, cada versículo lleva su cita y la versión corta: `Juan 3:16 · RVR1960`. Los derechos de la versión se muestran al final del capítulo, en el panel.
 - Cambiar de versión actualiza el versículo en vivo solo si es del capítulo abierto.
 - El texto bíblico nunca se altera, resume ni corrige.

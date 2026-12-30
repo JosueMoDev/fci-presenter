@@ -1,14 +1,15 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/line_icons.dart';
 
 enum LibrarySection {
-  songs('Música', Icons.music_note_outlined),
-  bible('Biblia', Icons.menu_book_outlined),
-  announcements('Anuncios', Icons.campaign_outlined),
-  service('Mi servicio', Icons.checklist_outlined),
-  outputs('Pantallas', Icons.desktop_windows_outlined);
+  songs('Música', LineIcons.music),
+  bible('Biblia', LineIcons.book),
+  announcements('Anuncios', LineIcons.megaphone),
+  service('Mi servicio', LineIcons.checklist),
+  outputs('Pantallas', LineIcons.screen),
+  settings('Ajustes', LineIcons.sliders);
 
   new(this.label, this.icon);
 
   final String label;
-  final IconData icon;
+  final LineIcons icon;
 }

@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_failure_text.dart';
@@ -42,12 +44,12 @@ class BibleLibrary extends ConsumerWidget {
                 if (canReturn)
                   OutlinedButton.icon(
                     onPressed: ref.read(openContentProvider.notifier).close,
-                    icon: const Icon(Icons.chevron_left, size: 18),
+                    icon: const LineIcon(LineIcons.left, size: 18),
                     label: const Text('Resultados'),
                   ),
                 OutlinedButton.icon(
                   onPressed: () => showBookPicker(context),
-                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  icon: const LineIcon(LineIcons.book, size: 18),
                   label: Text(state.chapter?.title ?? 'Libros y capítulos'),
                 ),
               ],

@@ -1,20 +1,62 @@
+import 'package:core/core.dart';
 import 'package:flutter/painting.dart';
+import 'package:presenter/design_system/reading_style.dart';
 
 abstract final class OutputStyle {
   static const double marginFactor = 0.05;
   static const double maxLineHeightFactor = 0.15;
   static const double maxReferenceLineHeightFactor = 0.05;
+  static const double referenceGapFactor = 0.03;
   static const double referenceToTextRatio = 0.6;
   static const double lineHeight = 1.2;
 
+  static const double _shadowOffsetFactor = 0.04;
+  static const double _shadowBlurFactor = 0.12;
+
   static const black = Color(0xFF000000);
 
-  static TextStyle text(double fontSize) => TextStyle(
+  static TextStyle text(
+    double fontSize, [
+    ProjectionTheme theme = const ProjectionTheme(),
+  ]) => TextStyle(
     inherit: false,
-    color: const Color(0xFFFFFFFF),
+    color: colorOf(theme.tone),
     fontSize: fontSize,
-    fontWeight: FontWeight.w600,
+    fontFamily: theme.family == TextFamily.serif ? ReadingStyle.family : null,
+    fontFamilyFallback: theme.family == TextFamily.serif
+        ? ReadingStyle.fallback
+        : null,
+    fontWeight: switch (theme.thickness) {
+      TextThickness.regular => FontWeight.w400,
+      TextThickness.bold => FontWeight.w700,
+    },
     height: lineHeight,
     textBaseline: TextBaseline.alphabetic,
+    shadows: theme.hasShadow
+        ? [
+            Shadow(
+              color: const Color(0xCC000000),
+              offset: Offset(0, fontSize * _shadowOffsetFactor),
+              blurRadius: fontSize * _shadowBlurFactor,
+            ),
+          ]
+        : null,
   );
+
+  static Color colorOf(TextTone tone) => switch (tone) {
+    TextTone.white => const Color(0xFFFFFFFF),
+    TextTone.cream => const Color(0xFFFFF1CC),
+    TextTone.yellow => const Color(0xFFFFE066),
+  };
+
+  static double scaleOf(TextScale scale) => switch (scale) {
+    TextScale.large => 1,
+    TextScale.medium => 0.8,
+    TextScale.small => 0.6,
+  };
+
+  static TextAlign alignOf(TextPlacement placement) => switch (placement) {
+    TextPlacement.center => TextAlign.center,
+    TextPlacement.left => TextAlign.left,
+  };
 }

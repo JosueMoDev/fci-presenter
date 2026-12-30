@@ -14,6 +14,7 @@ import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
 import 'package:presenter/features/projection/session_keeper.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/startup/startup_screen.dart';
 
@@ -31,7 +32,7 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
       songRepositoryProvider.overrideWithValue(library.songs),
       announcementRepositoryProvider.overrideWithValue(library.announcements),
       servicePlanRepositoryProvider.overrideWithValue(library.servicePlan),
-      bibleSettingsStoreProvider.overrideWithValue(library.bibleSettings),
+      settingsStoreProvider.overrideWithValue(library.settings),
       bibleSourceProvider.overrideWithValue(
         LocalBibleProvider(AssetBibleFiles(rootBundle)),
       ),

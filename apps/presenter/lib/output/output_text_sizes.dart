@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:core/core.dart';
 import 'package:flutter/painting.dart';
 import 'package:presenter/design_system/output_style.dart';
 
@@ -11,6 +12,7 @@ class OutputTextSizes {
     required String reference,
     required Size area,
     required double screenHeight,
+    ProjectionTheme theme = const ProjectionTheme(),
   }) {
     OutputTextSizes sizesFor(double textSize) => OutputTextSizes(
       text: textSize,
@@ -22,17 +24,24 @@ class OutputTextSizes {
       ),
     );
 
+    final gap = reference.isEmpty
+        ? 0.0
+        : screenHeight * OutputStyle.referenceGapFactor;
+
     bool fits(OutputTextSizes sizes) {
-      final textBlock = _measure(text, sizes.text, area.width);
+      final textBlock = _measure(text, sizes.text, area.width, theme);
       final referenceBlock = reference.isEmpty
           ? Size.zero
-          : _measure(reference, sizes.reference, area.width);
+          : _measure(reference, sizes.reference, area.width, theme);
       return max(textBlock.width, referenceBlock.width) <= area.width &&
-          textBlock.height + referenceBlock.height <= area.height;
+          textBlock.height + gap + referenceBlock.height <= area.height;
     }
 
     final largest = sizesFor(
-      screenHeight * OutputStyle.maxLineHeightFactor / OutputStyle.lineHeight,
+      screenHeight *
+          OutputStyle.maxLineHeightFactor *
+          OutputStyle.scaleOf(theme.scale) /
+          OutputStyle.lineHeight,
     );
     if (fits(largest)) return largest;
 
@@ -54,10 +63,15 @@ class OutputTextSizes {
   final double text;
   final double reference;
 
-  static Size _measure(String text, double fontSize, double maxWidth) {
+  static Size _measure(
+    String text,
+    double fontSize,
+    double maxWidth,
+    ProjectionTheme theme,
+  ) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: OutputStyle.text(fontSize)),
-      textAlign: TextAlign.center,
+      text: TextSpan(text: text, style: OutputStyle.text(fontSize, theme)),
+      textAlign: OutputStyle.alignOf(theme.placement),
       textDirection: TextDirection.ltr,
     )..layout();
     final longestWordWidth = painter.minIntrinsicWidth;

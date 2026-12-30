@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:infrastructure/infrastructure.dart';
+import 'package:infrastructure/src/database/library_database.dart';
 import 'package:test/test.dart';
 
 const _song = Song(id: 'song', title: 'Canta', lyrics: 'Uno\n\nDos');
@@ -181,13 +182,43 @@ void main() {
     expect(plan.itemsIn(ServiceSection.verses).single.content, verse);
   });
 
-  test('keeps the Bible settings apart from the session', () async {
-    const settings = BibleSettings(versionId: '7');
-    await storage.bibleSettings.save(settings);
+  test('CA-11 keeps the settings apart from the session', () async {
+    expect(await storage.settings.load(), const AppSettings());
+    const settings = AppSettings(
+      defaultVersionId: '7',
+      theme: ProjectionTheme(tone: TextTone.cream),
+    );
+    await storage.settings.save(settings);
+    await storage.servicePlan.finish();
 
-    expect(await storage.bibleSettings.load(), settings);
+    expect(await storage.settings.load(), settings);
     expect(await storage.session.load(), isNull);
   });
+
+  for (final (criterion, id, data, matcher) in [
+    (
+      'CA-04 the last used version is not a choice',
+      2,
+      '{"versionId":"NTV"}',
+      completion(const AppSettings()),
+    ),
+    ('CA-12 damaged settings are reported', 3, '[]', throwsFormatException),
+  ]) {
+    test(criterion, () async {
+      final folder = await Directory.systemTemp.createTemp('settings');
+      addTearDown(() => folder.delete(recursive: true));
+      final path = '${folder.path}/library.sqlite';
+      final database = LibraryDatabase(NativeDatabase(File(path)));
+      await database
+          .into(database.sessionRows)
+          .insert(SessionRow(id: id, data: data));
+      await database.close();
+      final reopened = LibraryStorage.inFile(path);
+      addTearDown(reopened.close);
+
+      await expectLater(reopened.settings.load(), matcher);
+    });
+  }
 
   test('keeps the last session', () async {
     expect(await storage.session.load(), isNull);

@@ -1,0 +1,40 @@
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final Provider<SettingsStore> settingsStoreProvider = Provider(
+  (_) => throw UnimplementedError('SettingsStore'),
+);
+
+final NotifierProvider<SettingsNotifier, AppSettings> settingsProvider =
+    NotifierProvider(SettingsNotifier.new);
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  late Future<void> _ready;
+
+  Future<void> get ready => _ready;
+
+  @override
+  AppSettings build() {
+    _ready = Future.microtask(_load);
+    return const AppSettings();
+  }
+
+  Future<void> _load() async {
+    try {
+      final saved = await ref.read(settingsStoreProvider).load();
+      if (ref.mounted && state == const AppSettings()) state = saved;
+    } on Exception {
+      return;
+    }
+  }
+
+  Future<bool> apply(AppSettings settings) async {
+    state = settings;
+    try {
+      await ref.read(settingsStoreProvider).save(settings);
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+}

@@ -7,6 +7,7 @@ import 'package:presenter/features/bible/bible_state.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
 
 final NotifierProvider<BibleNotifier, BibleState> bibleProvider =
@@ -42,6 +43,13 @@ class BibleNotifier extends Notifier<BibleState> {
         ref.read(openContentProvider)?.origin.module == BibleChapter.module;
     final isOpen = await _reopen(version);
     return !isOpen || !isReading || _refreshLive();
+  }
+
+  Future<void> readIn(String versionId) async {
+    final version = state.versions
+        .where((version) => version.id == versionId)
+        .firstOrNull;
+    if (version != null) await _reopen(version, LibrarySection.bible);
   }
 
   Future<void> openChapter(BibleBook book, int number, {int? verse}) =>
@@ -132,6 +140,8 @@ class BibleNotifier extends Notifier<BibleState> {
 
   Future<void> _start() async {
     final request = _begin();
+    await ref.read(settingsProvider.notifier).ready;
+    if (!_isCurrent(request)) return;
     final versions = await _wait(_source.versions(), request);
     if (versions == null) return;
     state = state.loaded(versions);
@@ -144,10 +154,17 @@ class BibleNotifier extends Notifier<BibleState> {
     }
   }
 
-  List<BibleVersion> _defaultFirst(List<BibleVersion> versions) => [
-    ...versions.where((version) => version.id == BibleVersion.defaultId),
-    ...versions.where((version) => version.id != BibleVersion.defaultId),
-  ];
+  List<BibleVersion> _defaultFirst(List<BibleVersion> versions) {
+    final preferred = {
+      ref.read(settingsProvider).versionId,
+      BibleVersion.defaultId,
+    };
+    return [
+      for (final id in preferred)
+        ...versions.where((version) => version.id == id),
+      ...versions.where((version) => !preferred.contains(version.id)),
+    ];
+  }
 
   Future<bool> _openFirstChapter(int request) async {
     final book = _bookWith(_firstBookId);
@@ -155,11 +172,12 @@ class BibleNotifier extends Notifier<BibleState> {
         await _loadChapter(book, 1, null, request, from: LibrarySection.bible);
   }
 
-  Future<bool> _reopen([BibleVersion? other]) async {
+  Future<bool> _reopen([BibleVersion? other, LibrarySection? section]) async {
     final version = other ?? state.version;
     if (version == null) return false;
     final request = _begin();
     final workspace = ref.read(workspaceProvider);
+    final from = section ?? workspace.section;
     if (!await _loadVersion(version, request)) return false;
     final shown = state.chapter;
     final book = shown == null ? null : _bookWith(shown.book.id);
@@ -169,8 +187,8 @@ class BibleNotifier extends Notifier<BibleState> {
       shown.number,
       state.selection,
       request,
-      from: workspace.section,
-      isReading: workspace.content?.origin.module == BibleChapter.module,
+      from: from,
+      isReading: workspace.opened[from]?.origin.module == BibleChapter.module,
     );
   }
 

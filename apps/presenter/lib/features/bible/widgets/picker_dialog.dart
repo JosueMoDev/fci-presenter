@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 
 class PickerDialog extends StatelessWidget {
@@ -48,7 +50,7 @@ class PickerDialog extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: 'Cerrar',
-                        icon: const Icon(Icons.close),
+                        icon: const LineIcon(LineIcons.close),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],

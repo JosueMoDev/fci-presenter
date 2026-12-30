@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -22,7 +24,7 @@ class BackgroundPicker extends ConsumerWidget {
           runSpacing: Spacing.small,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Icon(Icons.image_outlined, color: AppColors.mutedText),
+            const LineIcon(LineIcons.image, color: AppColors.mutedText),
             const Text('Fondo de proyección'),
             const SizedBox(width: Spacing.medium),
             for (final style in OutputBackgroundStyle.values)
@@ -45,7 +47,7 @@ class BackgroundPicker extends ConsumerWidget {
                       ),
                     ),
                     child: style == selected
-                        ? const Icon(Icons.check, size: 18)
+                        ? const LineIcon(LineIcons.check, size: 18)
                         : null,
                   ),
                 ),

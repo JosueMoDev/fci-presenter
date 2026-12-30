@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
 import 'package:presenter/design_system/line_count_label.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -66,13 +68,13 @@ class ServiceItemTile extends ConsumerWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Usar como bienvenida',
-                  icon: const Icon(Icons.waving_hand_outlined, size: 18),
+                  icon: const LineIcon(LineIcons.hand, size: 18),
                   onPressed: () => service.useAsWelcome(index),
                 ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Quitar del servicio',
-                icon: const Icon(Icons.close, size: 18),
+                icon: const LineIcon(LineIcons.close, size: 18),
                 onPressed: () => service.removeAt(item.section, index),
               ),
             ],
@@ -124,8 +126,8 @@ class ServiceItemTile extends ConsumerWidget {
 
   Widget? _leading({required bool isLive}) {
     if (isLive) {
-      return const Icon(Icons.sensors, size: 20, color: AppColors.accent);
+      return const LineIcon(LineIcons.live, size: 20, color: AppColors.accent);
     }
-    return canMove ? const Icon(Icons.drag_indicator, size: 20) : null;
+    return canMove ? const LineIcon(LineIcons.drag, size: 20) : null;
   }
 }

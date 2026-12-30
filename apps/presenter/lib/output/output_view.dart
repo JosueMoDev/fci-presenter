@@ -9,11 +9,13 @@ class OutputView extends StatelessWidget {
   const new({
     required this.state,
     this.background = OutputBackgroundStyle.purple,
+    this.theme = const ProjectionTheme(),
     super.key,
   });
 
   final ProjectionState state;
   final OutputBackgroundStyle background;
+  final ProjectionTheme theme;
 
   @override
   Widget build(BuildContext context) => switch (state.mode) {
@@ -28,7 +30,7 @@ class OutputView extends StatelessWidget {
       children: [
         OutputBackground(style: background),
         if (state.liveFragment case final fragment?)
-          OutputText(fragment: fragment),
+          OutputText(fragment: fragment, theme: theme),
       ],
     ),
   };

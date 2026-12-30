@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:presenter/design_system/app_colors.dart';
 import 'package:presenter/design_system/flame_paths.dart';
+import 'package:presenter/design_system/svg_path.dart';
 
 class LoadingFlame extends StatelessWidget {
   const new({required this.progress, super.key});
@@ -21,7 +22,7 @@ class _FlamePainter extends CustomPainter {
 
   static const _viewBox = Rect.fromLTWH(-8, 2, 88, 88);
   static final Path _flame = flamePaths
-      .map(_pathFrom)
+      .map(pathFromSvg)
       .fold(Path(), (flame, part) => flame..addPath(part, Offset.zero));
 
   final double progress;
@@ -45,30 +46,4 @@ class _FlamePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FlamePainter old) => old.progress != progress;
-
-  static Path _pathFrom(String data) {
-    final path = Path();
-    for (final command in RegExp('([MCZ])([^MCZ]*)').allMatches(data)) {
-      final points = [
-        for (final number in RegExp(r'-?[\d.]+').allMatches(command[2] ?? ''))
-          double.parse(number[0] ?? ''),
-      ];
-      switch (command[1]) {
-        case 'M':
-          path.moveTo(points[0], points[1]);
-        case 'C':
-          path.cubicTo(
-            points[0],
-            points[1],
-            points[2],
-            points[3],
-            points[4],
-            points[5],
-          );
-        case 'Z':
-          path.close();
-      }
-    }
-    return path;
-  }
 }

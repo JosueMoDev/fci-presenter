@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/editor/delete_content.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
@@ -19,7 +21,7 @@ class LibraryTile extends ConsumerWidget {
   });
 
   final ProjectableContent content;
-  final IconData icon;
+  final LineIcons icon;
   final String subtitle;
   final String quickTooltip;
   final Fragment? quickFragment;
@@ -43,7 +45,7 @@ class LibraryTile extends ConsumerWidget {
       selected: isLive,
       selectedColor: AppColors.text,
       selectedTileColor: AppColors.accentSurface,
-      leading: Icon(icon, color: AppColors.accent),
+      leading: LineIcon(icon, color: AppColors.accent),
       title: Text(content.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: Row(
@@ -53,7 +55,7 @@ class LibraryTile extends ConsumerWidget {
             IconButton(
               visualDensity: VisualDensity.compact,
               tooltip: quickTooltip,
-              icon: const Icon(Icons.sensors, size: 20),
+              icon: const LineIcon(LineIcons.live, size: 20),
               onPressed: () {
                 ref.read(openContentProvider.notifier).open(content);
                 ref
@@ -65,13 +67,13 @@ class LibraryTile extends ConsumerWidget {
             visualDensity: VisualDensity.compact,
             tooltip: 'Borrar',
             color: AppColors.mutedText,
-            icon: const Icon(Icons.delete_outline, size: 20),
+            icon: const LineIcon(LineIcons.trash, size: 20),
             onPressed: () => confirmAndDelete(context, content),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: 'Agregar al servicio',
-            icon: const Icon(Icons.add, size: 20),
+            icon: const LineIcon(LineIcons.add, size: 20),
             onPressed: () =>
                 ref.read(servicePlanProvider.notifier).add(content),
           ),

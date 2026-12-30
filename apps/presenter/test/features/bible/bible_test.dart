@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/bible/bible_state.dart';
 import 'package:presenter/features/bible/widgets/chapter_reader.dart';
 import 'package:presenter/features/bible/widgets/chapter_text.dart';
@@ -205,7 +206,7 @@ void main() {
     await goBack(tester);
     final item = find.byKey(const ValueKey('plan-verses-0'));
     expect(
-      find.descendant(of: item, matching: find.byIcon(Icons.sensors)),
+      find.descendant(of: item, matching: lineIcon(LineIcons.live)),
       findsOneWidget,
     );
   });
@@ -351,7 +352,6 @@ void main() {
 
   group('What the Bible shows first', () {
     testWidgets('CA-01 Genesis 1, projecting nothing', (tester) async {
-      bible.settings = const BibleSettings(versionId: '8');
       await openBible(tester);
 
       expect(chapterTitle('Génesis 1'), findsOneWidget);

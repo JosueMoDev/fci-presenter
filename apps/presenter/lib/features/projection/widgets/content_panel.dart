@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/line_count_label.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -30,7 +32,7 @@ class ContentPanel extends ConsumerWidget {
             children: [
               OutlinedButton.icon(
                 onPressed: ref.read(openContentProvider.notifier).close,
-                icon: const Icon(Icons.chevron_left, size: 18),
+                icon: const LineIcon(LineIcons.left, size: 18),
                 label: const Text('Volver'),
               ),
               Expanded(child: _heading(context, isChapter: chapter != null)),

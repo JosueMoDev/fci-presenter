@@ -12,7 +12,8 @@
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
 | `BibleVersion` | Viene de los archivos JSON de la app. No está en la base |
 | `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
-| `Theme` | Fondo, tipografía y composición |
+| `AppSettings` | Versión de la Biblia por defecto y `ProjectionTheme`. Se guarda aparte de la sesión |
+| `ProjectionTheme` | Letra, grosor, tamaño máximo, color, alineación y sombra. El fondo va en la sesión |
 
 - Los nombres de artistas, géneros y temas se guardan con cada canción, en una sola tabla.
 - La base está en la carpeta de datos de la app de cada sistema, en `FCI Presenter/library.sqlite`.

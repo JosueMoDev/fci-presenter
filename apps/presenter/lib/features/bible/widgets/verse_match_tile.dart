@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 
@@ -31,7 +33,7 @@ class VerseMatchTile extends ConsumerWidget {
       trailing: IconButton(
         visualDensity: VisualDensity.compact,
         tooltip: 'Proyectar este versículo',
-        icon: const Icon(Icons.sensors, size: 20),
+        icon: const LineIcon(LineIcons.live, size: 20),
         onPressed: () => unawaited(bible.projectMatch(match)),
       ),
       onTap: () => unawaited(bible.openMatch(match)),

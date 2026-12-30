@@ -11,6 +11,7 @@ import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/projection/widgets/output_previews.dart';
 import 'package:presenter/features/projection/widgets/projection_controls.dart';
+import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 
 class LivePanel extends ConsumerWidget {
@@ -58,6 +59,9 @@ class LivePanel extends ConsumerWidget {
                       state: projection,
                       outputs: previewed,
                       background: ref.watch(outputBackgroundProvider),
+                      theme: ref.watch(
+                        settingsProvider.select((settings) => settings.theme),
+                      ),
                     ),
                   ),
                 ),

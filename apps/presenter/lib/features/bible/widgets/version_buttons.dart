@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/choice_button.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -58,16 +58,11 @@ class VersionButtons extends ConsumerWidget {
     required bool isCurrent,
   }) => Tooltip(
     message: version.title,
-    child: OutlinedButton(
+    child: ChoiceButton(
       key: ValueKey('version-${version.id}'),
-      style: isCurrent
-          ? OutlinedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.onAccent,
-            )
-          : null,
+      label: version.abbreviation,
+      isSelected: isCurrent,
       onPressed: () => unawaited(_use(context, ref, version)),
-      child: Text(version.abbreviation),
     ),
   );
 }

@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_colors.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/chapter_header.dart';
@@ -40,21 +42,21 @@ class ChapterReader extends ConsumerWidget {
       Positioned(
         left: Spacing.medium,
         bottom: Spacing.medium,
-        child: _arrow(ref, -1, 'Capítulo anterior', Icons.chevron_left),
+        child: _arrow(ref, -1, 'Capítulo anterior', LineIcons.left),
       ),
       Positioned(
         right: Spacing.medium,
         bottom: Spacing.medium,
-        child: _arrow(ref, 1, 'Capítulo siguiente', Icons.chevron_right),
+        child: _arrow(ref, 1, 'Capítulo siguiente', LineIcons.right),
       ),
     ],
   );
 
-  Widget _arrow(WidgetRef ref, int step, String tooltip, IconData icon) {
+  Widget _arrow(WidgetRef ref, int step, String tooltip, LineIcons icon) {
     final bible = ref.read(bibleProvider.notifier);
     return IconButton(
       tooltip: tooltip,
-      icon: Icon(icon),
+      icon: LineIcon(icon),
       style: IconButton.styleFrom(
         fixedSize: const Size.square(_arrowSize),
         backgroundColor: AppColors.raised,

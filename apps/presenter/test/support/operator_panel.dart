@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
+import 'package:presenter/design_system/line_icon.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -121,3 +123,7 @@ class LiveProbe extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => const SizedBox.shrink();
 }
+
+Finder lineIcon(LineIcons icon) => find.byWidgetPredicate(
+  (widget) => widget is LineIcon && widget.icon == icon,
+);

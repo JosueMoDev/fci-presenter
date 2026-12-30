@@ -94,7 +94,9 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   void _search() {
     final workspace = ref.read(workspaceProvider);
     switch (workspace.section) {
-      case LibrarySection.service || LibrarySection.outputs:
+      case LibrarySection.service ||
+          LibrarySection.outputs ||
+          LibrarySection.settings:
         return;
       case LibrarySection.songs || LibrarySection.announcements:
         if (workspace.content != null) {

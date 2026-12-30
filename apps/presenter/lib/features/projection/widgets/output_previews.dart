@@ -9,6 +9,7 @@ class OutputPreviews extends StatelessWidget {
     required this.state,
     required this.outputs,
     this.background = OutputBackgroundStyle.purple,
+    this.theme = const ProjectionTheme(),
     super.key,
   });
 
@@ -17,6 +18,7 @@ class OutputPreviews extends StatelessWidget {
   final ProjectionState state;
   final List<Output> outputs;
   final OutputBackgroundStyle background;
+  final ProjectionTheme theme;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,7 @@ class OutputPreviews extends StatelessWidget {
   Widget _preview(double aspectRatio) => Center(
     child: AspectRatio(
       aspectRatio: aspectRatio,
-      child: OutputView(state: state, background: background),
+      child: OutputView(state: state, background: background, theme: theme),
     ),
   );
 }

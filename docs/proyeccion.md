@@ -23,9 +23,9 @@ Song | BibleChapter | Announcement
 | Capítulo de la Biblia | Un versículo |
 | Anuncio | Una línea, igual que en las canciones |
 
-- `ProjectableContent`: origen, título, tema y lista de fragmentos en su orden natural.
+- `ProjectableContent`: origen, título y lista de fragmentos en su orden natural.
 - `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional.
-- `ProjectionState`: fragmento en vivo, contenido al que pertenece, modo (`normal`, `black`, `textHidden`) y tema.
+- `ProjectionState`: fragmento en vivo, contenido al que pertenece, modo (`normal`, `black`, `textHidden`).
 - El contenido abierto en el panel no forma parte de `ProjectionState`. Se puede abrir otra canción mientras sigue en vivo una línea de la anterior.
 
 Agregar un módulo significa exponer su contenido como `ProjectableContent`. El motor no cambia.
@@ -49,9 +49,10 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 
 ## Salidas
 
-- Solo dibujan `ProjectionState`. No consultan datos ni toman decisiones.
+- Solo dibujan `ProjectionState`, con el fondo y el tema elegidos. No consultan datos ni toman decisiones.
 - `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.
 - Cada salida calcula su composición con el tamaño real de su pantalla: el texto más grande que quepa, sin cortarse, dentro de un margen seguro configurable y sin pasar de un tamaño máximo por renglón.
+- Entre el texto y su cita hay un espacio del 3 % de la altura de la pantalla.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Con una sola pantalla, la salida nunca tapa el panel del operador.
