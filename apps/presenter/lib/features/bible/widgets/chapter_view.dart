@@ -1,14 +1,13 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/bible/add_verse_to_service.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
+import 'package:presenter/features/bible/verse_focus_notifier.dart';
 import 'package:presenter/features/bible/widgets/chapter_text.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 
 class ChapterView extends ConsumerWidget {
   const new({required this.chapter, super.key});
@@ -46,8 +45,10 @@ class ChapterView extends ConsumerWidget {
                 opening: opening,
                 selection: selected,
                 liveFragmentId: liveFragment,
+                focusedVerse: ref.watch(verseFocusProvider),
                 onProject: bible.project,
-                onAdd: (verse) => _addToService(context, ref, verse),
+                onAdd: (verse) =>
+                    addVerseToService(context, ref, chapter, verse),
               ),
             ),
           ),
@@ -60,25 +61,5 @@ class ChapterView extends ConsumerWidget {
           ),
       ],
     );
-  }
-
-  void _addToService(BuildContext context, WidgetRef ref, int verse) {
-    final reference = chapter.serviceReference(verse);
-    if (reference == null) return;
-    ref.read(bibleProvider.notifier).select(verse);
-    unawaited(ref.read(servicePlanProvider.notifier).add(reference));
-    final holder = ref.read(servicePlanProvider).plan.holderOf(reference);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 2),
-          content: Text(
-            holder == null
-                ? 'No se pudo agregar al servicio.'
-                : 'En Mi servicio: ${holder.title}',
-          ),
-        ),
-      );
   }
 }

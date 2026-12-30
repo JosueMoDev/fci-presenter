@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/bible_state.dart';
+import 'package:presenter/features/bible/verse_focus_notifier.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -20,6 +21,8 @@ class BibleNotifier extends Notifier<BibleState> {
   late Future<void> _ready;
 
   Future<void> get ready => _ready;
+
+  VerseFocusNotifier get _focus => ref.read(verseFocusProvider.notifier);
 
   BibleProvider get _source => ref.read(bibleSourceProvider);
 
@@ -53,7 +56,7 @@ class BibleNotifier extends Notifier<BibleState> {
   }
 
   Future<void> openChapter(BibleBook book, int number, {int? verse}) =>
-      _loadChapter(
+      _openReady(
         book,
         number,
         verse == null ? null : (first: verse, last: verse),
@@ -92,7 +95,7 @@ class BibleNotifier extends Notifier<BibleState> {
       state = state.failed(BibleFailure.unavailable);
       return;
     }
-    await _loadChapter(
+    await _openReady(
       book,
       id.chapter,
       (first: id.verse, last: id.lastVerse),
@@ -135,7 +138,64 @@ class BibleNotifier extends Notifier<BibleState> {
         .firstOrNull;
     if (content == null || fragment == null) return;
     select(verse);
+    _focus.clear();
     ref.read(projectionProvider.notifier).project(content, fragment);
+  }
+
+  void projectFocused({int step = 0}) {
+    if (ref.read(verseFocusProvider) == null) return;
+    if (step != 0) moveFocus(step);
+    final focused = ref.read(verseFocusProvider);
+    if (focused == null) return;
+    final part = state.chapter?.verseWith(focused);
+    if (part != null) project(part.verse);
+  }
+
+  void moveFocus(int step) {
+    final verses = state.chapter?.verses ?? const [];
+    if (verses.isEmpty) return;
+    final origin = ref.read(verseFocusProvider) ?? _liveVerse;
+    final index = origin == null
+        ? -1
+        : verses.indexWhere((part) => part.covers(origin));
+    final next = index < 0 ? 0 : (index + step).clamp(0, verses.length - 1);
+    _focus.focus(verses[next]);
+  }
+
+  int? get _liveVerse {
+    final ProjectionState(:liveContent, :liveFragment) = ref.read(
+      projectionProvider,
+    );
+    final isHere =
+        liveContent != null &&
+        (state.chapter?.isSameReadingAs(liveContent.origin) ?? false);
+    return isHere && liveFragment != null
+        ? BibleChapter.verseOf(liveFragment)
+        : null;
+  }
+
+  Future<void> _openReady(
+    BibleBook book,
+    int number,
+    VerseSelection? selection,
+    int request, {
+    required LibrarySection from,
+  }) async {
+    _focus.clear();
+    if (await _loadChapter(book, number, selection, request, from: from)) {
+      _focusOpened(selection?.first);
+    }
+  }
+
+  void _focusOpened(int? requested) {
+    final chapter = state.chapter;
+    final live = _liveVerse;
+    if (chapter == null || (requested == null && live != null)) return;
+    final part = requested == null
+        ? chapter.verses.firstOrNull
+        : chapter.verseWith(requested) ?? chapter.verses.firstOrNull;
+    if (part == null || (live != null && part.covers(live))) return;
+    _focus.focus(part);
   }
 
   Future<void> _start() async {

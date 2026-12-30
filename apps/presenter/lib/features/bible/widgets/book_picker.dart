@@ -1,20 +1,22 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:core/core.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_list.dart';
+import 'package:presenter/features/bible/widgets/book_picker_shortcuts.dart';
 import 'package:presenter/features/bible/widgets/chapter_grid.dart';
 import 'package:presenter/features/bible/widgets/picker_dialog.dart';
 
-Future<void> showBookPicker(BuildContext context) =>
-    showDialog(context: context, builder: (_) => const _BookPicker());
+Future<void> showBookPicker(BuildContext context) {
+  KeyboardState.focusedField?.focusNode.unfocus();
+  return showDialog(context: context, builder: (_) => const _BookPicker());
+}
 
 class _BookPicker extends ConsumerStatefulWidget {
   const new();
@@ -31,22 +33,15 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
       _books.firstOrNull;
   late BibleBook? _book = _initialBook;
   late BookSearch _search = BookSearch(books: _books);
-  late final _scroll = ScrollController(
-    initialScrollOffset: _offsetOf(_initialBook),
-  );
   final _text = TextEditingController();
   final _searchFocus = FocusNode();
+  late int? _marked = _firstMarkOf(_initialBook);
+  int? _verse;
   bool _isFiltered = false;
   String? _problem;
 
-  double _offsetOf(BibleBook? book) {
-    final index = book == null ? 0 : _books.indexOf(book);
-    return index > 3 ? (index - 3) * BookList.rowHeight : 0;
-  }
-
   @override
   void dispose() {
-    _scroll.dispose();
     _text.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -55,11 +50,11 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
   @override
   Widget build(BuildContext context) {
     final book = _book;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _write,
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _write,
-      },
+    return BookPickerShortcuts(
+      onWrite: _write,
+      onMoveBook: _moveBook,
+      onMoveChapter: _moveChapter,
+      onOpen: _openMarked,
       child: FocusScope(
         autofocus: true,
         child: PickerDialog(
@@ -80,7 +75,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
                   focusNode: _searchFocus,
                   autofocus: true,
                   onChanged: _filter,
-                  onEditingComplete: _openSearched,
+                  onEditingComplete: _openMarked,
                   decoration: InputDecoration(
                     prefixIcon: const LineIcon(LineIcons.search, size: 20),
                     hintText: 'Buscar libro',
@@ -95,7 +90,6 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
                   books: _search.books,
                   selected: book,
                   isFiltered: _isFiltered,
-                  controller: _scroll,
                   onSelect: _select,
                 ),
               ),
@@ -108,6 +102,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
                   shownNumber: book.id == _shown?.book.id
                       ? _shown?.number
                       : null,
+                  markedNumber: _marked,
                   onOpen: (number) => _open(book, number),
                 ),
         ),
@@ -127,26 +122,58 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
     final search = BookSearch.of(text, _books);
     final isFiltered = text.trim().isNotEmpty;
     final book = isFiltered ? search.books.firstOrNull : _initialBook;
+    final written = book == null || search.numbers.isEmpty
+        ? null
+        : search.referenceTo(book);
     setState(() {
       _search = search;
       _isFiltered = isFiltered;
       _book = book;
+      _marked = search.numbers.isEmpty ? _firstMarkOf(book) : written?.chapter;
+      _verse = written?.verse;
       _problem = search.books.isEmpty ? 'No encuentro ese libro.' : null;
     });
-    _scrollTo(isFiltered ? 0 : _offsetOf(book));
+  }
+
+  int _firstMarkOf(BibleBook? book) {
+    final shown = _shown;
+    return shown != null && shown.book.id == book?.id ? shown.number : 1;
   }
 
   void _select(BibleBook book) => setState(() {
     _book = book;
+    _marked = _firstMarkOf(book);
+    _verse = null;
     _problem = null;
   });
 
-  void _openSearched() {
+  void _moveBook(int step) {
     final book = _book;
     if (book == null) return;
-    final reference = _search.referenceTo(book);
-    if (reference != null) {
-      _open(book, reference.chapter, verse: reference.verse);
+    final next = _search.books.indexOf(book) + step;
+    if (next < 0 || next >= _search.books.length) return;
+    _select(_search.books[next]);
+  }
+
+  void _moveChapter(int step) {
+    final book = _book;
+    if (book == null) return;
+    final marked = _marked;
+    final next = marked == null ? 1 : marked + step;
+    if (next < 1 || next > book.chapterCount) return;
+    setState(() {
+      _marked = next;
+      _verse = null;
+      _problem = null;
+    });
+  }
+
+  void _openMarked() {
+    final book = _book;
+    if (book == null) return;
+    final marked = _marked;
+    if (marked != null) {
+      _open(book, marked, verse: _verse);
       return;
     }
     setState(
@@ -162,10 +189,4 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
       ref.read(bibleProvider.notifier).openChapter(book, chapter, verse: verse),
     );
   }
-
-  void _scrollTo(double offset) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.hasClients) return;
-        _scroll.jumpTo(min(offset, _scroll.position.maxScrollExtent));
-      });
 }

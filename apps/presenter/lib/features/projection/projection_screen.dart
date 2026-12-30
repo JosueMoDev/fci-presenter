@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
+import 'package:presenter/features/bible/widgets/verse_shortcuts.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
@@ -49,24 +50,26 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
             _openBooks,
       },
       child: SectionShortcuts(
-        child: Scaffold(
-          body: ProjectionShortcuts(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Spacing.medium,
-                children: [
-                  const SectionTabs(),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (_, constraints) =>
-                          constraints.maxWidth >= _minWidthSideBySide
-                          ? _sideBySide()
-                          : _stacked(constraints.maxHeight),
+        child: VerseShortcuts(
+          child: Scaffold(
+            body: ProjectionShortcuts(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.medium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Spacing.medium,
+                  children: [
+                    const SectionTabs(),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (_, constraints) =>
+                            constraints.maxWidth >= _minWidthSideBySide
+                            ? _sideBySide()
+                            : _stacked(constraints.maxHeight),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

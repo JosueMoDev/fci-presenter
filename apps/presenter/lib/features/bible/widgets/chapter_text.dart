@@ -6,6 +6,7 @@ import 'package:presenter/design_system/reading_style.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_state.dart';
 import 'package:presenter/features/bible/verse_clicks.dart';
+import 'package:presenter/features/bible/widgets/verse_area.dart';
 
 class ChapterText extends StatefulWidget {
   const new({
@@ -13,6 +14,7 @@ class ChapterText extends StatefulWidget {
     required this.opening,
     required this.selection,
     required this.liveFragmentId,
+    required this.focusedVerse,
     required this.onProject,
     required this.onAdd,
     super.key,
@@ -22,6 +24,7 @@ class ChapterText extends StatefulWidget {
   final int opening;
   final VerseSelection? selection;
   final String? liveFragmentId;
+  final int? focusedVerse;
   final ValueChanged<int> onProject;
   final ValueChanged<int> onAdd;
 
@@ -44,12 +47,14 @@ class _ChapterTextState extends State<ChapterText> {
     '-': '⁻',
   };
   static const _indent = '\u2003';
+  static const _separator = ' ';
 
   late final _clicks = VerseClicks(
     onClick: (verse) => widget.onProject(verse),
     onDoubleClick: (verse) => widget.onAdd(verse),
   );
   final _taps = <int, TapGestureRecognizer>{};
+  final _paragraphs = <int, GlobalKey>{};
   final GlobalKey<State<StatefulWidget>> _title = GlobalKey();
   final GlobalKey<State<StatefulWidget>> _selectedBlock = GlobalKey();
 
@@ -57,6 +62,7 @@ class _ChapterTextState extends State<ChapterText> {
   void initState() {
     super.initState();
     _showSelected();
+    _showMarked();
   }
 
   @override
@@ -64,6 +70,10 @@ class _ChapterTextState extends State<ChapterText> {
     super.didUpdateWidget(old);
     if (old.chapter.title != widget.chapter.title) _clicks.cancel();
     if (old.opening != widget.opening) _showSelected();
+    if (_markedVerse(old) != _markedVerse(widget) ||
+        old.chapter != widget.chapter) {
+      _showMarked();
+    }
   }
 
   @override
@@ -96,6 +106,42 @@ class _ChapterTextState extends State<ChapterText> {
     });
   }
 
+  int? _markedVerse(ChapterText text) => text.focusedVerse ?? _liveVerse(text);
+
+  int? _liveVerse(ChapterText text) => text.chapter.verses
+      .where(
+        (part) => BibleChapter.fragmentId(part.verse) == text.liveFragmentId,
+      )
+      .firstOrNull
+      ?.verse;
+
+  void _showMarked() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final marked = _markedVerse(widget);
+    if (marked == null) return;
+    for (final (index, block) in widget.chapter.blocks.indexed) {
+      final range = _rangeOf(marked, block);
+      final paragraph = _paragraphs[index];
+      if (range == null || paragraph == null) continue;
+      final area = verseArea(paragraph, range);
+      if (area == null) continue;
+      paragraph.currentContext?.findRenderObject()?.showOnScreen(
+        rect: area.inflate(Spacing.medium),
+      );
+      return;
+    }
+  });
+
+  TextRange? _rangeOf(int verse, ChapterBlock block) {
+    var start = _indent.length;
+    for (final part in block.verses) {
+      final end = start + _numberOf(part).length + part.text.length;
+      if (part.covers(verse)) return TextRange(start: start, end: end);
+      start = end + _separator.length;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedIndex = widget.chapter.blocks.indexWhere(
@@ -119,6 +165,7 @@ class _ChapterTextState extends State<ChapterText> {
             padding: const EdgeInsets.only(bottom: Spacing.small),
             child: block.heading.isEmpty
                 ? Text.rich(
+                    key: _paragraphKey(index),
                     TextSpan(
                       style: ReadingStyle.text,
                       children: [
@@ -133,24 +180,34 @@ class _ChapterTextState extends State<ChapterText> {
     );
   }
 
+  GlobalKey _paragraphKey(int index) =>
+      _paragraphs.putIfAbsent(index, GlobalKey.new);
+
+  String _numberOf(VerseText part) => '${_superscript(part.label)}\u00A0';
+
   String _superscript(String label) => label
       .split('')
       .map((character) => _superscripts[character] ?? character)
       .join();
 
   List<InlineSpan> _spansOf(VerseText part) {
-    final isLive = widget.liveFragmentId == BibleChapter.fragmentId(part.verse);
-    final isSelected = _isSelected(part);
+    final focused = widget.focusedVerse;
+    final live = _liveVerse(widget);
+    final isFocused = focused != null && part.covers(focused);
+    final isMarked = part.verse == live || (isFocused && live == null);
+    final isNext = isFocused && !isMarked;
+    final isUnderlined = isMarked || (live == null && _isSelected(part));
+    final accent = context.palette.accent;
     final tap = _taps.putIfAbsent(
       part.verse,
       () => TapGestureRecognizer()..onTap = (() => _clicks.click(part.verse)),
     );
     return [
       TextSpan(
-        text: '${_superscript(part.label)}\u00A0',
+        text: _numberOf(part),
         recognizer: tap,
         style: ReadingStyle.verseNumber.copyWith(
-          color: context.palette.mutedText,
+          color: isNext ? accent : context.palette.mutedText,
         ),
       ),
       TextSpan(
@@ -158,13 +215,14 @@ class _ChapterTextState extends State<ChapterText> {
         recognizer: tap,
         mouseCursor: SystemMouseCursors.click,
         style: TextStyle(
-          backgroundColor: isLive ? context.palette.accentSurface : null,
-          decoration: isSelected ? TextDecoration.underline : null,
+          color: isNext ? accent : null,
+          backgroundColor: isMarked ? context.palette.accentSurface : null,
+          decoration: isUnderlined ? TextDecoration.underline : null,
           decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: context.palette.accent,
+          decorationColor: accent,
         ),
       ),
-      const TextSpan(text: ' '),
+      const TextSpan(text: _separator),
     ];
   }
 }

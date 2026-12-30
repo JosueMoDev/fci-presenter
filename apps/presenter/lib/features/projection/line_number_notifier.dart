@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/bible/verse_focus_notifier.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -62,6 +63,9 @@ class LineNumberNotifier extends Notifier<int?> {
           _numberOf(content, content.fragments.indexOf(fragment)) <= number,
     );
     if (index < 0) return;
+    if (content.origin.module == BibleChapter.module) {
+      ref.read(verseFocusProvider.notifier).clear();
+    }
     ref
         .read(projectionProvider.notifier)
         .project(content, content.fragments[index]);

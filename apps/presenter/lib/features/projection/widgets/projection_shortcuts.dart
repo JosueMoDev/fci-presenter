@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/bible/ready_verse_provider.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -35,6 +36,9 @@ class ProjectionShortcuts extends ConsumerWidget {
     final projection = ref.read(projectionProvider.notifier);
     final lineNumber = ref.read(pendingLineNumberProvider.notifier);
 
+    final isVerseReady = ref.read(isVerseReadyProvider);
+    final isWritingNumber = ref.read(pendingLineNumberProvider) != null;
+
     VoidCallback discardingNumber(VoidCallback action) => () {
       lineNumber.discard();
       action();
@@ -44,13 +48,15 @@ class ProjectionShortcuts extends ConsumerWidget {
     if (digit != null) return () => lineNumber.addDigit(digit);
 
     return switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown ||
-      LogicalKeyboardKey.arrowRight => discardingNumber(projection.next),
-      LogicalKeyboardKey.arrowUp ||
-      LogicalKeyboardKey.arrowLeft => discardingNumber(projection.previous),
+      LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight
+          when !isVerseReady =>
+        discardingNumber(projection.next),
+      LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowLeft
+          when !isVerseReady =>
+        discardingNumber(projection.previous),
       LogicalKeyboardKey.enter ||
-      LogicalKeyboardKey.numpadEnter => lineNumber.confirm,
-      LogicalKeyboardKey.escape => lineNumber.discard,
+      LogicalKeyboardKey.numpadEnter when isWritingNumber => lineNumber.confirm,
+      LogicalKeyboardKey.escape when isWritingNumber => lineNumber.discard,
       LogicalKeyboardKey.keyT => discardingNumber(
         () => projection.toggleMode(ProjectionMode.textHidden),
       ),
