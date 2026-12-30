@@ -4,6 +4,7 @@ import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/output/output_view.dart';
 
+import '../../support/fake_display_gateway.dart';
 import '../../support/operator_panel.dart';
 import '../../support/service_app.dart';
 
@@ -54,6 +55,8 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final app = await openAnnouncements(tester);
+    app.gateway.connect([hall]);
+    await tester.pumpAndSettle();
     final cases = {
       AnnouncementKind.notice: ('Aviso', LineIcons.megaphone),
       AnnouncementKind.birthday: ('Cumpleaños', LineIcons.cake),

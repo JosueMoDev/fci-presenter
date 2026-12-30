@@ -122,7 +122,6 @@ void main() {
     'bible',
     'announcements',
     'service',
-    'outputs',
     'settings',
   ]) {
     testWidgets('CA-07 no dark color is left in $section', (tester) async {

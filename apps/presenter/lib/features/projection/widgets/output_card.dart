@@ -5,6 +5,7 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/filled_wrap.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/connection_icon.dart';
+import 'package:presenter/features/projection/widgets/device_icon.dart';
 import 'package:presenter/features/projection/widgets/image_shade_button.dart';
 import 'package:presenter/features/projection/widgets/output_stage.dart';
 import 'package:presenter/features/projection/widgets/output_status.dart';
@@ -16,10 +17,20 @@ class OutputCard extends ConsumerWidget {
   new({required this.output, required this.isProjecting})
     : super(key: ValueKey('output-card-${output.id}'));
 
-  static const double _radius = 18;
-  static const double _padding = 18;
+  static const double _radius = 16;
+  static const double _gap = 12;
   static const double _factHeight = 20;
   static const double _projectingBorderWidth = 2;
+  static const _nameStyle = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const _factStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+  );
 
   final Output output;
   final bool isProjecting;
@@ -53,7 +64,7 @@ class OutputCard extends ConsumerWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(_padding),
+                  padding: const EdgeInsets.all(Spacing.medium),
                   child: _details(context, hasImage: hasImage),
                 ),
               ),
@@ -64,43 +75,57 @@ class OutputCard extends ConsumerWidget {
     );
   }
 
-  Widget _fact(String label, Widget value, TextStyle labelStyle) => SizedBox(
-    height: _factHeight,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: labelStyle),
-        value,
+  Widget _details(BuildContext context, {required bool hasImage}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _heading(),
+      const SizedBox(height: _gap),
+      const Divider(),
+      const SizedBox(height: _gap),
+      _fact(
+        context,
+        'Resolución',
+        Text('${output.width} × ${output.height} px', style: _factStyle),
+      ),
+      if (output.connection case final connection?) ...[
+        const SizedBox(height: Spacing.small / 2),
+        _fact(
+          context,
+          'Conexión',
+          ConnectionIcon(connection, style: _factStyle),
+        ),
       ],
-    ),
+      const SizedBox(height: _gap),
+      const Spacer(),
+      FilledWrap(
+        spacing: Spacing.small,
+        isFirstWider: true,
+        children: [
+          OutputToggle(output: output),
+          Row(
+            spacing: Spacing.small,
+            children: [
+              Expanded(child: TextSizeButton(output: output)),
+              if (hasImage) Expanded(child: ImageShadeButton(output: output)),
+            ],
+          ),
+        ],
+      ),
+    ],
   );
 
-  Widget _details(BuildContext context, {required bool hasImage}) {
-    final muted = TextStyle(
-      color: context.palette.mutedText,
-      fontSize: 13,
-      letterSpacing: 0,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          spacing: Spacing.small,
+  Widget _heading() => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: _gap,
+    children: [
+      DeviceIcon(output: output, isProjecting: isProjecting),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Tooltip(
-                message: output.name,
-                child: Text(
-                  output.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
+            Tooltip(
+              message: [output.name, ?output.brand].join(' · '),
+              child: Text(output.name, style: _nameStyle),
             ),
             OutputStatus(
               key: ValueKey('output-status-${output.id}'),
@@ -108,37 +133,28 @@ class OutputCard extends ConsumerWidget {
             ),
           ],
         ),
-        if (output.brand case final brand?) Text(brand, style: muted),
-        const SizedBox(height: Spacing.medium),
-        const Divider(),
-        const SizedBox(height: Spacing.medium),
-        _fact(
-          'Resolución',
-          Text(
-            '${output.width} × ${output.height} px',
-            style: const TextStyle(
+      ),
+    ],
+  );
+
+  Widget _fact(BuildContext context, String label, Widget value) => SizedBox(
+    height: _factHeight,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: context.palette.mutedText,
               fontSize: 13,
-              fontWeight: FontWeight.w600,
               letterSpacing: 0,
             ),
           ),
-          muted,
         ),
-        if (output.connection case final connection?) ...[
-          const SizedBox(height: Spacing.small),
-          _fact('Conexión', ConnectionIcon(connection), muted),
-        ],
-        const SizedBox(height: Spacing.medium),
-        const Spacer(),
-        FilledWrap(
-          spacing: Spacing.small,
-          children: [
-            OutputToggle(output: output),
-            TextSizeButton(output: output),
-            if (hasImage) ImageShadeButton(output: output),
-          ],
-        ),
+        value,
       ],
-    );
-  }
+    ),
+  );
 }

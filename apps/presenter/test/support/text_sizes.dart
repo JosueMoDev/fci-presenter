@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/features/projection/widgets/output_previews.dart';
 import 'package:presenter/output/output_view.dart';
 
 import 'fake_assets.dart';
@@ -35,12 +34,7 @@ Finder get sizeSample => inDialog(find.byType(OutputView));
 
 Finder cardDrawing(String id) => inCard(id, find.byType(OutputView));
 
-Finder preview(int index) => find
-    .descendant(
-      of: find.byType(OutputPreviews),
-      matching: find.byType(OutputView),
-    )
-    .at(index);
+Finder preview(int index) => cardDrawing([monitor, tablet][index].id);
 
 double textSizeIn(WidgetTester tester, Finder view) {
   final text = find.descendant(of: view, matching: find.byType(RichText)).first;
@@ -69,7 +63,6 @@ Future<FakeDisplayGateway> pumpTextSizes(
   }
   tester.view.physicalSize = window;
   await tester.pumpAndSettle();
-  await openSection(tester, 'outputs');
   gateway.connect(outputs);
   await tester.pumpAndSettle();
   return gateway;
@@ -81,7 +74,8 @@ Finder sizeButton(String id, int percent) => inCard(
     (widget) =>
         widget is Text &&
         widget.data == 'Aa' &&
-        widget.semanticsLabel == 'Tamaño del texto, $percent %',
+        (widget.semanticsLabel?.startsWith('Tamaño del texto') ?? false) &&
+        (widget.semanticsLabel?.endsWith(', $percent %') ?? false),
   ),
 );
 

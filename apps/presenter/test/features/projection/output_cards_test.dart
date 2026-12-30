@@ -1,10 +1,10 @@
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/panel_card.dart';
-import 'package:presenter/features/projection/widgets/outputs_panel.dart';
+import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/output/output_view.dart';
 
 import '../../support/operator_panel.dart';
@@ -12,17 +12,18 @@ import '../../support/output_cards.dart';
 import '../../support/real_fonts.dart';
 
 const _tolerance = 2.0;
+const _television = Output(
+  id: 'tv',
+  name: 'Samsung 6 Series (55)',
+  width: 1920,
+  height: 1080,
+  connection: OutputConnection.airPlay,
+);
 const _monitor = Output(
   id: 'monitor',
   name: 'PA278QV',
   width: 2560,
   height: 1440,
-);
-const _tablet = Output(
-  id: 'tablet',
-  name: 'Sidecar Display',
-  width: 2138,
-  height: 1332,
 );
 const _operatorMonitor = Output(
   id: 'operator',
@@ -49,150 +50,165 @@ void main() {
   Finder statusText(String id, String text) =>
       find.descendant(of: outputStatus(id), matching: find.text(text));
 
-  Color? borderOf(WidgetTester tester, String id) {
-    final decorations = [
-      ...tester
-          .widgetList<DecoratedBox>(inCard(id, find.byType(DecoratedBox)))
-          .map((box) => box.decoration),
-      ...tester
-          .widgetList<Container>(
-            find.descendant(
-              of: outputCard(id),
-              matching: find.byType(Container),
-              matchRoot: true,
-            ),
-          )
-          .map((box) => box.decoration),
-    ].whereType<BoxDecoration>();
-    return decorations
-        .map((decoration) => decoration.border?.top.color)
-        .nonNulls
-        .firstOrNull;
+  Color? borderOf(WidgetTester tester, String id) => tester
+      .widgetList<DecoratedBox>(
+        find.descendant(
+          of: outputCard(id),
+          matching: find.byType(DecoratedBox),
+          matchRoot: true,
+        ),
+      )
+      .map((box) => box.decoration)
+      .whereType<BoxDecoration>()
+      .map((decoration) => decoration.border?.top.color)
+      .nonNulls
+      .firstOrNull;
+
+  testWidgets('027 CA-03 the preview fills the width of its card', (
+    tester,
+  ) async {
+    await pumpOutputCards(tester, [_television, _monitor]);
+
+    for (final id in ['tv', 'monitor']) {
+      final card = tester.getRect(outputCard(id));
+      final stage = tester.getRect(outputStage(id));
+      expect(stage.width, closeTo(card.width, _tolerance * 2));
+      expect(stage.top, closeTo(card.top, _tolerance));
+      expect(stage.size.aspectRatio, closeTo(16 / 9, 0.02));
+    }
+  });
+
+  testWidgets('027 CA-05 the card tells if its output is on', (tester) async {
+    await pumpOutputCards(tester, [_television, _monitor]);
+    final palette = tester.element(find.byType(LivePanel)).palette;
+    expect(statusText('tv', 'Sin proyectar'), findsOneWidget);
+    expect(outputDim('tv'), findsOneWidget);
+
+    await pressInCard(tester, 'tv', 'Proyectar');
+
+    expect(statusText('tv', 'Proyectando'), findsOneWidget);
+    expect(borderOf(tester, 'tv'), palette.accent);
+    expect(outputDim('tv'), findsNothing);
+    expect(statusText('monitor', 'Sin proyectar'), findsOneWidget);
+    expect(borderOf(tester, 'monitor'), palette.border);
+    expect(outputDim('monitor'), findsOneWidget);
+    expect(inCard('monitor', find.byType(OutputView)), findsOneWidget);
+  });
+
+  for (final window in [
+    desktopWindow,
+    const Size(1440, 900),
+    const Size(1920, 1080),
+    const Size(2560, 1440),
+    narrowWindow,
+  ]) {
+    testWidgets('027 CA-06 names are read whole in $window', (tester) async {
+      await pumpOutputCards(tester, [
+        _television,
+        _monitor,
+        _longName,
+        _operatorMonitor,
+      ], window: window);
+
+      for (final output in [_television, _longName]) {
+        final name = inCard(output.id, find.text(output.name));
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: name, matching: find.byType(RichText)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          tester.getRect(outputStatus(output.id)).top,
+          greaterThanOrEqualTo(tester.getRect(name).bottom),
+        );
+        final card = tester.getRect(outputCard(output.id));
+        expect(card.expandToInclude(tester.getRect(name)), card);
+      }
+      expect(tester.takeException(), isNull);
+    });
   }
 
-  testWidgets('CA-01 two outputs share a row without scrolling', (
+  testWidgets('027 CA-13 the button only changes its own output', (
     tester,
   ) async {
-    await pumpOutputCards(tester, [_monitor, _tablet]);
-
-    expect(tester.takeException(), isNull);
-    final first = tester.getRect(outputCard('monitor'));
-    final second = tester.getRect(outputCard('tablet'));
-    expect(second.top, first.top);
-    expect(second.left, greaterThan(first.right));
-    expect(second.size, first.size);
-    for (final id in ['monitor', 'tablet']) {
-      expect(inCard(id, find.text('Proyectar')).hitTestable(), findsOneWidget);
-    }
-    final scrollable = tester.state<ScrollableState>(
-      find
-          .descendant(
-            of: find.byType(OutputsPanel),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(scrollable.position.maxScrollExtent, 0);
-  });
-
-  testWidgets('CA-02 nothing leaves its card in a narrow window', (
-    tester,
-  ) async {
-    await pumpOutputCards(tester, [_monitor, _longName], window: narrowWindow);
-
-    expect(tester.takeException(), isNull);
-    for (final id in ['monitor', 'long']) {
-      final card = tester.getRect(outputCard(id));
-      for (final part in [
-        outputStage(id),
-        outputStatus(id),
-        inCard(id, find.text('Proyectar')),
-      ]) {
-        final rect = tester.getRect(part);
-        expect(card.expandToInclude(rect), card);
-      }
-    }
-    expect(find.byTooltip(_longName.name), findsOneWidget);
-  });
-
-  testWidgets('CA-03 the projecting card stands out', (tester) async {
-    await pumpOutputCards(tester, [_monitor, _tablet]);
-    final palette = tester.element(find.byType(OutputsPanel)).palette;
-    expect(statusText('monitor', 'Sin proyectar'), findsOneWidget);
-
-    await pressInCard(tester, 'monitor', 'Proyectar');
-
-    expect(statusText('monitor', 'Proyectando'), findsOneWidget);
-    expect(statusText('tablet', 'Sin proyectar'), findsOneWidget);
-    expect(borderOf(tester, 'monitor'), palette.accent);
-    expect(borderOf(tester, 'tablet'), palette.border);
-  });
-
-  testWidgets('CA-04 the drawing shows what its output shows', (tester) async {
-    await pumpOutputCards(tester, [_monitor, _tablet]);
-    expect(inCard('monitor', find.byType(OutputView)), findsNothing);
-
-    await pressInCard(tester, 'monitor', 'Proyectar');
-
-    final drawing = inCard('monitor', find.byType(OutputView));
-    final size = tester.getSize(drawing);
-    expect(size.width / size.height, closeTo(2560 / 1440, 0.02));
-    expect(inCard('tablet', find.byType(OutputView)), findsNothing);
-
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    expect(
-      tester.widget<OutputView>(drawing).state.liveFragment?.text,
-      'Doce, texto 2',
-    );
-  });
-
-  testWidgets('CA-05 shows the name and the resolution', (tester) async {
-    await pumpOutputCards(tester, [_monitor, _tablet]);
-
-    expect(inCard('monitor', find.text('PA278QV')), findsOneWidget);
-    expect(inCard('monitor', find.text('2560 × 1440 px')), findsOneWidget);
-    expect(inCard('tablet', find.text('Sidecar Display')), findsOneWidget);
-    expect(inCard('tablet', find.text('2138 × 1332 px')), findsOneWidget);
-  });
-
-  testWidgets('CA-07 the button only changes its own output', (tester) async {
-    final gateway = await pumpOutputCards(tester, [_monitor, _tablet]);
+    final gateway = await pumpOutputCards(tester, [_television, _monitor]);
     final live = shownState(tester);
 
-    await pressInCard(tester, 'tablet', 'Proyectar');
     await pressInCard(tester, 'monitor', 'Proyectar');
-    await pressInCard(tester, 'tablet', 'Dejar de proyectar');
+    await pressInCard(tester, 'tv', 'Proyectar');
+    await pressInCard(tester, 'monitor', 'Dejar de proyectar');
 
-    expect(gateway.calls, ['open tablet', 'open monitor', 'close tablet']);
-    expect(statusText('monitor', 'Proyectando'), findsOneWidget);
+    expect(gateway.calls, ['open monitor', 'open tv', 'close monitor']);
+    expect(statusText('tv', 'Proyectando'), findsOneWidget);
     expect(shownState(tester), live);
   });
 
-  testWidgets('CA-08 the operator screen warns about its small window', (
+  testWidgets('027 CA-20 the buttons are tall and follow the cards', (
+    tester,
+  ) async {
+    await pumpOutputCards(tester, [_television, _monitor, _longName]);
+    const ids = ['tv', 'monitor', 'long'];
+    for (final id in ids) {
+      final buttons = inCard(id, find.bySubtype<ButtonStyleButton>());
+      expect(buttons, findsNWidgets(2));
+      for (var index = 0; index < 2; index++) {
+        expect(tester.getSize(buttons.at(index)).height, 44);
+      }
+    }
+
+    String? focusedCard() => [
+      for (final id in ids)
+        if (inCard(
+          id,
+          find.byWidget(
+            FocusManager.instance.primaryFocus?.context?.widget ??
+                const SizedBox.shrink(),
+          ),
+        ).evaluate().isNotEmpty)
+          id,
+    ].firstOrNull;
+
+    final visited = <String?>[];
+    for (var step = 0; step < 60; step++) {
+      await press(tester, LogicalKeyboardKey.tab);
+      visited.add(focusedCard());
+    }
+    final start = visited.indexOf('tv');
+
+    expect(start, isNonNegative);
+    expect(visited.skip(start).take(6), [
+      for (final id in ids) ...[id, id],
+    ]);
+  });
+
+  testWidgets('027 CA-21 the operator screen warns about its small window', (
     tester,
   ) async {
     await pumpOutputCards(tester, [_operatorMonitor, _monitor]);
 
     expect(
-      inCard('operator', find.text('Proyectar en ventana pequeña')),
+      inCard('operator', find.text('Ventana pequeña')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      inCard('operator', find.byTooltip('Proyectar en ventana pequeña')),
       findsOneWidget,
     );
     expect(inCard('monitor', find.text('Proyectar')), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {
-    testWidgets('CA-10 the status can be read in ${brightness.name}', (
+    testWidgets('027 CA-23 the status can be read in ${brightness.name}', (
       tester,
     ) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      await pumpOutputCards(tester, [_monitor, _tablet]);
-      await pressInCard(tester, 'monitor', 'Proyectar');
-      final palette = tester.element(find.byType(OutputsPanel)).palette;
+      await pumpOutputCards(tester, [_television, _monitor]);
+      await pressInCard(tester, 'tv', 'Proyectar');
+      final palette = tester.element(find.byType(LivePanel)).palette;
 
       for (final (id, text) in [
-        ('monitor', 'Proyectando'),
-        ('tablet', 'Sin proyectar'),
+        ('tv', 'Proyectando'),
+        ('monitor', 'Sin proyectar'),
       ]) {
         final color = tester.widget<Text>(statusText(id, text)).style?.color;
         expect(
@@ -203,32 +219,4 @@ void main() {
       }
     });
   }
-
-  testWidgets('CA-12 the sizes are the approved ones', (tester) async {
-    await pumpOutputCards(tester, [_monitor, _tablet]);
-    final panel = tester.getRect(
-      find.ancestor(
-        of: find.byType(OutputsPanel),
-        matching: find.byType(PanelCard),
-      ),
-    );
-    final card = tester.getRect(outputCard('monitor'));
-    final buttons = inCard('monitor', find.bySubtype<ButtonStyleButton>());
-    final toggle = tester.getRect(buttons.first);
-    final textSize = tester.getRect(buttons.last);
-
-    expect(card.left - panel.left, closeTo(24, _tolerance));
-    expect(
-      tester.getRect(outputCard('tablet')).left - card.right,
-      closeTo(16, _tolerance),
-    );
-    expect(
-      tester.getSize(outputStage('monitor')).height,
-      closeTo(216, _tolerance),
-    );
-    expect(toggle.height, 38);
-    expect(textSize.height, 38);
-    expect(toggle.left - card.left, closeTo(18, _tolerance));
-    expect(card.right - textSize.right, closeTo(18, _tolerance));
-  });
 }

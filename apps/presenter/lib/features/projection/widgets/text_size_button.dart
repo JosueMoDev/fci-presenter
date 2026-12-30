@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/focus_border.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/text_size_dialog.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
@@ -13,6 +14,8 @@ class TextSizeButton extends ConsumerWidget {
   static const _notSaved =
       'No se pudo guardar el tamaño. Vale hasta cerrar la app.';
 
+  static const double _padding = 12;
+
   final Output output;
 
   @override
@@ -22,10 +25,14 @@ class TextSizeButton extends ConsumerWidget {
     );
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.medium),
-      ),
+        minimumSize: const Size(0, Spacing.tallControlHeight),
+        padding: const EdgeInsets.symmetric(horizontal: _padding),
+      ).withFocusBorder(context),
       onPressed: () => unawaited(_choose(context, ref, size)),
-      child: Text('Aa', semanticsLabel: 'Tamaño del texto, ${size.percent} %'),
+      child: Text(
+        'Aa',
+        semanticsLabel: 'Tamaño del texto en ${output.name}, ${size.percent} %',
+      ),
     );
   }
 

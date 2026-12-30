@@ -49,7 +49,9 @@ Future<void> _pumpSamples(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        displayGatewayProvider.overrideWithValue(FakeDisplayGateway()),
+        displayGatewayProvider.overrideWithValue(
+          FakeDisplayGateway()..connect([hall]),
+        ),
         servicePlanRepositoryProvider.overrideWithValue(
           FakeServicePlanRepository(),
         ),

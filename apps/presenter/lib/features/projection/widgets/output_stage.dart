@@ -1,9 +1,8 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/output_style.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/projection/widgets/device_drawing.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
@@ -12,32 +11,38 @@ import 'package:presenter/output/output_view.dart';
 class OutputStage extends StatelessWidget {
   const new({required this.output, required this.isProjecting, super.key});
 
-  static const double _height = 216;
+  static const double _aspectRatio = 16 / 9;
+  static const _dim = Color(0x99000000);
 
   final Output output;
   final bool isProjecting;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: _height,
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: _aspectRatio,
     child: ColoredBox(
-      color: isProjecting
-          ? context.palette.accentSurface
-          : context.palette.background,
+      color: OutputStyle.black,
       child: Center(
-        child: DeviceDrawing(
-          device: output.device,
+        child: AspectRatio(
           aspectRatio: output.width / output.height,
-          child: isProjecting
-              ? _LiveScreen(outputId: output.id)
-              : const _IdleScreen(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(child: _Preview(outputId: output.id)),
+              if (!isProjecting)
+                ColoredBox(
+                  key: ValueKey('output-dim-${output.id}'),
+                  color: _dim,
+                ),
+            ],
+          ),
         ),
       ),
     ),
   );
 }
 
-class _LiveScreen extends ConsumerWidget {
+class _Preview extends ConsumerWidget {
   const new({required this.outputId});
 
   final String outputId;
@@ -54,24 +59,6 @@ class _LiveScreen extends ConsumerWidget {
     ),
     imageShade: ref.watch(
       settingsProvider.select((settings) => settings.imageShadeOf(outputId)),
-    ),
-  );
-}
-
-class _IdleScreen extends StatelessWidget {
-  const new();
-
-  static const _screenColor = Color(0xFF20242C);
-  static const _textColor = Color(0xFFA3A8B3);
-
-  @override
-  Widget build(BuildContext context) => const ColoredBox(
-    color: _screenColor,
-    child: Center(
-      child: Text(
-        'Sin proyectar',
-        style: TextStyle(color: _textColor, fontSize: 13, letterSpacing: 0),
-      ),
     ),
   );
 }

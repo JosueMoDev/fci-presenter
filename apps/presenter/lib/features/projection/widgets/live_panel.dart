@@ -1,89 +1,57 @@
-import 'dart:math';
+import 'dart:async';
 
-import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/projection/output_changes.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
-import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/projection/widgets/output_previews.dart';
+import 'package:presenter/features/projection/widgets/live_summary.dart';
+import 'package:presenter/features/projection/widgets/no_outputs.dart';
+import 'package:presenter/features/projection/widgets/output_grid.dart';
 import 'package:presenter/features/projection/widgets/projection_controls.dart';
-import 'package:presenter/features/settings/settings_notifier.dart';
-import 'package:presenter/features/themes/background_image_notifier.dart';
-import 'package:presenter/features/themes/output_background_notifier.dart';
 
 class LivePanel extends ConsumerWidget {
-  const new({this.maxPreviewHeight = double.infinity, super.key});
+  const new({super.key});
 
-  final double maxPreviewHeight;
-
-  static const double _defaultAspectRatio = 16 / 9;
-  static const double _labelHeight = 32;
+  static const double _summaryGap = 12;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final projection = ref.watch(projectionProvider);
-    final outputs = ref.watch(outputsProvider);
-    final previewed = [
-      for (final output in outputs.connected)
-        if (!output.hasOperator || outputs.openIds.contains(output.id)) output,
-    ];
-    final isProjecting = previewed.any(
-      (output) => outputs.openIds.contains(output.id),
+    ref.listen(
+      outputsProvider,
+      (before, after) =>
+          _announce(context, outputChanges(before ?? after, after)),
     );
-    final liveTitle = projection.liveContent?.title;
-
+    final outputs = ref.watch(outputsProvider);
     return PanelCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(Spacing.medium),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Spacing.medium,
-              children: [
-                Overline(
-                  isProjecting ? '● En pantalla' : 'Sin salida abierta',
-                  color: isProjecting
-                      ? context.palette.accent
-                      : context.palette.mutedText,
-                ),
-                LayoutBuilder(
-                  builder: (context, constraints) => SizedBox(
-                    height: min(
-                      _heightFor(previewed, constraints.maxWidth),
-                      maxPreviewHeight,
-                    ),
-                    child: OutputPreviews(
-                      state: projection,
-                      outputs: previewed,
-                      background: ref.watch(outputBackgroundProvider),
-                      image: ref.watch(backgroundImageProvider)?.image,
-                      theme: ref.watch(
-                        settingsProvider.select((settings) => settings.theme),
-                      ),
-                      textSizes: ref.watch(
-                        settingsProvider.select(
-                          (settings) => settings.outputTextSizes,
-                        ),
-                      ),
-                      imageShades: ref.watch(
-                        settingsProvider.select(
-                          (settings) => settings.outputImageShades,
-                        ),
+          Flexible(
+            child: SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.all(Spacing.medium),
+              child: outputs.connected.isEmpty
+                  ? const NoOutputs()
+                  : FocusTraversalGroup(
+                      child: OutputGrid(
+                        outputs: outputs.connected,
+                        openIds: outputs.openIds,
                       ),
                     ),
-                  ),
-                ),
-                Text(
-                  liveTitle == null ? 'Nada en vivo' : 'En vivo: $liveTitle',
-                ),
-              ],
             ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              Spacing.medium,
+              0,
+              Spacing.medium,
+              _summaryGap,
+            ),
+            child: LiveSummary(),
           ),
           const Divider(),
           const Padding(
@@ -95,13 +63,11 @@ class LivePanel extends ConsumerWidget {
     );
   }
 
-  double _heightFor(List<Output> outputs, double width) {
-    if (outputs.isEmpty) return width / _defaultAspectRatio;
-    final gaps = Spacing.small * (outputs.length - 1);
-    final previewWidth = (width - gaps) / outputs.length;
-    final tallest = outputs
-        .map((output) => previewWidth * output.height / output.width)
-        .reduce(max);
-    return tallest + _labelHeight;
+  void _announce(BuildContext context, List<String> changes) {
+    final view = View.of(context);
+    final direction = Directionality.of(context);
+    for (final change in changes) {
+      unawaited(SemanticsService.sendAnnouncement(view, change, direction));
+    }
   }
 }

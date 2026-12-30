@@ -26,7 +26,6 @@ void main() {
     );
     await openContent(tester, longSong);
     await tapOn(tester, lineTile(1));
-    await openSection(tester, 'outputs');
     gateway.connect([monitor, tablet]);
     await tester.pumpAndSettle();
   }

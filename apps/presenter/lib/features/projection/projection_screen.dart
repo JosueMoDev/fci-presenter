@@ -27,9 +27,11 @@ class ProjectionScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
-  static const double _minWidthSideBySide = 1000;
-  static const int _previewShare = 2;
-  static const int _contentShare = 3;
+  static const double _panelBase = 560;
+  static const double _contentBase = 620;
+  static const double _minWidthSideBySide =
+      _panelBase + _contentBase + Spacing.medium;
+  static const double _stackedPanelShare = 0.5;
 
   final _searchFocus = FocusNode();
 
@@ -70,7 +72,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
                           child: LayoutBuilder(
                             builder: (_, constraints) =>
                                 constraints.maxWidth >= _minWidthSideBySide
-                                ? _sideBySide()
+                                ? _sideBySide(constraints.maxWidth)
                                 : _stacked(constraints.maxHeight),
                           ),
                         ),
@@ -86,15 +88,15 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     );
   }
 
-  Widget _sideBySide() => Row(
+  Widget _sideBySide(double width) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: Spacing.medium,
     children: [
-      const Expanded(flex: _previewShare, child: _Preview()),
-      Expanded(
-        flex: _contentShare,
-        child: SectionPanel(searchFocus: _searchFocus),
+      SizedBox(
+        width: _panelBase + (width - _minWidthSideBySide) / 2,
+        child: const _Preview(),
       ),
+      Expanded(child: SectionPanel(searchFocus: _searchFocus)),
     ],
   );
 
@@ -103,8 +105,8 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     spacing: Spacing.medium,
     children: [
       ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: height / 2),
-        child: _Preview(maxHeight: height / 4),
+        constraints: BoxConstraints(maxHeight: height * _stackedPanelShare),
+        child: const _Preview(),
       ),
       Expanded(child: SectionPanel(searchFocus: _searchFocus)),
     ],
@@ -113,9 +115,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   void _search() {
     final workspace = ref.read(workspaceProvider);
     switch (workspace.section) {
-      case LibrarySection.service ||
-          LibrarySection.outputs ||
-          LibrarySection.settings:
+      case LibrarySection.service || LibrarySection.settings:
         return;
       case LibrarySection.songs || LibrarySection.announcements:
         if (workspace.content != null) {
@@ -158,19 +158,17 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
 }
 
 class _Preview extends StatelessWidget {
-  const new({this.maxHeight = double.infinity});
-
-  final double maxHeight;
+  const new();
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    primary: false,
-    child: Column(
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    child: const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       spacing: Spacing.medium,
       children: [
-        LivePanel(maxPreviewHeight: maxHeight),
-        const BackgroundPicker(),
+        Flexible(child: LivePanel()),
+        BackgroundPicker(),
       ],
     ),
   );

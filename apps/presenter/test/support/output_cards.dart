@@ -14,6 +14,11 @@ Finder outputStage(String id) => find.byKey(ValueKey('output-stage-$id'));
 
 Finder outputStatus(String id) => find.byKey(ValueKey('output-status-$id'));
 
+Finder outputIcon(String id, String device) =>
+    inCard(id, find.byKey(ValueKey('output-device-$device')));
+
+Finder outputDim(String id) => find.byKey(ValueKey('output-dim-$id'));
+
 Finder inCard(String id, Finder finder) =>
     find.descendant(of: outputCard(id), matching: finder);
 
@@ -27,13 +32,15 @@ Future<FakeDisplayGateway> pumpOutputCards(
   await tapOn(tester, lineTile(1));
   tester.view.physicalSize = window;
   await tester.pumpAndSettle();
-  await openSection(tester, 'outputs');
   gateway.connect(outputs);
   await tester.pumpAndSettle();
   return gateway;
 }
 
 Future<void> pressInCard(WidgetTester tester, String id, String label) async {
-  await tester.tap(inCard(id, find.text(label)));
+  final button = inCard(id, find.text(label));
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
   await tester.pumpAndSettle();
 }

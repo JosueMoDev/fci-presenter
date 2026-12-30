@@ -98,10 +98,10 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ## Fechas importantes
 
-- Nombre, fecha, tipo (cumpleaños, aniversario o evento) y si se repite cada año.
-- La app muestra las próximas al abrirla, como recordatorio para el operador.
-- Desde una fecha se puede crear un anuncio ya escrito, que el operador revisa y proyecta como cualquier otro.
-- Sin notificaciones ni conexión con calendarios externos.
+Aplazado hasta que la app tenga autenticación, porque son datos de personas (spec 008).
+
+- Al operador le llegará una notificación de cumpleaños, que le permitirá proyectar un mensaje de felicitación con el nombre de la persona.
+- Mientras tanto, un cumpleaños se anuncia a mano desde Mi servicio.
 
 ## Visión a futuro
 

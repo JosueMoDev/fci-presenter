@@ -6,7 +6,6 @@ import 'package:presenter/features/bible/bible_library.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/content_panel.dart';
-import 'package:presenter/features/projection/widgets/outputs_panel.dart';
 import 'package:presenter/features/service_plan/widgets/service_plan_panel.dart';
 import 'package:presenter/features/settings/widgets/settings_panel.dart';
 import 'package:presenter/features/songs/song_library.dart';
@@ -39,7 +38,6 @@ class SectionPanel extends ConsumerWidget {
                 searchFocus: searchFocus,
               ),
               LibrarySection.service => const ServicePlanPanel(),
-              LibrarySection.outputs => const OutputsPanel(),
               LibrarySection.settings => const SettingsPanel(),
             },
     );

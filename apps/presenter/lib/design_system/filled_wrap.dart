@@ -4,19 +4,27 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 class FilledWrap extends MultiChildRenderObjectWidget {
-  const new({required this.spacing, required super.children, super.key});
+  const new({
+    required this.spacing,
+    required super.children,
+    this.isFirstWider = false,
+    super.key,
+  });
 
   final double spacing;
+  final bool isFirstWider;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderFilledWrap(spacing);
+      RenderFilledWrap(spacing, isFirstWider: isFirstWider);
 
   @override
   void updateRenderObject(
     BuildContext context,
     covariant RenderFilledWrap renderObject,
-  ) => renderObject.spacing = spacing;
+  ) => renderObject
+    ..spacing = spacing
+    ..isFirstWider = isFirstWider;
 }
 
 class FilledWrapSlot extends ContainerBoxParentData<RenderBox>;
@@ -25,9 +33,18 @@ class RenderFilledWrap extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, FilledWrapSlot>,
         RenderBoxContainerDefaultsMixin<RenderBox, FilledWrapSlot> {
-  new(this._spacing);
+  new(this._spacing, {required this._isFirstWider});
 
   double _spacing;
+  bool _isFirstWider;
+
+  bool get isFirstWider => _isFirstWider;
+
+  set isFirstWider(bool value) {
+    if (value == _isFirstWider) return;
+    _isFirstWider = value;
+    markNeedsLayout();
+  }
 
   double get spacing => _spacing;
 
@@ -114,11 +131,15 @@ class RenderFilledWrap extends RenderBox
     double width,
   ) {
     final available = width - _spacing * (line.length - 1);
+    final natural = line.fold<double>(0, (total, item) => total + item.$2);
+    if (_isFirstWider && line.first.$1 == firstChild) {
+      final (first, own) = line.first;
+      return [(first, own + available - natural), ...line.skip(1)];
+    }
     final equal = available / line.length;
     if (line.every((item) => item.$2 <= equal)) {
       return [for (final (child, _) in line) (child, equal)];
     }
-    final natural = line.fold<double>(0, (total, item) => total + item.$2);
     final extra = (available - natural) / line.length;
     return [for (final (child, own) in line) (child, own + extra)];
   }

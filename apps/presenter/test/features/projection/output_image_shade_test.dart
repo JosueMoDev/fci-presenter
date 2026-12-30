@@ -191,7 +191,6 @@ void main() {
     await openSection(tester, 'settings');
     await tapText(tester, 'Lila');
     await tapText(tester, 'Aplicar');
-    await openSection(tester, 'outputs');
     await applyShade(tester, 'tablet', ImageShade.threeQuarters);
 
     expect(shadeButton('monitor', 50), findsOneWidget);
@@ -248,10 +247,10 @@ void main() {
         ])
           tester.getRect(finder),
       ];
-      for (final rect in buttons) {
+      for (final (index, rect) in buttons.indexed) {
         expect(card.expandToInclude(rect), card);
-        if (window == desktopWindow) {
-          expect(rect.center.dy, closeTo(buttons.first.center.dy, 1));
+        for (final other in buttons.skip(index + 1)) {
+          expect(rect.overlaps(other), isFalse);
         }
       }
 

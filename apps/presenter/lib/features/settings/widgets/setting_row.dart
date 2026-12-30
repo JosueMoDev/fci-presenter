@@ -7,6 +7,7 @@ class SettingRow extends StatelessWidget {
   const new({required this.label, required this.children, super.key});
 
   static const double _labelGap = 6;
+  static const double _labelHeight = 19;
 
   final String label;
   final List<Widget> children;
@@ -17,15 +18,19 @@ class SettingRow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     spacing: _labelGap,
     children: [
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          label,
-          maxLines: 1,
-          style: TextStyle(
-            color: context.palette.mutedText,
-            fontSize: 13,
-            letterSpacing: 0,
+      SizedBox(
+        height: _labelHeight,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              color: context.palette.mutedText,
+              fontSize: 13,
+              letterSpacing: 0,
+            ),
           ),
         ),
       ),

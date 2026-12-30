@@ -5,7 +5,6 @@ enum LibrarySection {
   bible('Biblia', LineIcons.book),
   announcements('Anuncios', LineIcons.megaphone),
   service('Mi servicio', LineIcons.checklist),
-  outputs('Pantallas', LineIcons.screen),
   settings('Ajustes', LineIcons.sliders);
 
   new(this.label, this.icon);

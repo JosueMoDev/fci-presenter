@@ -30,7 +30,7 @@ Future<void> pumpLibraryApp(
     ProviderScope(
       overrides: [
         displayGatewayProvider.overrideWithValue(
-          gateway ?? FakeDisplayGateway(),
+          gateway ?? (FakeDisplayGateway()..connect([hall])),
         ),
         servicePlanRepositoryProvider.overrideWithValue(
           service ?? FakeServicePlanRepository(),

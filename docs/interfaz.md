@@ -6,16 +6,23 @@ Distribución en escritorio:
 
 | Zona | Contenido |
 |---|---|
-| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos), Pantallas y Ajustes |
-| Izquierda, 40 % | Vista previa de cada pantalla de proyección, título en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
-| Derecha, 60 % | Contenido de la pestaña elegida |
+| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos) y Ajustes |
+| Izquierda | Una tarjeta por pantalla conectada, qué está en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
+| Derecha | Contenido de la pestaña elegida |
+
+El panel parte de 560 de ancho y el contenido de 620; lo que sobra se reparte en partes iguales.
+
+Tarjetas de pantalla (spec 027):
+
+- Muestran lo que proyecta la pantalla, su nombre, estado, resolución y conexión, y sus botones de proyectar, tamaño del texto y, si el fondo es una imagen, degradado.
+- Van de 2 a 4 por fila, según el ancho. Si no alcanza el alto, se desplazan solo las tarjetas; los controles quedan siempre a la vista.
+- Apagada, su vista previa se oscurece. Sin pantallas conectadas, un recuadro explica cómo conectar una.
 
 Contenido de cada pestaña:
 
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Mi servicio:** un stepper de cinco pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso.
-- **Pantallas:** una tarjeta por pantalla externa detectada, con un dibujo del dispositivo que muestra lo que proyecta, su marca, su resolución, su botón de proyectar, el de tamaño del texto y, si el fondo es una imagen, el de su degradado. Dos por fila.
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
@@ -24,16 +31,16 @@ Reglas:
 - Cada pestaña recuerda lo que tenía abierto. `Volver`, o un clic en la pestaña elegida, regresa a su lista.
 - Los números del teclado solo proyectan el contenido que está a la vista.
 - Cambiar de pestaña no cambia lo que está en vivo.
-- La pantalla del operador solo tiene vista previa si su salida está abierta.
+- En la pantalla del operador, el botón de proyectar dice «Ventana pequeña».
 - El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están en una franja fija encima del capítulo y nunca tapan el texto.
 - El color de acento es morado.
 - Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
 - En un grupo de opciones, la elegida lleva borde morado y fondo morado suave.
-- Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio y su buscador, de 44.
+- Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio, su buscador y las tarjetas de pantalla, de 44.
 - Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Los tipos de anuncio tienen un color propio en su ícono.
 - La letra de la interfaz es Inter.
 - Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.
 - Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.
 - Las acciones destructivas van separadas de las frecuentes y piden confirmación.
-- En ventanas angostas la vista previa va arriba y el contenido abajo. El diseño para tablet y teléfono está pendiente.
+- En ventanas angostas el panel va arriba y el contenido abajo. El diseño para tablet y teléfono está pendiente.
 - La interfaz está en español.

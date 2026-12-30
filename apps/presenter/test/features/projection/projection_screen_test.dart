@@ -54,7 +54,7 @@ void main() {
     expect(lineTile(4), findsNothing);
     expect(shownState(tester), before);
     expect(_highlightedLines(tester, 3), isEmpty);
-    expect(find.text('En vivo: Doce'), findsOneWidget);
+    expect(find.text('Preparado: Doce'), findsOneWidget);
 
     await openContent(tester, longSong);
     expect(_highlightedLines(tester, 12), [2]);

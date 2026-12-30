@@ -4,7 +4,7 @@ class TwoColumns extends StatelessWidget {
   const new({required this.left, required this.right, super.key});
 
   static const double gap = 18;
-  static const double rowGap = 11;
+  static const double rowGap = 8;
   static const double _minWindowWidth = 1200;
 
   static bool fitIn(BuildContext context) =>

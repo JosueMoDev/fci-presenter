@@ -58,7 +58,7 @@ void main() {
 
     await tapAndSettle(tester, project);
     expect(app.liveText, 'La fe');
-    expect(find.text('En vivo: Tarjeta de la predicación'), findsOneWidget);
+    expect(find.text('Preparado: Tarjeta de la predicación'), findsOneWidget);
 
     await write(tester, 'sermon-topic', 'Otra');
     expect(app.liveText, 'La fe');

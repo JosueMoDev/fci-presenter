@@ -35,7 +35,7 @@ Widget withSampleContents(Widget child, {DisplayGateway? gateway}) =>
       overrides: [
         ...FakeBible().overrides,
         displayGatewayProvider.overrideWithValue(
-          gateway ?? FakeDisplayGateway(),
+          gateway ?? (FakeDisplayGateway()..connect([hall])),
         ),
         servicePlanRepositoryProvider.overrideWithValue(
           FakeServicePlanRepository(),

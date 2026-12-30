@@ -77,6 +77,8 @@ Offset shadeStop(WidgetTester tester, int index) {
 }
 
 Future<void> openShade(WidgetTester tester, String id) async {
+  await tester.ensureVisible(anyShadeButton(id));
+  await tester.pumpAndSettle();
   await tester.tap(anyShadeButton(id));
   await tester.pumpAndSettle();
 }

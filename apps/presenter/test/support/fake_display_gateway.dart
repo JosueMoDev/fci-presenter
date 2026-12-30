@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 
+const hall = Output(id: 'hall', name: 'Salón', width: 1920, height: 1080);
+
 class FakeDisplayGateway implements DisplayGateway {
   final _outputs = StreamController<List<Output>>();
   final List<String> calls = [];

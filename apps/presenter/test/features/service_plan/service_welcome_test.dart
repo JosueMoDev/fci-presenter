@@ -2,10 +2,11 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fake_display_gateway.dart';
 import '../../support/operator_panel.dart';
+import '../../support/output_cards.dart';
 import '../../support/service_app.dart';
 
-const _hall = Output(id: 'hall', name: 'Salón', width: 1920, height: 1080);
 final ServicePlan _plan = const ServicePlan(
   sermon: Sermon(topic: 'La fe', preacher: 'Ana Ruiz'),
 ).add(praise.toProjectable());
@@ -32,12 +33,12 @@ void main() {
   ) async {
     final app = ServiceApp();
     await app.open(tester);
-    app.gateway.connect([_hall]);
+    app.gateway.connect([hall]);
     await tester.pumpAndSettle();
 
     expect(app.liveText, welcomeText);
     expect(app.live.liveContent?.title, 'Bienvenida');
-    expect(find.text('En vivo: Bienvenida'), findsOneWidget);
+    expect(find.text('Preparado: Bienvenida'), findsOneWidget);
     expect(app.gateway.calls, isEmpty);
   });
 
@@ -142,10 +143,9 @@ void main() {
   ) async {
     final app = ServiceApp(plan: _plan);
     await app.open(tester);
-    app.gateway.connect([_hall]);
+    app.gateway.connect([hall]);
     await tester.pumpAndSettle();
-    await openSection(tester, 'outputs');
-    await tapAndSettle(tester, find.text('Proyectar').last);
+    await pressInCard(tester, 'hall', 'Proyectar');
 
     await askToClose(tester, app);
 

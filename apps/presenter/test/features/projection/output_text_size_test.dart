@@ -198,7 +198,6 @@ void main() {
     await openSection(tester, 'settings');
     await tapText(tester, 'Lila');
     await tapText(tester, 'Aplicar');
-    await openSection(tester, 'outputs');
 
     expect(sizeButton('monitor', 80), findsOneWidget);
     expect(bible.settings.theme.tone, TextTone.lilac);
@@ -258,7 +257,7 @@ void main() {
 
       for (final (id, toggle) in [
         ('monitor', 'Dejar de proyectar'),
-        ('operator', 'Proyectar en ventana pequeña'),
+        ('operator', 'Ventana pequeña'),
       ]) {
         final card = tester.getRect(outputCard(id));
         final projecting = tester.getRect(inCard(id, find.text(toggle)));
