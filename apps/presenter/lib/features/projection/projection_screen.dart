@@ -10,6 +10,7 @@ import 'package:presenter/features/projection/widgets/projection_shortcuts.dart'
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
 import 'package:presenter/features/workspace/widgets/section_panel.dart';
+import 'package:presenter/features/workspace/widgets/section_shortcuts.dart';
 import 'package:presenter/features/workspace/widgets/section_tabs.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
 
@@ -47,24 +48,26 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
         const SingleActivator(LogicalKeyboardKey.keyL, control: true):
             _openBooks,
       },
-      child: Scaffold(
-        body: ProjectionShortcuts(
-          child: Padding(
-            padding: const EdgeInsets.all(Spacing.medium),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Spacing.medium,
-              children: [
-                const SectionTabs(),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (_, constraints) =>
-                        constraints.maxWidth >= _minWidthSideBySide
-                        ? _sideBySide()
-                        : _stacked(constraints.maxHeight),
+      child: SectionShortcuts(
+        child: Scaffold(
+          body: ProjectionShortcuts(
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.medium),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Spacing.medium,
+                children: [
+                  const SectionTabs(),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (_, constraints) =>
+                          constraints.maxWidth >= _minWidthSideBySide
+                          ? _sideBySide()
+                          : _stacked(constraints.maxHeight),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

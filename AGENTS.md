@@ -18,6 +18,7 @@ Leer el que corresponda antes de empezar la tarea. No hace falta leerlos todos.
 | `docs/datos.md` | Tocar tablas, migraciones o búsqueda |
 | `docs/biblia.md` | Tocar la Biblia, sus versiones o sus archivos |
 | `docs/interfaz.md` | Crear o cambiar pantallas |
+| `docs/accesibilidad.md` | Agregar o cambiar teclas y comandos, o crear controles |
 
 Cada regla vive en un solo documento. Si cambia una decisión, se actualiza ahí.
 

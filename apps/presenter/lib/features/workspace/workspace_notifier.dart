@@ -13,6 +13,11 @@ class WorkspaceNotifier extends Notifier<Workspace> {
   void show(LibrarySection section) =>
       state = Workspace(section: section, opened: state.opened);
 
+  void move(int step) {
+    const sections = LibrarySection.values;
+    show(sections[(state.section.index + step) % sections.length]);
+  }
+
   void open(ProjectableContent content) => _keep({
     for (final MapEntry(key: section, value: shown) in state.opened.entries)
       section: shown.origin == content.origin ? content : shown,
