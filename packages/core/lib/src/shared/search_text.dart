@@ -14,6 +14,7 @@ final Map<String, String> _withoutAccent = {
 };
 
 final _marks = RegExp(r'\p{M}', unicode: true);
+final _words = RegExp(r'[\p{L}\p{N}\p{M}]+', unicode: true);
 final _separators = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 List<String> searchWords(String text) => text
@@ -44,3 +45,8 @@ int? matchingLineIndex(List<String> lines, List<String> words) {
   }
   return null;
 }
+
+List<String> writtenWords(String text) => [
+  for (final match in _words.allMatches(text))
+    if (match[0] case final word? when searchWords(word).isNotEmpty) word,
+];

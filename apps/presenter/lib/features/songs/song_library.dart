@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/features/library/content_library.dart';
 import 'package:presenter/features/library/library_actions.dart';
 import 'package:presenter/features/library/library_section.dart';
@@ -57,10 +56,7 @@ class SongLibrary extends ConsumerWidget {
       icon: LibrarySection.songs.icon,
       subtitle:
           matchingLine?.text.replaceAll('\n', ' / ') ??
-          [
-            ...match.song.artists,
-            lineCountLabel(content.fragments.length),
-          ].join(' · '),
+          match.song.artists.join(', '),
       quickFragment: matchingLine,
       quickTooltip: 'Proyectar esta línea',
     );

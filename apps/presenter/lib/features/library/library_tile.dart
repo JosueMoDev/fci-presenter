@@ -60,11 +60,9 @@ class LibraryTile extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(
-            subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+          subtitle: subtitle.isEmpty
+              ? null
+              : Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

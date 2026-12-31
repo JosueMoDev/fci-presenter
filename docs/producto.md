@@ -49,7 +49,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Organizar por artista y por género dentro del góspel. Una canción puede tener varios artistas, géneros y temas.
 - Buscar desde un solo campo por título, artista, género, tema o cualquier fragmento de la letra.
 - Si la coincidencia está en la letra, mostrar esa línea y permitir proyectarla directamente.
-- Sugerir canciones relacionadas por artista, género o temas en común.
+- Al abrir una canción, sugerir hasta cinco relacionadas por artista, género, tema o una frase de la letra en común. Se pueden abrir o agregar a Mi servicio (spec 035).
 
 ## Anuncios
 

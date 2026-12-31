@@ -103,7 +103,10 @@ class _SongEditorState extends ConsumerState<SongEditor> {
     );
     switch (result) {
       case Success(:final value):
-        if (mounted) openSavedContent(ref, value.toProjectable());
+        if (mounted) {
+          ref.invalidate(songProvider(value.id));
+          openSavedContent(ref, value.toProjectable());
+        }
         return null;
       case Failure(:final reason):
         return saveFailureMessage(

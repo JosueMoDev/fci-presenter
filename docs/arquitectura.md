@@ -148,6 +148,8 @@ Toda acción nueva sigue este mismo recorrido.
 
 `tool/build_high_sierra.sh` prueba la parte de Electron y crea el instalador para macOS 10.13 (ADR 0002). `tool/check_high_sierra.sh` abre esa versión, con datos temporales, y comprueba la base y una salida.
 
+`tool/add_sample_songs.sh` guarda nueve canciones de prueba en la biblioteca, con letras inventadas, y abre la app. Las que ya están no se repiten ni se cambian.
+
 `tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y las once animaciones, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.
 
 Las salidas se prueban como mínimo en 1024×768, 1280×720, 1920×1080, 2560×1080 y 3840×2160.

@@ -22,7 +22,7 @@ Con un video en vivo, entre las tarjetas y los controles aparece el reproductor:
 
 Contenido de cada pestaña:
 
-- **Música:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
+- **Música:** la lista con su buscador (`⌘K`): el nombre de cada canción y su artista. Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista. Debajo de una canción van las relacionadas, y cada una dice qué comparte (spec 035).
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Buscador de Mi servicio:** encuentra libros, citas y palabras con las mismas reglas que Biblia, y tiene sus propias versiones. Los resultados ocupan el lugar de los capítulos (spec 040).
 - **Mi servicio:** un stepper de seis pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).

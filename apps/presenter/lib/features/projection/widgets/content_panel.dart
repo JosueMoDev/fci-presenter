@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/overline.dart';
@@ -12,6 +13,8 @@ import 'package:presenter/features/files/content_count_label.dart';
 import 'package:presenter/features/files/widgets/picture_grid.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/fragment_list.dart';
+import 'package:presenter/features/songs/song_providers.dart';
+import 'package:presenter/features/songs/widgets/related_songs.dart';
 import 'package:presenter/features/video/widgets/video_summary.dart';
 
 class ContentPanel extends ConsumerWidget {
@@ -38,7 +41,9 @@ class ContentPanel extends ConsumerWidget {
                 icon: const LineIcon(LineIcons.left, size: 18),
                 label: const Text('Volver'),
               ),
-              Expanded(child: _heading(context, isChapter: chapter != null)),
+              Expanded(
+                child: _heading(context, ref, isChapter: chapter != null),
+              ),
               if (chapter == null && !isFile)
                 ContentActions(origin: content.origin),
             ],
@@ -55,7 +60,14 @@ class ContentPanel extends ConsumerWidget {
                   key: ValueKey(content.origin),
                   primary: false,
                   padding: const EdgeInsets.all(Spacing.medium),
-                  child: const FragmentList(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const FragmentList(),
+                      if (content.origin.module == Song.module)
+                        RelatedSongs(songId: content.origin.id),
+                    ],
+                  ),
                 )
               : ChapterReader(chapter: chapter),
         ),
@@ -63,18 +75,36 @@ class ContentPanel extends ConsumerWidget {
     );
   }
 
-  Widget _heading(BuildContext context, {required bool isChapter}) => isChapter
+  Widget _heading(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isChapter,
+  }) => isChapter
       ? const SizedBox.shrink()
       : Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Overline(contentCountLabel(content)),
+            if (content.origin.module == ServiceFile.module)
+              Overline(contentCountLabel(content)),
             Text(
               content.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (_artists(ref) case final artists when artists.isNotEmpty)
+              Text(
+                artists,
+                key: const ValueKey('open-song-artists'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: context.palette.mutedText),
+              ),
           ],
         );
+
+  String _artists(WidgetRef ref) => content.origin.module == Song.module
+      ? ref.watch(songProvider(content.origin.id)).value?.artists.join(', ') ??
+            ''
+      : '';
 }

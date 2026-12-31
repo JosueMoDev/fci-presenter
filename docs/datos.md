@@ -28,5 +28,6 @@
 - Índice FTS5 por canción, con la letra completa. Una frase se encuentra aunque abarque dos líneas.
 - Ignora mayúsculas, tildes y signos: `corazon` encuentra `corazón`.
 - Acepta palabras incompletas mientras se escribe.
+- Las canciones relacionadas se comparan en memoria, de 20 en 20 para no detener la proyección, y sin tablas propias. Una frase en común son cuatro palabras seguidas o más, y lo que pocas canciones comparten pesa más (spec 035).
 - Orden de relevancia: título, artista, letra.
 - Cada búsqueda nueva cancela la anterior.

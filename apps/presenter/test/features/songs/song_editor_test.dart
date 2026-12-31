@@ -38,12 +38,32 @@ void main() {
     expect(lineTile(2), findsOneWidget);
     expect(liveText(tester), isNull);
     await goBack(tester);
-    expect(find.text('Ana · Luis · 2 líneas'), findsOneWidget);
+    expect(find.text('Ana, Luis'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'corazon');
     await tester.pumpAndSettle();
     await tapOn(tester, find.byTooltip('Proyectar esta línea'));
     expect(liveText(tester), 'Mi corazón canta');
+  });
+
+  testWidgets('an open song shows its artist, also after changing it', (
+    tester,
+  ) async {
+    final artists = find.byKey(const ValueKey('open-song-artists'));
+    await pumpLibraryApp(tester, songs: FakeSongRepository([_song]));
+    await _editSong(tester);
+    await fillEditor(tester, {'artists': 'Ana'});
+    await tapText(tester, 'Guardar');
+    expect(tester.widget<Text>(artists).data, 'Ana');
+
+    await tapText(tester, 'Editar');
+    await fillEditor(tester, {'artists': 'Luis'});
+    await tapText(tester, 'Guardar');
+    expect(tester.widget<Text>(artists).data, 'Luis');
+    expect(
+      find.textContaining(RegExp('línea', caseSensitive: false)),
+      findsNothing,
+    );
   });
 
   testWidgets('explains what is missing and keeps what was written', (
@@ -87,7 +107,13 @@ void main() {
     final before = shownState(tester);
 
     await tapText(tester, 'Editar');
-    expect(find.text('Ana, Luis'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Ana, Luis'),
+      ),
+      findsOneWidget,
+    );
     await fillEditor(tester, {'title': 'Nuevo', 'text': 'Cero\n\nUno\n\nDos'});
     await tapText(tester, 'Guardar');
 
