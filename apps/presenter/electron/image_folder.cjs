@@ -3,9 +3,12 @@ const path = require('node:path');
 
 const extensions = ['.jpg', '.jpeg', '.png'];
 const finderFile = '.DS_Store';
+const serviceFile = /^servicio-[0-9a-z-]+\.(pdf|jpg|png)$/;
 
 const isImage = (name) =>
-  !name.startsWith('.') && extensions.includes(path.extname(name).toLowerCase());
+  !name.startsWith('.') &&
+  !serviceFile.test(name) &&
+  extensions.includes(path.extname(name).toLowerCase());
 
 const isDirectory = (target) =>
   fs.statSync(target, { throwIfNoEntry: false })?.isDirectory() ?? false;
@@ -190,7 +193,7 @@ class ImageFolder {
   }
 
   fileNamed(name) {
-    const isInside = path.basename(name) === name && isImage(name);
+    const isInside = path.basename(name) === name && (isImage(name) || serviceFile.test(name));
     return this.#folder === null || !isInside ? null : path.join(this.#folder, name);
   }
 
@@ -202,6 +205,18 @@ class ImageFolder {
     } catch {
       discard(created, []);
       return null;
+    }
+  }
+
+  append({ name, data, isFirst }) {
+    const file = serviceFile.test(name) ? this.fileNamed(name) : null;
+    if (file === null || (!isFirst && !isFile(file)) || (isFirst && isTaken(file))) return false;
+    try {
+      fs.writeFileSync(file, Buffer.from(data, 'base64'), { flag: isFirst ? 'wx' : 'a' });
+      return true;
+    } catch {
+      discard([file], []);
+      return false;
     }
   }
 

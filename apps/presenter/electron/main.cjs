@@ -105,10 +105,10 @@ async function chooseFolder() {
   return canceled ? null : filePaths[0];
 }
 
-async function pickImages() {
+async function pickFiles(filter) {
   const { canceled, filePaths } = await dialog.showOpenDialog(operatorWindow, {
     buttonLabel: 'Agregar',
-    filters: [{ name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png'] }],
+    filters: [filter],
     properties: ['openFile', 'multiSelections'],
   });
   pickedFiles.clear();
@@ -118,6 +118,12 @@ async function pickImages() {
     return { id: String(index), name: path.basename(file) };
   });
 }
+
+const imageFilter = { name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png'] };
+const serviceFilter = {
+  name: 'PDF e imágenes',
+  extensions: ['pdf', ...imageFilter.extensions],
+};
 
 const requests = {
   'database.select': (query) => database.select(query),
@@ -143,7 +149,9 @@ const requests = {
   'images.list': () => imageFolder.images(),
   'images.add': (id) => (pickedFiles.has(id) ? imageFolder.add(pickedFiles.get(id)) : null),
   'images.delete': (name) => imageFolder.delete(name),
-  'images.pick': pickImages,
+  'images.append': (part) => imageFolder.append(part),
+  'images.pick': () => pickFiles(imageFilter),
+  'files.pick': () => pickFiles(serviceFilter),
   'window.appearance': (appearance) => {
     nativeTheme.themeSource = appearance;
   },

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
 
@@ -42,7 +43,10 @@ class ServicePlanNotifier extends Notifier<ServicePlanState> {
       _change((plan) => plan.add(content));
 
   Future<void> removeAt(ServiceSection section, int index) =>
-      _change((plan) => plan.removeAt(section, index));
+      _forgettingFiles(() => _change((plan) => plan.removeAt(section, index)));
+
+  Future<void> update(ProjectableContent content) =>
+      _forgettingFiles(() => _change((plan) => plan.refresh(content)));
 
   Future<void> move(ServiceSection section, int from, int to) =>
       _change((plan) => plan.move(section, from, to));
@@ -69,15 +73,62 @@ class ServicePlanNotifier extends Notifier<ServicePlanState> {
   void forget(ContentOrigin origin) => _show(state.plan.forget(origin));
 
   Future<bool> finish() async {
-    if (!await _reloadAfter(_repository.finish)) return false;
+    final previous = await _finishedItems();
+    final isFinished = await _forgettingFiles(
+      () => _reloadAfter(_repository.finish),
+      alsoIn: previous,
+    );
+    if (!isFinished) return false;
     ref.read(projectionProvider.notifier).clear();
     ref
         .read(workspaceProvider.notifier)
-        .closeWhere((origin) => origin.module == Announcement.module);
+        .closeWhere(
+          (origin) =>
+              origin.module == Announcement.module ||
+              origin.module == ServiceFile.module,
+        );
     return true;
   }
 
   Future<void> recover() => _reloadAfter(_repository.recover);
+
+  Future<List<ServiceItem>> _finishedItems() async {
+    try {
+      return await _repository.finishedItems();
+    } on Exception {
+      return const [];
+    }
+  }
+
+  Future<T> _forgettingFiles<T>(
+    Future<T> Function() action, {
+    List<ServiceItem> alsoIn = const [],
+  }) async {
+    final before = _filesIn([...state.items, ...alsoIn]);
+    final result = await action();
+    if (before.isNotEmpty) await _deleteUnused(before);
+    return result;
+  }
+
+  Future<void> _deleteUnused(Set<String> names) async {
+    try {
+      final current = await _repository.load();
+      final finished = await _repository.finishedItems();
+      final unused = names.difference(
+        _filesIn([...current.items, ...finished]),
+      );
+      if (!ref.mounted) return;
+      final store = ref.read(assetStoreProvider);
+      for (final name in unused) {
+        await store.delete(name);
+      }
+    } on Exception {
+      return;
+    }
+  }
+
+  Set<String> _filesIn(List<ServiceItem> items) =>
+      ServiceFile.namesIn(items.map((item) => item.content));
 
   Future<void> _change(ServicePlan Function(ServicePlan plan) edit) {
     final plan = edit(state.plan);

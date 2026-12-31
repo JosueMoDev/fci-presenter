@@ -22,7 +22,7 @@ List<Markable> markableItems(
       Markable(
         id: item.content.origin,
         onOpen: () => unawaited(openItem(context, item.content)),
-        onProject: () => unawaited(projectItem(context, item.content)),
+        onProject: () => unawaited(playItem(context, item.content)),
         onProjectTo: () => unawaited(chooseAndProject(context, item.content)),
         onRemove: () => unawaited(_askAndRemove(context, ref, item, index)),
         onMove: (step) {

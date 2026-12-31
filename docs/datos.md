@@ -8,7 +8,7 @@
 | `SongLine` | Número y texto. Se obtiene de la letra; no se edita por separado |
 | `Artist`, `Genre`, `Topic` | Muchos a muchos con `Song` |
 | `Announcement` | Título, texto, tipo y último día de vigencia. El tema visual llega con los temas |
-| `ServicePlan` | Texto de bienvenida, tema y quién predica, y elementos ordenados, que apuntan a una canción, uno o varios versículos seguidos, o un anuncio. La lectura inicial es uno de ellos |
+| `ServicePlan` | Texto de bienvenida, tema y quién predica, y elementos ordenados, que apuntan a una canción, uno o varios versículos seguidos, o un anuncio. La lectura inicial es uno de ellos. Un archivo guarda ahí su título y sus páginas |
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
 | `BibleVersion` | Viene de los archivos JSON de la app. No está en la base |
 | `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
@@ -16,6 +16,7 @@
 | `ProjectionTheme` | Letra, grosor, tamaño máximo, color, alineación y sombra. El fondo va en la sesión: el nombre de un color o el de una imagen, sin su ruta |
 
 - Los nombres de artistas, géneros y temas se guardan con cada canción, en una sola tabla.
+- Los archivos del servicio se copian en la carpeta de imágenes como `servicio-<id>.pdf`, `.jpg` o `.png`. No aparecen entre los fondos.
 - La base está en la carpeta de datos de la app de cada sistema, en `FCI Presenter/library.sqlite`.
 - Los libros se identifican con códigos USFM (`JHN`, `1CO`).
 - Identificadores UUID, para poder importar y exportar sin choques.

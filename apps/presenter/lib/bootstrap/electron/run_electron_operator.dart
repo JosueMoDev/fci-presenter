@@ -11,11 +11,13 @@ import 'package:infrastructure/electron.dart';
 import 'package:presenter/bootstrap/asset_bible_files.dart';
 import 'package:presenter/bootstrap/electron/bundle_files.dart';
 import 'package:presenter/bootstrap/electron/output_content.dart';
+import 'package:presenter/bootstrap/pdfrx_reader.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
+import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/close_guard.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
@@ -26,6 +28,7 @@ import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/startup/startup_screen.dart';
 
 const _settingsTimeout = Duration(seconds: 1);
+const _previewSize = Size(1280, 720);
 
 Future<void> runElectronOperator(Shell shell) async {
   final container = _createContainer(shell);
@@ -76,7 +79,10 @@ ProviderContainer _createContainer(Shell shell) {
           copyProgress: _copyProgressOf(shell),
         ),
       ),
-      pickImagesProvider.overrideWithValue(() => _pickImages(shell)),
+      pickImagesProvider.overrideWithValue(() => _pick(shell, 'images.pick')),
+      pickFilesProvider.overrideWithValue(() => _pick(shell, 'files.pick')),
+      pdfReaderProvider.overrideWithValue(const PdfrxReader()),
+      pictureSizeProvider.overrideWithValue(_previewSize),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = ElectronDisplayGateway(
           shell: shell,
@@ -100,8 +106,8 @@ Stream<double> _copyProgressOf(Shell shell) => shell.messages
     .cast<num>()
     .map((progress) => progress.toDouble());
 
-Future<List<XFile>> _pickImages(Shell shell) async {
-  final picked = await shell.request('images.pick');
+Future<List<XFile>> _pick(Shell shell, String request) async {
+  final picked = await shell.request(request);
   return [
     if (picked is List<Object?>)
       for (final file in picked)

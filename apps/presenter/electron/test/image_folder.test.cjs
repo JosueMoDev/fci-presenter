@@ -94,3 +94,31 @@ test('CA-09 no borra los originales si la copia cambió o hay subcarpetas', asyn
   assert.equal(await images.removeOriginals({ ...copy, hasSubfolders: true }), false);
   assert.deepEqual(images.images(), ['a.png']);
 });
+
+test('033 CA-11 guarda por partes los archivos del servicio', () => {
+  const name = 'servicio-12ab.pdf';
+  const part = (text, isFirst) => ({
+    name,
+    data: Buffer.from(text).toString('base64'),
+    isFirst,
+  });
+  assert.equal(images.append(part('uno', true)), false);
+  images.open(locationAt('old'));
+  assert.equal(images.append(part('dos', false)), false);
+  assert.equal(images.append(part('uno', true)), true);
+  assert.equal(images.append(part('dos', false)), true);
+  assert.equal(fs.readFileSync(images.fileNamed(name), 'utf8'), 'unodos');
+  assert.equal(images.append(part('otro', true)), false);
+  assert.equal(fs.readFileSync(images.fileNamed(name), 'utf8'), 'unodos');
+  assert.equal(images.delete(name), true);
+});
+
+test('033 los archivos del servicio no son imágenes de fondo', () => {
+  images.open(locationAt('old'));
+  const data = Buffer.from('x').toString('base64');
+  assert.equal(images.append({ name: 'servicio-1.jpg', data, isFirst: true }), true);
+  assert.deepEqual(images.images(), []);
+  for (const name of ['../servicio-1.pdf', 'foto.jpg', 'x.pdf']) {
+    assert.equal(images.append({ name, data, isFirst: true }), false);
+  }
+});

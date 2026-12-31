@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:core/core.dart';
 import 'package:display/electron.dart';
@@ -8,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:presenter/bootstrap/electron/electron_output.dart';
 import 'package:presenter/bootstrap/electron/output_content.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
+import 'package:presenter/output/output_picture.dart';
 import 'package:presenter/output/output_view.dart';
+import 'package:presenter/output/picture_cache.dart';
 
 const _line = Fragment(id: '1', text: 'Línea en vivo');
 const _projection = ProjectionState(
@@ -40,6 +43,10 @@ class _FakeShell implements Shell {
 }
 
 void main() {
+  late ui.Image page;
+
+  setUpAll(() async => page = await createTestImage(width: 3));
+
   test('CA-07 el contenido llega completo a la salida', () {
     final content = OutputContent(
       projection: _projection,
@@ -105,5 +112,47 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(shell.sent, ['ready', 'painted']);
+  });
+
+  testWidgets('033 CA-06 CA-11 the output opens with its page ready', (
+    tester,
+  ) async {
+    final shell = _FakeShell();
+    addTearDown(shell.controller.close);
+    final gate = Completer<void>();
+    final pictures = PictureCache(
+      load: (_) async {
+        await gate.future;
+        return page.clone();
+      },
+    );
+    addTearDown(pictures.dispose);
+    await tester.pumpWidget(
+      ElectronOutput(
+        shell: shell,
+        loadImage: (_) async => null,
+        pictures: pictures,
+      ),
+    );
+    final file = ServiceFile.pdf(
+      id: 'a',
+      name: 'Informe.pdf',
+      file: 'servicio-1.pdf',
+      pageCount: 2,
+    );
+    shell.show(
+      OutputContent(
+        projection: ProjectionState(
+          liveContent: file,
+          liveFragment: file.fragments.last,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(shell.sent, ['ready']);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(shell.sent, ['ready', 'painted']);
+    expect(find.byType(OutputPicture), findsOneWidget);
   });
 }

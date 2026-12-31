@@ -5,6 +5,7 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/design_system/tall_controls.dart';
 import 'package:presenter/features/service_plan/service_step_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/announcements_step.dart';
+import 'package:presenter/features/service_plan/widgets/files_step.dart';
 import 'package:presenter/features/service_plan/widgets/music_step.dart';
 import 'package:presenter/features/service_plan/widgets/reading_step.dart';
 import 'package:presenter/features/service_plan/widgets/sermon_step.dart';
@@ -79,6 +80,7 @@ class ServicePlanPanel extends ConsumerWidget {
           ServiceStep.announcements => AnnouncementsStep(
             firstFieldFocus: searchFocus,
           ),
+          ServiceStep.files => FilesStep(addFocus: searchFocus),
         },
       ],
     ),

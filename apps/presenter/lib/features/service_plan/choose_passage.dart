@@ -52,6 +52,7 @@ Future<void>? choosePassageFor(BuildContext context, ServiceStep step) {
     ),
     ServiceStep.welcome ||
     ServiceStep.music ||
-    ServiceStep.announcements => null,
+    ServiceStep.announcements ||
+    ServiceStep.files => null,
   };
 }

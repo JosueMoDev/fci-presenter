@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:presenter/bootstrap/electron/output_content.dart';
 import 'package:presenter/features/themes/image_decoder.dart';
 import 'package:presenter/output/output_view.dart';
+import 'package:presenter/output/picture_cache.dart';
 
 typedef LoadOutputImage = Future<Uint8List?> Function(String name);
 
@@ -15,12 +16,14 @@ class ElectronOutput extends StatefulWidget {
     required this.shell,
     required this.loadImage,
     this.decodeImage = decodeForOutputs,
+    this.pictures,
     super.key,
   });
 
   final Shell shell;
   final LoadOutputImage loadImage;
   final DecodeImage decodeImage;
+  final PictureCache? pictures;
 
   @override
   State<ElectronOutput> createState() => _ElectronOutputState();
@@ -68,7 +71,7 @@ class _ElectronOutputState extends State<ElectronOutput> {
       });
       WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
     }
-    if (_imageName == _requestedImage) _reportPainted();
+    if (_imageName == _requestedImage) await _reportPainted();
   }
 
   Future<ui.Image?> _load(String name) async {
@@ -76,9 +79,14 @@ class _ElectronOutputState extends State<ElectronOutput> {
     return bytes == null ? null : await widget.decodeImage(bytes);
   }
 
-  void _reportPainted() {
+  Future<void> _reportPainted() async {
     if (_hasPainted) return;
     _hasPainted = true;
+    final picture = _content?.projection.liveFragment?.picture;
+    if (picture != null) {
+      await widget.pictures?.prepare(picture, isWanted: () => mounted);
+      if (!mounted) return;
+    }
     WidgetsBinding.instance
       ..addPostFrameCallback((_) => widget.shell.send('painted'))
       ..scheduleFrame();
@@ -89,6 +97,7 @@ class _ElectronOutputState extends State<ElectronOutput> {
     null => const ColoredBox(color: Color(0xFF000000)),
     final content => OutputView(
       state: content.projection,
+      pictures: widget.pictures,
       background: content.background,
       image: _image,
       theme: content.theme,

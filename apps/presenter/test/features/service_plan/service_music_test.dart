@@ -203,6 +203,6 @@ void main() {
     expect(app.liveText, welcomeText);
 
     await goBack(tester);
-    expect(find.text('Paso 3 de 5'), findsOneWidget);
+    expect(find.text('Paso 3 de 6'), findsOneWidget);
   });
 }

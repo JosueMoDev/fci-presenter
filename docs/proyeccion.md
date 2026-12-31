@@ -7,7 +7,7 @@ Es la decisión central del sistema.
 No hay diapositivas. Hay un contenido abierto, que solo ve el operador, y un fragmento en vivo, que ve la congregación.
 
 ```
-Song | BibleChapter | Announcement
+Song | BibleChapter | Announcement | ServiceFile
               |
               v
    ProjectableContent          completo, en el panel del operador
@@ -22,9 +22,10 @@ Song | BibleChapter | Announcement
 | Canción | Una línea, según los espacios en blanco de la letra |
 | Capítulo de la Biblia | Un versículo |
 | Anuncio | Una línea, igual que en las canciones |
+| PDF o grupo de fotos | Una página o una imagen |
 
 - `ProjectableContent`: origen, título y lista de fragmentos en su orden natural.
-- `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional.
+- `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional. Si lleva `Picture` (archivo y página), se dibuja esa imagen y no el texto.
 - `ProjectionState`: fragmento en vivo, contenido al que pertenece, modo (`normal`, `black`, `textHidden`).
 - El contenido abierto en el panel no forma parte de `ProjectionState`. Se puede abrir otra canción mientras sigue en vivo una línea de la anterior.
 
@@ -59,6 +60,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Entre el texto y su cita hay un espacio del 3 % de la altura de la pantalla.
 - Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
+- Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Si la ventana del operador se cierra, se cierran las salidas y la app termina. Al arrancar se cierra cualquier salida que haya quedado de antes, y ninguna se abre sola.
 - Abrir o cerrar una salida tiene un límite de 5 segundos. Una salida que no responde no bloquea a las demás.
@@ -76,7 +78,7 @@ Son requisitos con prueba, no recomendaciones.
 
 - Los degradados se dibujan por código. No se guardan como imagen.
 - Se guarda la imagen original y se carga en memoria reducida al tamaño de una pantalla 4K. Se prepara antes de mostrarse.
-- Solo permanecen en memoria el fondo actual y el siguiente.
+- Solo permanecen en memoria el fondo actual y el siguiente, hasta seis páginas de archivos y tres PDF abiertos. La página siguiente y la anterior se preparan antes de pedirlas.
 - Importar, leer Biblias, indexar y migrar se hace fuera del hilo de la interfaz.
 - Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.
 - Una imagen dañada o una falla de red no cambia lo que está en vivo.

@@ -20,15 +20,15 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 |---|---|---|
 | `↓` `→` | Proyecta la línea o el versículo siguiente. En un capítulo recién abierto, empieza desde el versículo marcado | Todo el panel |
 | `↑` `←` | Proyecta el anterior | Todo el panel |
-| Números y Enter | Proyecta esa línea o ese versículo | Con un contenido abierto a la vista |
+| Números y Enter | Proyecta esa línea, ese versículo o esa página | Con un contenido abierto a la vista |
 | `⌥⌫` | Quita o devuelve el texto y deja el fondo | Todo el panel |
 | `⌘⌫` | Limpia: quita lo que está en vivo. En un campo con texto, lo borra | Todo el panel |
 | `⌘←` `⌘→` | Pasa a la pestaña anterior o siguiente. En un campo con texto, mueve el cursor | Todo el panel |
 | `⌥←` `⌥→` | Pasa a la versión anterior o siguiente. En un campo con texto, salta de palabra | Biblia |
-| `⌘K` | Va al buscador. En Mi servicio, al primer campo del paso | Todo el panel, menos Ajustes, y la ventana de libros |
+| `⌘K` | Va al buscador. En Mi servicio, al primer campo del paso; en Archivos, a «Agregar archivo» | Todo el panel, menos Ajustes, y la ventana de libros |
 | `⌘↓` `⌘↑` | Marca la fila o el elemento siguiente o anterior, sin proyectar | Música, Anuncios, resultados de la Biblia y Mi servicio |
 | Enter | Abre lo marcado, igual que un clic | Listas y Mi servicio |
-| `⌥Enter` | Proyecta lo marcado, igual que su botón | Música, Anuncios y Mi servicio |
+| `⌥Enter` | Proyecta lo marcado, igual que su botón. Un archivo, además, se abre | Música, Anuncios y Mi servicio |
 | `⌘Enter` | Agrega lo marcado a Mi servicio | Música y Anuncios |
 | `⌫` | Borra o quita lo marcado. Pregunta antes de borrar, y de quitar algo que está en vivo | Música, Anuncios y Mi servicio |
 | `↓` `↑` | Pasa de un resultado a otro sin salir del buscador | Buscadores de las listas y de Alabanza |

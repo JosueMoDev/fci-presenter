@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/line_count_label.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/overline.dart';
@@ -9,6 +8,8 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/chapter_reader.dart';
 import 'package:presenter/features/editor/content_actions.dart';
+import 'package:presenter/features/files/content_count_label.dart';
+import 'package:presenter/features/files/widgets/picture_grid.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/fragment_list.dart';
 
@@ -22,6 +23,7 @@ class ContentPanel extends ConsumerWidget {
     final chapter = content.origin.module == BibleChapter.module
         ? ref.watch(bibleProvider.select((state) => state.chapter))
         : null;
+    final isFile = content.origin.module == ServiceFile.module;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -36,13 +38,16 @@ class ContentPanel extends ConsumerWidget {
                 label: const Text('Volver'),
               ),
               Expanded(child: _heading(context, isChapter: chapter != null)),
-              if (chapter == null) ContentActions(origin: content.origin),
+              if (chapter == null && !isFile)
+                ContentActions(origin: content.origin),
             ],
           ),
         ),
         const Divider(),
         Expanded(
-          child: chapter == null
+          child: isFile
+              ? PictureGrid(key: ValueKey(content.origin), content: content)
+              : chapter == null
               ? SingleChildScrollView(
                   key: ValueKey(content.origin),
                   primary: false,
@@ -60,7 +65,7 @@ class ContentPanel extends ConsumerWidget {
       : Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Overline(lineCountLabel(content.fragments.length)),
+            Overline(contentCountLabel(content)),
             Text(
               content.title,
               maxLines: 2,

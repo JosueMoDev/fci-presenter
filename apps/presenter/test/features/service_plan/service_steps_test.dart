@@ -13,11 +13,12 @@ const Map<ServiceStep, String> _names = {
   ServiceStep.music: 'Alabanza',
   ServiceStep.sermon: 'Predicación',
   ServiceStep.announcements: 'Anuncios',
+  ServiceStep.files: 'Archivos',
 };
 
 final ServicePlan _full = const ServicePlan(
   sermon: Sermon(topic: 'La fe', preacher: 'Ana Ruiz'),
-).withReading(passageOfJohn('1')).add(praise.toProjectable());
+).withReading(passageOfJohn('1')).add(praise.toProjectable()).add(sampleFile);
 
 void main() {
   final back = keyed('service-back');
@@ -33,22 +34,22 @@ void main() {
     await ServiceApp().open(tester);
 
     expect(find.text('Servicio del domingo 3 de enero'), findsOneWidget);
-    expect(find.text('Paso 1 de 5'), findsOneWidget);
+    expect(find.text('Paso 1 de 6'), findsOneWidget);
     expect(keyed('welcome-text'), findsOneWidget);
   });
 
-  testWidgets('CA-07 back and next go through the five steps', (tester) async {
+  testWidgets('CA-07 back and next go through the six steps', (tester) async {
     await ServiceApp().open(tester);
     expect(isEnabled(tester, back), isFalse);
 
-    for (var number = 2; number <= 5; number++) {
+    for (var number = 2; number <= 6; number++) {
       await tapAndSettle(tester, next);
-      expect(find.text('Paso $number de 5'), findsOneWidget);
+      expect(find.text('Paso $number de 6'), findsOneWidget);
     }
     expect(next, findsNothing);
 
     await tapAndSettle(tester, back);
-    expect(find.text('Paso 4 de 5'), findsOneWidget);
+    expect(find.text('Paso 5 de 6'), findsOneWidget);
   });
 
   testWidgets('CA-07 jumping keeps what was written and what is live', (
@@ -143,12 +144,12 @@ void main() {
       await tabTo(stepCircle(ServiceStep.sermon));
       await tester.sendKeyEvent(key);
       await tester.pumpAndSettle();
-      expect(find.text('Paso 4 de 5'), findsOneWidget);
+      expect(find.text('Paso 4 de 6'), findsOneWidget);
 
       await tabTo(back);
       await tester.sendKeyEvent(key);
       await tester.pumpAndSettle();
-      expect(find.text('Paso 3 de 5'), findsOneWidget);
+      expect(find.text('Paso 3 de 6'), findsOneWidget);
     }
   });
 
@@ -157,9 +158,9 @@ void main() {
     await ServiceApp().open(tester);
 
     for (final label in [
-      'Paso 1 de 5: Bienvenida, listo, paso actual',
-      'Paso 2 de 5: Lectura inicial, pendiente',
-      'Paso 5 de 5: Anuncios, listo',
+      'Paso 1 de 6: Bienvenida, listo, paso actual',
+      'Paso 2 de 6: Lectura inicial, pendiente',
+      'Paso 5 de 6: Anuncios, listo',
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget);
     }

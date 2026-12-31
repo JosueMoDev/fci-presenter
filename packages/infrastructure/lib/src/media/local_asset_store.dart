@@ -175,6 +175,24 @@ class LocalAssetStore implements AssetStore {
   }
 
   @override
+  Future<bool> save(String name, Uint8List bytes) async {
+    final file = isServiceFileName(name) ? _fileNamed(name) : null;
+    if (file == null) return false;
+    try {
+      await file.create(exclusive: true);
+    } on FileSystemException {
+      return false;
+    }
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+      return true;
+    } on FileSystemException {
+      await _discard([file.path], const []);
+      return false;
+    }
+  }
+
+  @override
   Future<bool> delete(String name) async {
     final file = _fileNamed(name);
     if (file == null) return false;
@@ -196,7 +214,8 @@ class LocalAssetStore implements AssetStore {
 
   File? _fileNamed(String name) {
     final folder = _folder;
-    final isInside = nameOf(name) == name && _isImage(name);
+    final isInside =
+        nameOf(name) == name && (_isImage(name) || isServiceFileName(name));
     return folder == null || !isInside ? null : File('$folder/$name');
   }
 
@@ -241,7 +260,9 @@ class LocalAssetStore implements AssetStore {
       );
 
   bool _isImage(String name) =>
-      !name.startsWith('.') && _extensions.any(name.toLowerCase().endsWith);
+      !name.startsWith('.') &&
+      !isServiceFileName(name) &&
+      _extensions.any(name.toLowerCase().endsWith);
 
   AssetFolderStatus _unavailable(AssetLocation? location) =>
       AssetFolderStatus(path: location?.folder ?? '');

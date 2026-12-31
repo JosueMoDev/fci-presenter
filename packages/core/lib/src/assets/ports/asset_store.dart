@@ -26,5 +26,7 @@ abstract interface class AssetStore {
 
   Future<String?> add(String path);
 
+  Future<bool> save(String name, Uint8List bytes);
+
   Future<bool> delete(String name);
 }

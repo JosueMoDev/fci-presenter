@@ -22,7 +22,7 @@ Contenido de cada pestaña:
 
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
-- **Mi servicio:** un stepper de cinco pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).
+- **Mi servicio:** un stepper de seis pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:

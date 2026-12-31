@@ -1326,6 +1326,17 @@ class $ServiceItemRowsTable extends ServiceItemRows
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fragmentsMeta = const VerificationMeta(
+    'fragments',
+  );
+  @override
+  late final GeneratedColumn<String> fragments = GeneratedColumn<String>(
+    'fragments',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isFinishedMeta = const VerificationMeta(
     'isFinished',
   );
@@ -1349,6 +1360,7 @@ class $ServiceItemRowsTable extends ServiceItemRows
     contentId,
     section,
     title,
+    fragments,
     isFinished,
   ];
   @override
@@ -1396,6 +1408,12 @@ class $ServiceItemRowsTable extends ServiceItemRows
         title.isAcceptableOrUnknown(data['title']!, _titleMeta),
       );
     }
+    if (data.containsKey('fragments')) {
+      context.handle(
+        _fragmentsMeta,
+        fragments.isAcceptableOrUnknown(data['fragments']!, _fragmentsMeta),
+      );
+    }
     if (data.containsKey('is_finished')) {
       context.handle(
         _isFinishedMeta,
@@ -1437,6 +1455,10 @@ class $ServiceItemRowsTable extends ServiceItemRows
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       ),
+      fragments: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fragments'],
+      ),
       isFinished: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_finished'],
@@ -1462,6 +1484,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
   final String contentId;
   final ServiceSection? section;
   final String? title;
+  final String? fragments;
   final bool isFinished;
   const ServiceItemRow({
     required this.id,
@@ -1470,6 +1493,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     required this.contentId,
     this.section,
     this.title,
+    this.fragments,
     required this.isFinished,
   });
   @override
@@ -1487,6 +1511,9 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
     }
+    if (!nullToAbsent || fragments != null) {
+      map['fragments'] = Variable<String>(fragments);
+    }
     map['is_finished'] = Variable<bool>(isFinished);
     return map;
   }
@@ -1503,6 +1530,9 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       title: title == null && nullToAbsent
           ? const Value.absent()
           : Value(title),
+      fragments: fragments == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fragments),
       isFinished: Value(isFinished),
     );
   }
@@ -1521,6 +1551,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
         serializer.fromJson<String?>(json['section']),
       ),
       title: serializer.fromJson<String?>(json['title']),
+      fragments: serializer.fromJson<String?>(json['fragments']),
       isFinished: serializer.fromJson<bool>(json['isFinished']),
     );
   }
@@ -1536,6 +1567,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
         $ServiceItemRowsTable.$convertersectionn.toJson(section),
       ),
       'title': serializer.toJson<String?>(title),
+      'fragments': serializer.toJson<String?>(fragments),
       'isFinished': serializer.toJson<bool>(isFinished),
     };
   }
@@ -1547,6 +1579,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     String? contentId,
     Value<ServiceSection?> section = const Value.absent(),
     Value<String?> title = const Value.absent(),
+    Value<String?> fragments = const Value.absent(),
     bool? isFinished,
   }) => ServiceItemRow(
     id: id ?? this.id,
@@ -1555,6 +1588,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     contentId: contentId ?? this.contentId,
     section: section.present ? section.value : this.section,
     title: title.present ? title.value : this.title,
+    fragments: fragments.present ? fragments.value : this.fragments,
     isFinished: isFinished ?? this.isFinished,
   );
   ServiceItemRow copyWithCompanion(ServiceItemRowsCompanion data) {
@@ -1565,6 +1599,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       contentId: data.contentId.present ? data.contentId.value : this.contentId,
       section: data.section.present ? data.section.value : this.section,
       title: data.title.present ? data.title.value : this.title,
+      fragments: data.fragments.present ? data.fragments.value : this.fragments,
       isFinished: data.isFinished.present
           ? data.isFinished.value
           : this.isFinished,
@@ -1580,14 +1615,23 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
           ..write('contentId: $contentId, ')
           ..write('section: $section, ')
           ..write('title: $title, ')
+          ..write('fragments: $fragments, ')
           ..write('isFinished: $isFinished')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, position, module, contentId, section, title, isFinished);
+  int get hashCode => Object.hash(
+    id,
+    position,
+    module,
+    contentId,
+    section,
+    title,
+    fragments,
+    isFinished,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1598,6 +1642,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
           other.contentId == this.contentId &&
           other.section == this.section &&
           other.title == this.title &&
+          other.fragments == this.fragments &&
           other.isFinished == this.isFinished);
 }
 
@@ -1608,6 +1653,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
   final Value<String> contentId;
   final Value<ServiceSection?> section;
   final Value<String?> title;
+  final Value<String?> fragments;
   final Value<bool> isFinished;
   const ServiceItemRowsCompanion({
     this.id = const Value.absent(),
@@ -1616,6 +1662,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     this.contentId = const Value.absent(),
     this.section = const Value.absent(),
     this.title = const Value.absent(),
+    this.fragments = const Value.absent(),
     this.isFinished = const Value.absent(),
   });
   ServiceItemRowsCompanion.insert({
@@ -1625,6 +1672,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     required String contentId,
     this.section = const Value.absent(),
     this.title = const Value.absent(),
+    this.fragments = const Value.absent(),
     this.isFinished = const Value.absent(),
   }) : position = Value(position),
        module = Value(module),
@@ -1636,6 +1684,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     Expression<String>? contentId,
     Expression<String>? section,
     Expression<String>? title,
+    Expression<String>? fragments,
     Expression<bool>? isFinished,
   }) {
     return RawValuesInsertable({
@@ -1645,6 +1694,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
       if (contentId != null) 'content_id': contentId,
       if (section != null) 'section': section,
       if (title != null) 'title': title,
+      if (fragments != null) 'fragments': fragments,
       if (isFinished != null) 'is_finished': isFinished,
     });
   }
@@ -1656,6 +1706,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     Value<String>? contentId,
     Value<ServiceSection?>? section,
     Value<String?>? title,
+    Value<String?>? fragments,
     Value<bool>? isFinished,
   }) {
     return ServiceItemRowsCompanion(
@@ -1665,6 +1716,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
       contentId: contentId ?? this.contentId,
       section: section ?? this.section,
       title: title ?? this.title,
+      fragments: fragments ?? this.fragments,
       isFinished: isFinished ?? this.isFinished,
     );
   }
@@ -1692,6 +1744,9 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (fragments.present) {
+      map['fragments'] = Variable<String>(fragments.value);
+    }
     if (isFinished.present) {
       map['is_finished'] = Variable<bool>(isFinished.value);
     }
@@ -1707,6 +1762,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
           ..write('contentId: $contentId, ')
           ..write('section: $section, ')
           ..write('title: $title, ')
+          ..write('fragments: $fragments, ')
           ..write('isFinished: $isFinished')
           ..write(')'))
         .toString();
@@ -2921,6 +2977,7 @@ typedef $$ServiceItemRowsTableCreateCompanionBuilder =
       required String contentId,
       Value<ServiceSection?> section,
       Value<String?> title,
+      Value<String?> fragments,
       Value<bool> isFinished,
     });
 typedef $$ServiceItemRowsTableUpdateCompanionBuilder =
@@ -2931,6 +2988,7 @@ typedef $$ServiceItemRowsTableUpdateCompanionBuilder =
       Value<String> contentId,
       Value<ServiceSection?> section,
       Value<String?> title,
+      Value<String?> fragments,
       Value<bool> isFinished,
     });
 
@@ -2971,6 +3029,11 @@ class $$ServiceItemRowsTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fragments => $composableBuilder(
+    column: $table.fragments,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3019,6 +3082,11 @@ class $$ServiceItemRowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get fragments => $composableBuilder(
+    column: $table.fragments,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
     builder: (column) => ColumnOrderings(column),
@@ -3051,6 +3119,9 @@ class $$ServiceItemRowsTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get fragments =>
+      $composableBuilder(column: $table.fragments, builder: (column) => column);
 
   GeneratedColumn<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
@@ -3101,6 +3172,7 @@ class $$ServiceItemRowsTableTableManager
                 Value<String> contentId = const Value.absent(),
                 Value<ServiceSection?> section = const Value.absent(),
                 Value<String?> title = const Value.absent(),
+                Value<String?> fragments = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
               }) => ServiceItemRowsCompanion(
                 id: id,
@@ -3109,6 +3181,7 @@ class $$ServiceItemRowsTableTableManager
                 contentId: contentId,
                 section: section,
                 title: title,
+                fragments: fragments,
                 isFinished: isFinished,
               ),
           createCompanionCallback:
@@ -3119,6 +3192,7 @@ class $$ServiceItemRowsTableTableManager
                 required String contentId,
                 Value<ServiceSection?> section = const Value.absent(),
                 Value<String?> title = const Value.absent(),
+                Value<String?> fragments = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
               }) => ServiceItemRowsCompanion.insert(
                 id: id,
@@ -3127,6 +3201,7 @@ class $$ServiceItemRowsTableTableManager
                 contentId: contentId,
                 section: section,
                 title: title,
+                fragments: fragments,
                 isFinished: isFinished,
               ),
           withReferenceMapper: (p0) => p0

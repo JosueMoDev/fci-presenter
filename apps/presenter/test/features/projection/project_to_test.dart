@@ -27,7 +27,8 @@ final ServicePlan _plan =
         )
         .withReading(passageOfJohn('1'))
         .add(praise.toProjectable())
-        .add(faithful.toProjectable());
+        .add(faithful.toProjectable())
+        .add(sampleFile);
 
 void main() {
   setUpAll(() async {

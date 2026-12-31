@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import desktop_drop
 import multiview_desktop
 
 class MainFlutterWindow: NSWindow {
@@ -18,6 +19,8 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: false)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    DesktopDropPlugin.register(
+      with: OperatorRegistrar(plugin: "OperatorFileDrop", controller: flutterViewController))
     outputPlacer = OutputPlacer(messenger: engine.binaryMessenger, operatorWindow: self)
     folderAccess = FolderAccess(messenger: engine.binaryMessenger)
 

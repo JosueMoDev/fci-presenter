@@ -38,6 +38,13 @@ const forever = Song(
   lyrics: 'Solo una',
 );
 
+final ProjectableContent sampleFile = ServiceFile.pdf(
+  id: 'sample',
+  name: 'Informe.pdf',
+  file: 'servicio-informe.pdf',
+  pageCount: 2,
+);
+
 class StoredService implements ServicePlanRepository {
   new([this.plan = const ServicePlan()]);
 
@@ -50,6 +57,10 @@ class StoredService implements ServicePlanRepository {
     _failIfNeeded();
     return plan.copyWith(canRecover: _finished != null);
   }
+
+  @override
+  Future<List<ServiceItem>> finishedItems() async =>
+      _finished?.items ?? const [];
 
   @override
   Future<void> saveItems(List<ServiceItem> items) async {
@@ -103,13 +114,16 @@ class ServiceApp {
     ServicePlan plan = const ServicePlan(),
     List<Song> songs = const [praise, faithful, forever],
     List<Announcement> announcements = const [],
-  }) : service = StoredService(plan),
+    FakeAssets? assets,
+  }) : assets = assets ?? FakeAssets(),
+       service = StoredService(plan),
        songs = FakeSongRepository(songs),
        announcements = FakeAnnouncementRepository(announcements);
 
   final StoredService service;
   final FakeSongRepository songs;
   final FakeAnnouncementRepository announcements;
+  final FakeAssets assets;
   final session = StoredSession();
   final bible = FakeBible(settings: FakeBible.ready);
 
@@ -132,7 +146,7 @@ class ServiceApp {
     container = ProviderContainer(
       overrides: [
         ...bible.overrides,
-        ...FakeAssets().overrides,
+        ...assets.overrides,
         displayGatewayProvider.overrideWithValue(gateway),
         sessionStoreProvider.overrideWithValue(session),
         servicePlanRepositoryProvider.overrideWithValue(service),

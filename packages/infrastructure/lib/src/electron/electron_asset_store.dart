@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:core/core.dart';
@@ -13,6 +15,8 @@ class ElectronAssetStore implements AssetStore {
     required this._readImage,
     required this._copyProgress,
   });
+
+  static const int _partSize = 3 * 1024 * 1024;
 
   final ShellRequest _request;
   final LocationAccess _access;
@@ -76,6 +80,20 @@ class ElectronAssetStore implements AssetStore {
         final String name => name,
         _ => null,
       };
+
+  @override
+  Future<bool> save(String name, Uint8List bytes) async {
+    for (var start = 0; start < bytes.length; start += _partSize) {
+      final end = min(start + _partSize, bytes.length);
+      final isSaved = await _request('images.append', {
+        'name': name,
+        'data': base64Encode(Uint8List.sublistView(bytes, start, end)),
+        'isFirst': start == 0,
+      });
+      if (isSaved != true) return false;
+    }
+    return bytes.isNotEmpty;
+  }
 
   @override
   Future<bool> delete(String name) async =>

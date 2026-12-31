@@ -1,0 +1,26 @@
+name: files_spike
+description: Prototipo desechable de la spec 033.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+  multiview_desktop: 2.1.0
+  pdfrx: 3.9.2
+  desktop_drop: 0.8.4
+  file_selector: 1.1.0
+
+dev_dependencies:
+  very_good_analysis: 11.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

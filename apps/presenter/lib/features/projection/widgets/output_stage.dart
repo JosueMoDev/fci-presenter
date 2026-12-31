@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/output_style.dart';
+import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
@@ -51,6 +52,7 @@ class _Preview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
     isAnimated: !MediaQuery.disableAnimationsOf(context),
     state: watchOutput(ref, outputId),
+    pictures: ref.watch(pictureCacheProvider),
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,
     theme: ref.watch(settingsProvider.select((settings) => settings.theme)),

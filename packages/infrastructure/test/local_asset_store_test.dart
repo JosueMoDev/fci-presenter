@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:core/core.dart';
 import 'package:infrastructure/infrastructure.dart';
@@ -278,5 +279,35 @@ void main() {
     expect(await store.delete('a.jpg'), isTrue);
     expect(await store.delete('a.jpg'), isFalse);
     expect(contentsOf(access.home), {'b.jpg': 'mine'});
+  });
+
+  group('033 los archivos del servicio', () {
+    const name = 'servicio-12ab.pdf';
+    final bytes = Uint8List.fromList([1, 2, 3]);
+
+    test('CA-03 se guardan, se leen y se borran', () async {
+      expect(await store.save(name, bytes), isFalse);
+      await store.open(null);
+      expect(await store.save(name, bytes), isTrue);
+      expect(await store.read(name), bytes);
+      expect(await store.save(name, bytes), isFalse);
+      expect(await store.delete(name), isTrue);
+      expect(await store.read(name), isNull);
+    });
+
+    test('no aparecen entre las imágenes de fondo', () async {
+      await store.open(null);
+      await store.save('servicio-1.jpg', bytes);
+      expect(await store.images(), isEmpty);
+      expect(await store.read('servicio-1.jpg'), bytes);
+    });
+
+    test('solo acepta nombres de la app', () async {
+      await store.open(null);
+      for (final other in ['../servicio-1.pdf', 'foto.jpg', 'x.pdf']) {
+        expect(await store.save(other, bytes), isFalse, reason: other);
+      }
+      expect(contentsOf(oldFolder), isEmpty);
+    });
   });
 }

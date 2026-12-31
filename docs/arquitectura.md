@@ -36,6 +36,7 @@ apps/presenter/lib/
     bible/
     service_plan/
     important_dates/
+    files/                 PDF y fotos del servicio: agregarlos, miniaturas y grupos
     startup/               Carga inicial y pantalla de la llama
     workspace/             Pestañas y contenido abierto en cada una
     assets/                Carpeta de imágenes y modal para elegirlas
@@ -53,6 +54,7 @@ packages/core/lib/src/
   announcements/
   bible/
   service_plan/
+  files/
   important_dates/
   assets/
   settings/
@@ -106,6 +108,7 @@ Son los contratos entre el back y el exterior. `core` los define y nadie más lo
 | `SettingsStore` | Guardar los ajustes: versión por defecto, tema y carpeta | Drift |
 | `LocationAccess` | Elegir una ubicación y recordar su permiso | Código nativo, en `display` |
 | `AssetStore` | Guardar, borrar y mover las imágenes para proyectar | Archivos, en `infrastructure` |
+| `PdfReader` | Abrir un PDF y dibujar sus páginas | `pdfrx`, en `bootstrap` |
 | `BibleProvider` | Versiones, libros, capítulos y búsqueda | Archivos JSON locales |
 | `MediaStore` | Importar imágenes y entregar su copia ajustada | Sistema de archivos |
 | `SessionStore` | Guardar y recuperar lo que estaba en vivo | Drift |

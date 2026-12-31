@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/settings/widgets/theme_sample.dart';
@@ -35,6 +36,7 @@ class OutputSample extends ConsumerWidget {
               state: live.liveFragment == null
                   ? ThemeSample.verse
                   : live.copyWith(mode: ProjectionMode.normal),
+              pictures: ref.watch(pictureCacheProvider),
               background: ref.watch(outputBackgroundProvider),
               image: ref.watch(backgroundImageProvider)?.image,
               theme: settings.theme,

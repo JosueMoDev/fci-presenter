@@ -85,7 +85,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ## Mi servicio
 
-- Es la primera pantalla y contiene el itinerario del culto en cinco pasos: Bienvenida, Lectura inicial, Alabanza, Predicación y Anuncios. Llenarlo es opcional.
+- Es la primera pantalla y contiene el itinerario del culto en seis pasos: Bienvenida, Lectura inicial, Alabanza, Predicación, Anuncios y Archivos. Llenarlo es opcional.
 - Por ahora hay un solo servicio a la vez. Su título lleva la fecha en que se abre la app.
 - La bienvenida y «Ofrendas y diezmos» están siempre. El tema y quién predica se proyectan en una tarjeta inferior.
 - Quitar un elemento no lo borra de la biblioteca.
@@ -95,6 +95,15 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Lo prepara el operador en la misma app: agregar, quitar y reordenar arrastrando dentro de cada paso.
 - Hacer clic en un elemento lo abre en el panel. Su botón Proyectar pone en vivo el primer fragmento. Quitar lo que está en vivo deja solo el fondo.
 - Sin plantillas ni responsables.
+
+### Archivos
+
+- En el paso Archivos se arrastran un PDF o fotos a cualquier parte de la ventana, o se eligen con «Agregar archivo». Agregarlos no los proyecta (spec 033).
+- Las fotos agregadas juntas forman un grupo, ordenado por nombre. Se pueden mover y quitar, menos la que está en vivo.
+- Reproducir pone en vivo la primera página y abre el archivo. Después se avanza como en una canción.
+- La página se ve completa, sobre negro, sin texto ni degradado.
+- La app guarda su propia copia. La borra cuando ningún servicio la usa, tampoco el último finalizado.
+- Solo PDF, JPG y PNG. PowerPoint y Keynote se exportan antes a PDF.
 
 ## Fechas importantes
 

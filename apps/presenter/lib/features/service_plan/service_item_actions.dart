@@ -7,6 +7,7 @@ import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/load_passage.dart';
+import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -28,6 +29,12 @@ Future<void> projectItem(
     }
   },
 );
+
+Future<void> playItem(BuildContext context, ProjectableContent content) async {
+  await projectItem(context, content);
+  if (content.origin.module != ServiceFile.module || !context.mounted) return;
+  await openItem(context, content);
+}
 
 Future<void> projectItemIn(
   BuildContext context,
@@ -61,9 +68,17 @@ Future<void> _loadAndProject(
     if (fragment != null) project(container, loaded, fragment);
   }
 
+  final before = stateOf(container);
+  if (content.fragments.firstOrNull?.picture case final picture?) {
+    final canOpen = await _canOpen(container, picture);
+    if (!canOpen) {
+      return _show(messenger, 'No se encuentra ${content.title}.');
+    }
+    if (stateOf(container) == before) projectFirst(content);
+    return;
+  }
   final passage = passageOf(content.origin);
   if (passage == null) return projectFirst(content);
-  final before = stateOf(container);
   switch (await loadPassage(container.read(bibleSourceProvider), passage)) {
     case Success(:final value):
       if (stateOf(container) == before) projectFirst(value);
@@ -94,5 +109,16 @@ void removeItem(WidgetRef ref, ServiceItem item, int index) {
   );
 }
 
+Future<bool> _canOpen(ProviderContainer container, Picture picture) async {
+  final image = await container
+      .read(pictureCacheProvider)
+      .load(picture, isWanted: () => true);
+  image?.dispose();
+  return image != null;
+}
+
 void _explain(ScaffoldMessengerState messenger, BibleFailure failure) =>
-    messenger.showSnackBar(SnackBar(content: Text(bibleFailureText(failure))));
+    _show(messenger, bibleFailureText(failure));
+
+void _show(ScaffoldMessengerState messenger, String text) =>
+    messenger.showSnackBar(SnackBar(content: Text(text)));

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:infrastructure/src/database/library_database.dart';
@@ -9,14 +11,12 @@ class DriftServicePlanRepository implements ServicePlanRepository {
 
   @override
   Future<ServicePlan> load() => _database.transaction(() async {
-    final items = [
-      for (final row in await _items(isFinished: false)) await _itemFrom(row),
-    ];
+    final items = await _contentsOf(await _items(isFinished: false));
     final finishedItems = await _items(isFinished: true);
     final finishedAnnouncements = await _announcements(isFinished: true);
     final finishedSermon = await _sermon(isFinished: true);
     return ServicePlan(
-      items: items.nonNulls.toList(),
+      items: items,
       welcome: await _welcome() ?? defaultWelcome,
       sermon: await _sermon(isFinished: false) ?? const Sermon(),
       canRecover:
@@ -25,6 +25,11 @@ class DriftServicePlanRepository implements ServicePlanRepository {
           finishedSermon != null,
     );
   });
+
+  @override
+  Future<List<ServiceItem>> finishedItems() => _database.transaction(
+    () async => await _contentsOf(await _items(isFinished: true)),
+  );
 
   @override
   Future<void> saveItems(List<ServiceItem> items) =>
@@ -38,6 +43,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
               contentId: item.content.origin.id,
               section: Value(item.section),
               title: Value(_storedTitle(item.content)),
+              fragments: Value(_storedFragments(item.content)),
             ),
         ]);
       });
@@ -150,7 +156,15 @@ class DriftServicePlanRepository implements ServicePlanRepository {
   );
 
   String? _storedTitle(ProjectableContent content) =>
-      content.origin.module == BibleChapter.module ? content.title : null;
+      switch (content.origin.module) {
+        BibleChapter.module || ServiceFile.module => content.title,
+        _ => null,
+      };
+
+  String? _storedFragments(ProjectableContent content) =>
+      content.origin.module == ServiceFile.module
+      ? jsonEncode(content.fragments.map(fragmentToJson).toList())
+      : null;
 
   bool _isReading(ServiceItemRow row) => row.section == ServiceSection.reading;
 
@@ -161,7 +175,12 @@ class DriftServicePlanRepository implements ServicePlanRepository {
         contentId: row.contentId,
         section: Value(row.section),
         title: Value(row.title),
+        fragments: Value(row.fragments),
       );
+
+  Future<List<ServiceItem>> _contentsOf(List<ServiceItemRow> rows) async => [
+    for (final row in rows) ?await _itemFrom(row),
+  ];
 
   Future<ServiceItem?> _itemFrom(ServiceItemRow row) async {
     final content = await _contentOf(row);
@@ -203,8 +222,24 @@ class DriftServicePlanRepository implements ServicePlanRepository {
           title: title,
           fragments: const [],
         );
+      case ServiceFile.module:
+        return _fileFrom(item);
       default:
         return null;
     }
+  }
+
+  ProjectableContent? _fileFrom(ServiceItemRow item) {
+    final title = item.title;
+    final stored = item.fragments;
+    if (title == null || stored == null) return null;
+    return switch (jsonDecode(stored)) {
+      final List<Object?> fragments => ProjectableContent(
+        origin: ContentOrigin(module: item.module, id: item.contentId),
+        title: title,
+        fragments: fragments.map(fragmentFromJson).toList(),
+      ),
+      _ => null,
+    };
   }
 }

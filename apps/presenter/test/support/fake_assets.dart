@@ -7,15 +7,20 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
+import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/themes/image_decoder.dart';
+
+import 'fake_pictures.dart';
 
 class FakeAssets implements AssetStore {
   static const defaultFolder = '/Users/iglesia/dev/fci/assets';
 
   static late ui.Image picture;
 
-  static Future<void> prepare() async =>
-      picture = await createTestImage(width: 4, height: 4);
+  static Future<void> prepare() async {
+    picture = await createTestImage(width: 4, height: 4);
+    await FakeCodec.prepare();
+  }
 
   final folders = <String, Set<String>>{
     defaultFolder: {'cielo.jpg', 'mar.png'},
@@ -23,6 +28,9 @@ class FakeAssets implements AssetStore {
   final unavailable = <String>{};
   final damaged = <String>{};
   final calls = <String>[];
+  final saved = <String, Uint8List>{};
+  final codec = FakeCodec();
+  bool failsToSave = false;
   AssetLocation? nextLocation;
   List<XFile> nextFiles = [];
   Completer<void>? copyGate;
@@ -37,6 +45,9 @@ class FakeAssets implements AssetStore {
     assetStoreProvider.overrideWithValue(this),
     locationAccessProvider.overrideWithValue(_FakeAccess(this)),
     pickImagesProvider.overrideWithValue(() async => nextFiles),
+    pickFilesProvider.overrideWithValue(() async => nextFiles),
+    pdfReaderProvider.overrideWithValue(const FakePdfReader()),
+    pictureCodecProvider.overrideWithValue(codec),
     decodeImageProvider.overrideWithValue(
       (bytes) async => damaged.contains(String.fromCharCodes(bytes))
           ? null
@@ -123,6 +134,7 @@ class FakeAssets implements AssetStore {
   @override
   Future<Uint8List?> read(String name) async {
     calls.add('read $name');
+    if (saved[name] case final bytes?) return bytes;
     return current.contains(name) ? Uint8List.fromList(name.codeUnits) : null;
   }
 
@@ -135,20 +147,30 @@ class FakeAssets implements AssetStore {
   }
 
   @override
-  Future<bool> delete(String name) async => current.remove(name);
+  Future<bool> save(String name, Uint8List bytes) async {
+    if (failsToSave) return false;
+    saved[name] = bytes;
+    return true;
+  }
+
+  @override
+  Future<bool> delete(String name) async =>
+      saved.remove(name) != null || current.remove(name);
 }
 
-XFile pickedFile(String name) =>
-    _PickedFile('/Users/iglesia/Fotos/$name', name);
+XFile pickedFile(String name, {List<int>? bytes}) =>
+    _PickedFile('/Users/iglesia/Fotos/$name', name, bytes ?? name.codeUnits);
 
 class _PickedFile extends XFile {
-  new(super.path, this.name);
+  new(super.path, this.name, this._bytes);
+
+  final List<int> _bytes;
 
   @override
   final String name;
 
   @override
-  Future<Uint8List> readAsBytes() async => Uint8List.fromList(name.codeUnits);
+  Future<Uint8List> readAsBytes() async => Uint8List.fromList(_bytes);
 }
 
 class _FakeAccess implements LocationAccess {

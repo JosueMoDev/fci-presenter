@@ -86,6 +86,9 @@ class FakeServicePlanRepository implements ServicePlanRepository {
   Future<ServicePlan> load() async => plan;
 
   @override
+  Future<List<ServiceItem>> finishedItems() async => const [];
+
+  @override
   Future<void> saveItems(List<ServiceItem> items) async {
     if (fails) throw Exception('disk');
     saved = items;

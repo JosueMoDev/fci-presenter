@@ -10,6 +10,7 @@ environment:
 dependencies:
   core:
     path: ../../packages/core
+  desktop_drop: 0.8.4
   display:
     path: ../../packages/display
   file_selector: 1.1.0
@@ -19,6 +20,7 @@ dependencies:
   infrastructure:
     path: ../../packages/infrastructure
   material_ui: 1.14.0
+  pdfrx: 3.9.2
 
 dev_dependencies:
   flutter_test:

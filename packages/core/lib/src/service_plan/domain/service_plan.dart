@@ -31,6 +31,7 @@ abstract class ServicePlan with _$ServicePlan {
     ServiceStep.reading => reading != null,
     ServiceStep.music => itemsIn(ServiceSection.music).isNotEmpty,
     ServiceStep.sermon => sermon.isComplete,
+    ServiceStep.files => itemsIn(ServiceSection.files).isNotEmpty,
   };
 
   ServicePlan withReading(ProjectableContent reading) => _withSection(

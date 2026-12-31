@@ -9,6 +9,7 @@ extension ServiceStepText on ServiceStep {
     ServiceStep.music => 'Alabanza',
     ServiceStep.sermon => 'Predicación',
     ServiceStep.announcements => 'Anuncios',
+    ServiceStep.files => 'Archivos',
   };
 
   String get help => switch (this) {
@@ -22,5 +23,8 @@ extension ServiceStepText on ServiceStep {
       'El tema, quién predica y los versículos que va a usar.',
     ServiceStep.announcements =>
       'Los que siempre van y los que son solo de este culto.',
+    ServiceStep.files =>
+      'Presentaciones en PDF y fotos de este servicio. '
+          'Agregarlos no los proyecta.',
   };
 }

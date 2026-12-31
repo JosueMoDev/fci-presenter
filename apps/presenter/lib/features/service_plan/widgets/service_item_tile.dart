@@ -49,7 +49,9 @@ class ServiceItemTile extends ConsumerWidget {
         ServiceSection.music =>
           ref.watch(songProvider(content.origin.id)).value?.artists.join(', '),
         ServiceSection.announcements => 'Solo este culto',
-        ServiceSection.reading || ServiceSection.verses => null,
+        ServiceSection.reading ||
+        ServiceSection.verses ||
+        ServiceSection.files => null,
       },
       content: content,
       onProject: () => unawaited(projectItem(context, content)),

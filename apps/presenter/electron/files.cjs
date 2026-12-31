@@ -10,6 +10,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
+  '.pdf': 'application/pdf',
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
 };
