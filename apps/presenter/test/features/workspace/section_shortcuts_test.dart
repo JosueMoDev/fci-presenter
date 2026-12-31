@@ -124,7 +124,7 @@ void main() {
     expect(isWriting(tester), isFalse);
 
     await command(tester, _right);
-    expect(section(tester), LibrarySection.announcements);
+    expect(section(tester), LibrarySection.service);
   });
 
   testWidgets('CA-08 an open window keeps the tab', (tester) async {

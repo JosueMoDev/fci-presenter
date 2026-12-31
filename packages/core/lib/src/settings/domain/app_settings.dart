@@ -1,6 +1,7 @@
 import 'package:core/src/assets/domain/asset_location.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
 import 'package:core/src/clock/domain/service_clock.dart';
+import 'package:core/src/projection/domain/occasion_animation.dart';
 import 'package:core/src/settings/domain/appearance.dart';
 import 'package:core/src/settings/domain/image_shade.dart';
 import 'package:core/src/settings/domain/output_text_size.dart';
@@ -22,6 +23,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(ServiceClock.defaultMinutes) int timerMinutes,
     int? exactTimer,
     @Default(true) bool isAlarmOn,
+    @Default(OccasionAnimation.confetti) OccasionAnimation animation,
   }) = _AppSettings;
 
   const new _();
@@ -61,6 +63,9 @@ abstract class AppSettings with _$AppSettings {
       _ => null,
     },
     isAlarmOn: json['isAlarmOn'] != false,
+    animation:
+        OccasionAnimation.values.asNameMap()[json['animation']] ??
+        OccasionAnimation.confetti,
   );
 
   String get versionId => defaultVersionId ?? BibleVersion.defaultId;
@@ -90,6 +95,7 @@ abstract class AppSettings with _$AppSettings {
     'timerMinutes': timerMinutes,
     'exactTimer': exactTimer,
     'isAlarmOn': isAlarmOn,
+    'animation': animation.name,
   };
 
   static Map<String, T> _perOutput<T extends Object>(

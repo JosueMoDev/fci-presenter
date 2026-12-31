@@ -6,8 +6,8 @@ Distribución en escritorio:
 
 | Zona | Contenido |
 |---|---|
-| Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos) y Ajustes |
-| Izquierda | Una tarjeta por pantalla conectada, qué está en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Debajo, el temporizador y cronómetro; con poca altura, en una sola fila. Siempre visible |
+| Arriba | Pestañas Música, Biblia, Mi servicio (con su número de elementos) y Ajustes |
+| Izquierda | Una tarjeta por pantalla conectada, qué está en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. A su lado, el botón de la animación. Debajo, el temporizador y cronómetro; con poca altura, en una sola fila. Siempre visible |
 | Derecha | Contenido de la pestaña elegida |
 
 El panel parte de 560 de ancho y el contenido de 620; lo que sobra se reparte en partes iguales.
@@ -22,10 +22,11 @@ Con un video en vivo, entre las tarjetas y los controles aparece el reproductor:
 
 Contenido de cada pestaña:
 
-- **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
+- **Música:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Buscador de Mi servicio:** encuentra libros, citas y palabras con las mismas reglas que Biblia, y tiene sus propias versiones. Los resultados ocupan el lugar de los capítulos (spec 040).
 - **Mi servicio:** un stepper de seis pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).
+- **Animaciones:** es una ventana, no una pestaña. El botón tiene dos partes: el nombre pone o quita la animación, y la flecha abre la ventana, con una muestra en movimiento de cada una. Elegir no proyecta; Poner sí. Encendido, el botón es morado (spec 042).
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
@@ -41,7 +42,7 @@ Reglas:
 - Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
 - En un grupo de opciones, la elegida lleva borde morado y fondo morado suave.
 - Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio, su buscador y las tarjetas de pantalla, de 44. Las flechas de una pantalla aparte son más discretas, de 30.
-- Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Los tipos de anuncio tienen un color propio en su ícono. El borde del control con foco es ámbar, para no confundirse con ninguno.
+- Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Las ofrendas y los demás anuncios tienen un color propio en su ícono. El borde del control con foco es ámbar, para no confundirse con ninguno.
 - La letra de la interfaz es Inter.
 - Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.
 - Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.

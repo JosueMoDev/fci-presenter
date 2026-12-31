@@ -632,16 +632,16 @@ class $AnnouncementRowsTable extends AnnouncementRows
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
-  late final GeneratedColumnWithTypeConverter<AnnouncementKind, String> kind =
-      GeneratedColumn<String>(
-        'kind',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: Constant(AnnouncementKind.notice.name),
-      ).withConverter<AnnouncementKind>($AnnouncementRowsTable.$converterkind);
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('notice'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -696,6 +696,12 @@ class $AnnouncementRowsTable extends AnnouncementRows
         isFinished.isAcceptableOrUnknown(data['is_finished']!, _isFinishedMeta),
       );
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     return context;
   }
 
@@ -725,12 +731,10 @@ class $AnnouncementRowsTable extends AnnouncementRows
         DriftSqlType.bool,
         data['${effectivePrefix}is_finished'],
       )!,
-      kind: $AnnouncementRowsTable.$converterkind.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}kind'],
-        )!,
-      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
     );
   }
 
@@ -738,9 +742,6 @@ class $AnnouncementRowsTable extends AnnouncementRows
   $AnnouncementRowsTable createAlias(String alias) {
     return $AnnouncementRowsTable(attachedDatabase, alias);
   }
-
-  static JsonTypeConverter2<AnnouncementKind, String, String> $converterkind =
-      const EnumNameConverter<AnnouncementKind>(AnnouncementKind.values);
 }
 
 class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
@@ -749,7 +750,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
   final String body;
   final String? expiresOn;
   final bool isFinished;
-  final AnnouncementKind kind;
+  final String kind;
   const AnnouncementRow({
     required this.id,
     required this.title,
@@ -768,11 +769,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       map['expires_on'] = Variable<String>(expiresOn);
     }
     map['is_finished'] = Variable<bool>(isFinished);
-    {
-      map['kind'] = Variable<String>(
-        $AnnouncementRowsTable.$converterkind.toSql(kind),
-      );
-    }
+    map['kind'] = Variable<String>(kind);
     return map;
   }
 
@@ -800,9 +797,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       body: serializer.fromJson<String>(json['body']),
       expiresOn: serializer.fromJson<String?>(json['expiresOn']),
       isFinished: serializer.fromJson<bool>(json['isFinished']),
-      kind: $AnnouncementRowsTable.$converterkind.fromJson(
-        serializer.fromJson<String>(json['kind']),
-      ),
+      kind: serializer.fromJson<String>(json['kind']),
     );
   }
   @override
@@ -814,9 +809,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
       'body': serializer.toJson<String>(body),
       'expiresOn': serializer.toJson<String?>(expiresOn),
       'isFinished': serializer.toJson<bool>(isFinished),
-      'kind': serializer.toJson<String>(
-        $AnnouncementRowsTable.$converterkind.toJson(kind),
-      ),
+      'kind': serializer.toJson<String>(kind),
     };
   }
 
@@ -826,7 +819,7 @@ class AnnouncementRow extends DataClass implements Insertable<AnnouncementRow> {
     String? body,
     Value<String?> expiresOn = const Value.absent(),
     bool? isFinished,
-    AnnouncementKind? kind,
+    String? kind,
   }) => AnnouncementRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -881,7 +874,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
   final Value<String> body;
   final Value<String?> expiresOn;
   final Value<bool> isFinished;
-  final Value<AnnouncementKind> kind;
+  final Value<String> kind;
   final Value<int> rowid;
   const AnnouncementRowsCompanion({
     this.id = const Value.absent(),
@@ -929,7 +922,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
     Value<String>? body,
     Value<String?>? expiresOn,
     Value<bool>? isFinished,
-    Value<AnnouncementKind>? kind,
+    Value<String>? kind,
     Value<int>? rowid,
   }) {
     return AnnouncementRowsCompanion(
@@ -962,9 +955,7 @@ class AnnouncementRowsCompanion extends UpdateCompanion<AnnouncementRow> {
       map['is_finished'] = Variable<bool>(isFinished.value);
     }
     if (kind.present) {
-      map['kind'] = Variable<String>(
-        $AnnouncementRowsTable.$converterkind.toSql(kind.value),
-      );
+      map['kind'] = Variable<String>(kind.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2613,7 +2604,7 @@ typedef $$AnnouncementRowsTableCreateCompanionBuilder =
       required String body,
       Value<String?> expiresOn,
       Value<bool> isFinished,
-      Value<AnnouncementKind> kind,
+      Value<String> kind,
       Value<int> rowid,
     });
 typedef $$AnnouncementRowsTableUpdateCompanionBuilder =
@@ -2623,7 +2614,7 @@ typedef $$AnnouncementRowsTableUpdateCompanionBuilder =
       Value<String> body,
       Value<String?> expiresOn,
       Value<bool> isFinished,
-      Value<AnnouncementKind> kind,
+      Value<String> kind,
       Value<int> rowid,
     });
 
@@ -2661,10 +2652,9 @@ class $$AnnouncementRowsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<AnnouncementKind, AnnouncementKind, String>
-  get kind => $composableBuilder(
+  ColumnFilters<String> get kind => $composableBuilder(
     column: $table.kind,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
+    builder: (column) => ColumnFilters(column),
   );
 }
 
@@ -2734,7 +2724,7 @@ class $$AnnouncementRowsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumnWithTypeConverter<AnnouncementKind, String> get kind =>
+  GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
 }
 
@@ -2780,7 +2770,7 @@ class $$AnnouncementRowsTableTableManager
                 Value<String> body = const Value.absent(),
                 Value<String?> expiresOn = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
-                Value<AnnouncementKind> kind = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnnouncementRowsCompanion(
                 id: id,
@@ -2798,7 +2788,7 @@ class $$AnnouncementRowsTableTableManager
                 required String body,
                 Value<String?> expiresOn = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
-                Value<AnnouncementKind> kind = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnnouncementRowsCompanion.insert(
                 id: id,

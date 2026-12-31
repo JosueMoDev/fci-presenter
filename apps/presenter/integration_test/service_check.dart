@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/run_presenter.dart';
+import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/load_passage.dart';
@@ -17,26 +18,21 @@ import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/startup/startup_notifier.dart';
-import 'package:presenter/output/output_confetti.dart';
+import 'package:presenter/output/animations/animation_style.dart';
+import 'package:presenter/output/output_animation.dart';
 import 'package:presenter/output/output_view.dart';
 
 const _bookId = 'JHN';
 const _chapter = 3;
 const _firstVerse = 16;
 const _lastVerse = 18;
-const _birthday = Announcement(
-  id: 'check',
-  title: 'Cumpleaños',
-  text: '¡Feliz cumpleaños!\nEl confeti cae detrás del texto',
-  kind: AnnouncementKind.birthday,
-);
 const int _bytesPerMegabyte = 1024 * 1024;
 const _maxStartTime = Duration(seconds: 60);
 const _maxSearchTime = Duration(seconds: 30);
 const _maxChangeTime = Duration(seconds: 6);
 const _timeToLook = Duration(seconds: 3);
 const _timeToSettle = Duration(milliseconds: 1500);
-const _memorySamples = 24;
+const _samplesPerAnimation = 4;
 const _timeBetweenSamples = Duration(seconds: 1);
 const _maxFrameWork = Duration(microseconds: 16667);
 const _maxSlowShare = 0.05;
@@ -103,7 +99,7 @@ class _ServiceCheck {
 
     await _checkWelcome(external);
     await _checkRange(external.length);
-    await _checkConfetti(external.length);
+    await _checkAnimations(external.length);
     await _checkClear(external);
   }
 
@@ -172,29 +168,30 @@ class _ServiceCheck {
     );
   }
 
-  Future<void> _checkConfetti(int openCount) async {
-    _announce(
-      'Paso 4: confeti durante ${_memorySamples + _timeToLook.inSeconds} s. '
-      'Mira si se mueve fluido',
-    );
-    final content = _birthday.toProjectable();
-    _projection.project(content, content.fragments.first);
-    await _pause(_timeToLook);
-    expect(
-      'hay confeti en ${_countInOutputs<OutputConfetti>()} de $openCount',
-      isMet:
-          _countInOutputs<OutputConfetti>() == openCount &&
-          _showsLive(openCount),
-    );
-
+  Future<void> _checkAnimations(int openCount) async {
+    _announce('Paso 4: las animaciones, una por una. Mira si se mueven fluido');
+    final live = _live;
+    final animations = _container.read(animationSwitchProvider.notifier);
     final memory = <int>[];
-    final frames = await _recordFrames(() async {
-      for (var sample = 0; sample < _memorySamples; sample++) {
-        await _pause(_timeBetweenSamples);
-        memory.add(ProcessInfo.currentRss ~/ _bytesPerMegabyte);
-      }
-    });
-    _expectSmooth(frames);
+    for (final animation in OccasionAnimation.values) {
+      await animations.show(animation);
+      await _pause(_timeToSettle);
+      expect(
+        '${animation.label}: está en todas y no cambia lo que está en vivo',
+        isMet:
+            _countInOutputs<OutputAnimation>() == openCount &&
+            _live == live &&
+            _showsLive(openCount),
+      );
+      _expectSmooth(
+        await _recordFrames(() async {
+          for (var sample = 0; sample < _samplesPerAnimation; sample++) {
+            await _pause(_timeBetweenSamples);
+            memory.add(ProcessInfo.currentRss ~/ _bytesPerMegabyte);
+          }
+        }),
+      );
+    }
     _expectStable(memory);
   }
 
@@ -244,12 +241,13 @@ class _ServiceCheck {
   }
 
   Future<void> _checkClear(List<Output> external) async {
-    _announce('Paso 5: al limpiar, el confeti desaparece');
+    _announce('Paso 5: al quitar la animación, la app descansa');
+    _container.read(animationSwitchProvider.notifier).turnOff();
     _projection.clear();
     await _pause(_timeToSettle);
     expect(
-      'no queda confeti',
-      isMet: _find<OutputConfetti>(everywhere: true).isEmpty,
+      'no queda ninguna animación',
+      isMet: _find<OutputAnimation>(everywhere: true).isEmpty,
     );
     final frames = await _recordFrames(() => _pause(_timeToLook));
     expect(

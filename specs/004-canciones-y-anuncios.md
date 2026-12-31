@@ -2,6 +2,8 @@
 
 Estado: **terminada el 2026-12-29**. Falta Intel, en la prueba general del MVP.
 
+La spec 041 quita la pestaña Anuncios, la vigencia, los archivados y Duplicar.
+
 ## Problema
 
 La iglesia necesita su propio cancionero y sus anuncios, guardados en la computadora y fáciles de encontrar durante el culto.

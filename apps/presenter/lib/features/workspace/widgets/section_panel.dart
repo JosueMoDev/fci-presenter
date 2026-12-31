@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/panel_card.dart';
-import 'package:presenter/features/announcements/announcement_library.dart';
 import 'package:presenter/features/bible/bible_library.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
@@ -34,9 +33,6 @@ class SectionPanel extends ConsumerWidget {
           : switch (section) {
               LibrarySection.songs => SongLibrary(searchFocus: searchFocus),
               LibrarySection.bible => BibleLibrary(searchFocus: searchFocus),
-              LibrarySection.announcements => AnnouncementLibrary(
-                searchFocus: searchFocus,
-              ),
               LibrarySection.service => ServicePlanPanel(
                 searchFocus: searchFocus,
               ),

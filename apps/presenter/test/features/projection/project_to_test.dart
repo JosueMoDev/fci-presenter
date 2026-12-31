@@ -112,7 +112,7 @@ void main() {
       await openStep(tester, step);
       expect(button, findsWidgets, reason: step.name);
     }
-    for (final section in ['songs', 'bible', 'announcements']) {
+    for (final section in ['songs', 'bible']) {
       await openSection(tester, section);
       expect(button, findsNothing, reason: section);
     }

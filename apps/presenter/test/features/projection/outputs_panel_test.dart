@@ -54,7 +54,6 @@ void main() {
     expect(LibrarySection.values.map((section) => section.label), [
       'Música',
       'Biblia',
-      'Anuncios',
       'Mi servicio',
       'Ajustes',
     ]);

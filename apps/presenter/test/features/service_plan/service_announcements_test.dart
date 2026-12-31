@@ -1,99 +1,77 @@
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
-import 'package:presenter/features/projection/outputs_notifier.dart';
-import 'package:presenter/output/output_view.dart';
+import 'package:presenter/features/library/library_section.dart';
+import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 
-import '../../support/fake_display_gateway.dart';
+import '../../support/library_app.dart';
+import '../../support/marks.dart';
 import '../../support/operator_panel.dart';
 import '../../support/service_app.dart';
 
+const _retreat = Announcement(id: 'n', title: 'Retiro', text: 'Retiro');
+
 void main() {
   final offering = keyed('plan-offering');
+  final row = planRow(ServiceSection.announcements, 0);
 
-  Future<ServiceApp> openAnnouncements(WidgetTester tester) async {
-    final app = ServiceApp();
+  Future<ServiceApp> openAnnouncements(
+    WidgetTester tester, {
+    Announcement? saved,
+  }) async {
+    final app = ServiceApp(
+      plan: saved == null
+          ? const ServicePlan()
+          : const ServicePlan().add(saved.toProjectable()),
+      announcements: [?saved],
+    );
     await app.open(tester);
     await openStep(tester, ServiceStep.announcements);
     return app;
   }
 
-  Future<void> add(
-    WidgetTester tester,
-    String text, [
-    AnnouncementKind? kind,
-  ]) async {
-    if (kind != null) {
-      await tapAndSettle(tester, keyed('announcement-kind-${kind.name}'));
-    }
+  Future<void> add(WidgetTester tester, String text) async {
     await write(tester, 'announcement-text', text);
     await tapAndSettle(tester, keyed('add-announcement'));
   }
 
-  testWidgets('CA-15 the offering is always there and cannot be removed', (
-    tester,
-  ) async {
-    final app = await openAnnouncements(tester);
+  Future<void> edit(WidgetTester tester, String text) async {
+    await tapAndSettle(tester, inside(row, find.text('Retiro')));
+    await tapText(tester, 'Editar');
+    await fillEditor(tester, {'text': text});
+    await tapKey(tester, LogicalKeyboardKey.keyS, holding: command);
+  }
 
-    expect(inside(offering, find.text('Ofrendas y diezmos')), findsOneWidget);
-    expect(inside(offering, find.text('Siempre')), findsOneWidget);
-    expect(
-      inside(offering, find.byTooltip('Quitar del servicio')),
-      findsNothing,
-    );
-    expect(keyed('announcement-kind-offering'), findsNothing);
-
-    await projectRow(tester, offering);
-    expect(app.liveText, 'Ofrendas y diezmos');
-    expect(inside(offering, find.text('En vivo')), findsOneWidget);
+  test('041 CA-01 there is no tab for the announcements', () {
+    expect(LibrarySection.values.map((section) => section.label), [
+      'Música',
+      'Biblia',
+      'Mi servicio',
+      'Ajustes',
+    ]);
   });
 
-  testWidgets('CA-16 CA-17 CA-18 each kind is kept and shown in the list', (
+  testWidgets('041 CA-02 a written one is listed without choosing a kind', (
     tester,
   ) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final app = await openAnnouncements(tester);
-    app.gateway.connect([hall]);
-    await tester.pumpAndSettle();
-    await app.container.read(outputsProvider.notifier).toggle(hall);
-    await tester.pumpAndSettle();
-    final cases = {
-      AnnouncementKind.notice: ('Aviso', LineIcons.megaphone),
-      AnnouncementKind.birthday: ('Cumpleaños', LineIcons.cake),
-      AnnouncementKind.christmas: ('Navidad', LineIcons.snowflake),
-    };
-
-    for (final (index, MapEntry(key: kind, value: (label, icon)))
-        in cases.entries.indexed) {
-      await add(tester, 'Mensaje $label', kind);
-      expect(app.announcements.all.last.kind, kind);
-
-      final row = planRow(ServiceSection.announcements, index);
-      expect(inside(row, find.text(label)), findsOneWidget);
-      expect(inside(row, lineIcon(icon)), findsOneWidget);
-      expect(inside(row, find.text('Solo este culto')), findsOneWidget);
-
-      await projectRow(tester, row);
-      expect(tester.takeException(), isNull);
-      expect(app.liveText, 'Mensaje $label');
-      expect(
-        inside(find.byType(OutputView).first, find.byType(LineIcon)),
-        findsNothing,
-      );
+    final live = app.live;
+    for (final kind in ['Aviso', 'Cumpleaños', 'Navidad']) {
+      expect(find.text(kind), findsNothing);
     }
-  });
-
-  testWidgets('CA-17 without choosing it is a notice', (tester) async {
-    final app = await openAnnouncements(tester);
     await add(tester, 'Reunión de jóvenes');
 
-    expect(app.announcements.all.single.kind, AnnouncementKind.notice);
+    expect(inside(row, find.text('Reunión de jóvenes')), findsOneWidget);
+    expect(inside(row, find.text('Solo este culto')), findsOneWidget);
+    expect(inside(row, lineIcon(LineIcons.megaphone)), findsOneWidget);
+    expect(app.live, live);
+
+    await projectRow(tester, row);
+    expect(app.liveText, 'Reunión de jóvenes');
   });
 
-  testWidgets('CA-17 empty or repeated ones are not added', (tester) async {
+  testWidgets('041 CA-03 empty or repeated ones are not added', (tester) async {
     final app = await openAnnouncements(tester);
     for (final text in ['  ', 'Retiro', 'Retiro', ' retiro ']) {
       await add(tester, text);
@@ -104,39 +82,77 @@ void main() {
     expect(app.service.plan.items, hasLength(1));
   });
 
-  testWidgets('CA-22 removing a live one leaves only the background', (
+  testWidgets('041 CA-04 the offering is always there', (tester) async {
+    final app = await openAnnouncements(tester, saved: _retreat);
+    expect(inside(offering, find.text('Ofrendas y diezmos')), findsOneWidget);
+    expect(inside(offering, find.text('Siempre')), findsOneWidget);
+    expect(
+      inside(offering, find.byTooltip('Quitar del servicio')),
+      findsNothing,
+    );
+    await app.container.read(servicePlanProvider.notifier).finish();
+    await tester.pumpAndSettle();
+
+    expect(offering, findsOneWidget);
+    expect(row, findsNothing);
+    expect(app.service.plan.welcome, defaultWelcome);
+    await projectRow(tester, offering);
+    expect(app.liveText, 'Ofrendas y diezmos');
+    expect(inside(offering, find.text('En vivo')), findsOneWidget);
+  });
+
+  testWidgets('041 CA-06 correcting one changes the list, not the screens', (
+    tester,
+  ) async {
+    final app = await openAnnouncements(tester, saved: _retreat);
+    await projectRow(tester, row);
+    await edit(tester, 'Retiro de jóvenes\n\nEl sábado');
+
+    expect(app.announcements.all.single.title, 'Retiro de jóvenes');
+    expect(app.liveText, 'Retiro');
+    expect(lineTile(2), findsOneWidget);
+    await tapText(tester, 'Volver');
+    expect(inside(row, find.text('Retiro de jóvenes')), findsOneWidget);
+  });
+
+  testWidgets('041 CA-06 only the text can be written', (tester) async {
+    final app = await openAnnouncements(tester, saved: _retreat);
+    await tapAndSettle(tester, inside(row, find.text('Retiro')));
+    expect(find.text('Duplicar'), findsNothing);
+    await tapText(tester, 'Editar');
+    expect(keyed('editor-title'), findsNothing);
+    expect(keyed('editor-last-day'), findsNothing);
+    await fillEditor(tester, {'text': ' '});
+    await tapText(tester, 'Guardar');
+
+    expect(find.text('Escribe el texto del anuncio.'), findsOneWidget);
+    expect(app.announcements.all, [_retreat]);
+  });
+
+  testWidgets('041 removing one deletes it, even if it is live', (
     tester,
   ) async {
     final app = await openAnnouncements(tester);
     await add(tester, 'Retiro');
-    final row = planRow(ServiceSection.announcements, 0);
     await projectRow(tester, row);
-
     await removeRow(tester, row);
 
     expect(app.live, const ProjectionState());
     expect(app.service.plan.items, isEmpty);
+    expect(app.announcements.all, isEmpty);
     expect(offering, findsOneWidget);
+
+    await add(tester, 'Retiro');
+    expect(app.announcements.all, hasLength(1));
+    expect(row, findsOneWidget);
   });
 
-  testWidgets('CA-20 one added from Anuncios appears here', (tester) async {
-    final app = ServiceApp(
-      announcements: const [
-        Announcement(id: 'n', title: 'Retiro', text: 'Pronto'),
-      ],
-    );
-    await app.open(tester);
-    await openSection(tester, 'announcements');
-    await tapAndSettle(
-      tester,
-      inside(keyed('open-n'), find.byTooltip('Agregar al servicio')),
-    );
-    await openSection(tester, 'service');
-    await openStep(tester, ServiceStep.announcements);
+  testWidgets('041 CA-09 the help does not mention the tab', (tester) async {
+    await openAnnouncements(tester);
+    await tapKey(tester, LogicalKeyboardKey.f1);
 
-    expect(
-      inside(planRow(ServiceSection.announcements, 0), find.text('Retiro')),
-      findsOneWidget,
-    );
+    expect(keyed('help-service'), findsOneWidget);
+    expect(keyed('help-announcements'), findsNothing);
+    expect(find.text('Escribe un anuncio nuevo'), findsNothing);
   });
 }

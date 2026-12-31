@@ -5,11 +5,7 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 
 enum AddedAnnouncement { added, empty, repeated, failed }
 
-Future<AddedAnnouncement> addAnnouncement(
-  WidgetRef ref,
-  String text,
-  AnnouncementKind kind,
-) async {
+Future<AddedAnnouncement> addAnnouncement(WidgetRef ref, String text) async {
   final written = _keyOf(text);
   if (written.isEmpty) return AddedAnnouncement.empty;
   final plan = ref.read(servicePlanProvider).plan;
@@ -20,16 +16,9 @@ Future<AddedAnnouncement> addAnnouncement(
   if (isRepeated) return AddedAnnouncement.repeated;
 
   final service = ref.read(servicePlanProvider.notifier);
-  final saved = (ref.read(announcementsProvider).value ?? const [])
-      .where((it) => it.kind == kind && _keyOf(it.text) == written)
-      .firstOrNull;
-  if (saved != null) {
-    await service.add(saved.toProjectable());
-    return AddedAnnouncement.added;
-  }
   final result = await SaveAnnouncement(
     ref.read(announcementRepositoryProvider),
-  )(title: text, text: text, kind: kind);
+  )(text: text);
   switch (result) {
     case Success(:final value):
       await service.add(value.toProjectable());

@@ -24,11 +24,6 @@ final List<Song> _songs = [
     lyrics: 'Primera frase\n\nSublime gracia\n\nFinal',
   ),
 ];
-const _news = [
-  Announcement(id: 'a1', title: 'Ayuno', text: 'El viernes\n\nA las seis'),
-  Announcement(id: 'a2', title: 'Retiro', text: 'En marzo'),
-];
-
 void main() {
   final search = find.byType(TextField).first;
   late FakeSongRepository songs;
@@ -46,7 +41,6 @@ void main() {
     await pumpLibraryApp(
       tester,
       songs: songs,
-      announcements: FakeAnnouncementRepository(_news),
       bible: FakeBible(settings: FakeBible.ready),
     );
   }
@@ -83,18 +77,6 @@ void main() {
     expect(mark, findsNothing);
     await tapKey(tester, up, holding: command);
     expectMarked(find.text('Gracia'));
-  });
-
-  testWidgets('028 CA-01 the mark goes through the announcements', (
-    tester,
-  ) async {
-    await openPanel(tester);
-    await openSection(tester, 'announcements');
-
-    for (final title in ['Ayuno', 'Retiro', 'Retiro']) {
-      await tapKey(tester, down, holding: command);
-      expectMarked(find.text(title));
-    }
   });
 
   testWidgets('028 CA-01 the results of the Bible open with Enter', (
@@ -172,7 +154,7 @@ void main() {
     expect(mark, findsNothing);
 
     await tapKey(tester, down, holding: command);
-    await openSection(tester, 'announcements');
+    await openSection(tester, 'service');
     expect(mark, findsNothing);
     await openSection(tester, 'songs');
     expect(mark, findsNothing);
@@ -265,11 +247,6 @@ void main() {
     await tapKey(tester, down, holding: command);
     await tapKey(tester, enter, holding: option);
     expect(liveText(tester), 'Doce, texto 1');
-
-    await openSection(tester, 'announcements');
-    await tapKey(tester, down, holding: command);
-    await tapKey(tester, enter, holding: option);
-    expect(liveText(tester), 'El viernes');
   });
 
   testWidgets('028 CA-05 nothing is projected without a mark', (tester) async {
@@ -340,11 +317,6 @@ void main() {
       await create();
       expect(find.text('Nueva canción').hitTestable(), findsOneWidget);
       expect(find.byKey(const ValueKey('editor-artists')), findsOneWidget);
-      await tapText(tester, 'Cancelar');
-
-      await openSection(tester, 'announcements');
-      await create();
-      expect(find.byKey(const ValueKey('editor-last-day')), findsOneWidget);
       await tapText(tester, 'Cancelar');
 
       for (final section in ['bible', 'service', 'settings']) {

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProjectableContent {
 
- ContentOrigin get origin; String get title; List<Fragment> get fragments; OccasionAnimation? get animation; SlideInterval? get interval;
+ ContentOrigin get origin; String get title; List<Fragment> get fragments; SlideInterval? get interval;
 /// Create a copy of ProjectableContent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ProjectableContentCopyWith<ProjectableContent> get copyWith => _$ProjectableCon
 @override
 bool operator ==(Object other) {
   final _this = this as ProjectableContent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectableContent&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.title, _this.title) || other.title == _this.title)&&const DeepCollectionEquality().equals(other.fragments, _this.fragments)&&(identical(other.animation, _this.animation) || other.animation == _this.animation)&&(identical(other.interval, _this.interval) || other.interval == _this.interval));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectableContent&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.title, _this.title) || other.title == _this.title)&&const DeepCollectionEquality().equals(other.fragments, _this.fragments)&&(identical(other.interval, _this.interval) || other.interval == _this.interval));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProjectableContent;
-  return Object.hash(runtimeType,_this.origin,_this.title,const DeepCollectionEquality().hash(_this.fragments),_this.animation,_this.interval);
+  return Object.hash(runtimeType,_this.origin,_this.title,const DeepCollectionEquality().hash(_this.fragments),_this.interval);
 }
 
 @override
 String toString() {
   final _this = this as ProjectableContent;
-  return 'ProjectableContent(origin: ${_this.origin}, title: ${_this.title}, fragments: ${_this.fragments}, animation: ${_this.animation}, interval: ${_this.interval})';
+  return 'ProjectableContent(origin: ${_this.origin}, title: ${_this.title}, fragments: ${_this.fragments}, interval: ${_this.interval})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ProjectableContentCopyWith<$Res>  {
   factory $ProjectableContentCopyWith(ProjectableContent value, $Res Function(ProjectableContent) _then) = _$ProjectableContentCopyWithImpl;
 @useResult
 $Res call({
- ContentOrigin origin, String title, List<Fragment> fragments, OccasionAnimation? animation, SlideInterval? interval
+ ContentOrigin origin, String title, List<Fragment> fragments, SlideInterval? interval
 });
 
 
@@ -68,13 +68,12 @@ class _$ProjectableContentCopyWithImpl<$Res>
 
 /// Create a copy of ProjectableContent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? origin = null,Object? title = null,Object? fragments = null,Object? animation = freezed,Object? interval = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? origin = null,Object? title = null,Object? fragments = null,Object? interval = freezed,}) {
   return _then(ProjectableContent(
 origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as ContentOrigin,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,fragments: null == fragments ? _self.fragments : fragments // ignore: cast_nullable_to_non_nullable
-as List<Fragment>,animation: freezed == animation ? _self.animation : animation // ignore: cast_nullable_to_non_nullable
-as OccasionAnimation?,interval: freezed == interval ? _self.interval : interval // ignore: cast_nullable_to_non_nullable
+as List<Fragment>,interval: freezed == interval ? _self.interval : interval // ignore: cast_nullable_to_non_nullable
 as SlideInterval?,
   ));
 }
@@ -169,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  OccasionAnimation? animation,  SlideInterval? interval)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  SlideInterval? interval)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProjectableContent() when $default != null:
-return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.interval);case _:
+return $default(_that.origin,_that.title,_that.fragments,_that.interval);case _:
   return orElse();
 
 }
@@ -190,10 +189,10 @@ return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.i
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  OccasionAnimation? animation,  SlideInterval? interval)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  SlideInterval? interval)  $default,) {final _that = this;
 switch (_that) {
 case _ProjectableContent():
-return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.interval);case _:
+return $default(_that.origin,_that.title,_that.fragments,_that.interval);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,10 +209,10 @@ return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.i
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  OccasionAnimation? animation,  SlideInterval? interval)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ContentOrigin origin,  String title,  List<Fragment> fragments,  SlideInterval? interval)?  $default,) {final _that = this;
 switch (_that) {
 case _ProjectableContent() when $default != null:
-return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.interval);case _:
+return $default(_that.origin,_that.title,_that.fragments,_that.interval);case _:
   return null;
 
 }
@@ -225,7 +224,7 @@ return $default(_that.origin,_that.title,_that.fragments,_that.animation,_that.i
 
 
 class _ProjectableContent implements ProjectableContent {
-  const _ProjectableContent({required this.origin, required this.title, required  List<Fragment> fragments, this.animation, this.interval}): _fragments = fragments;
+  const _ProjectableContent({required this.origin, required this.title, required  List<Fragment> fragments, this.interval}): _fragments = fragments;
   
 
 @override final  ContentOrigin origin;
@@ -237,7 +236,6 @@ class _ProjectableContent implements ProjectableContent {
   return EqualUnmodifiableListView(_fragments);
 }
 
-@override final  OccasionAnimation? animation;
 @override final  SlideInterval? interval;
 
 /// Create a copy of ProjectableContent
@@ -250,18 +248,18 @@ _$ProjectableContentCopyWith<_ProjectableContent> get copyWith => __$Projectable
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectableContent&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.fragments, _fragments)&&(identical(other.animation, animation) || other.animation == animation)&&(identical(other.interval, interval) || other.interval == interval));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectableContent&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.fragments, _fragments)&&(identical(other.interval, interval) || other.interval == interval));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,origin,title,const DeepCollectionEquality().hash(_fragments),animation,interval);
+    return Object.hash(runtimeType,origin,title,const DeepCollectionEquality().hash(_fragments),interval);
 }
 
 @override
 String toString() {
-    return 'ProjectableContent(origin: $origin, title: $title, fragments: $fragments, animation: $animation, interval: $interval)';
+    return 'ProjectableContent(origin: $origin, title: $title, fragments: $fragments, interval: $interval)';
 }
 
 
@@ -272,7 +270,7 @@ abstract mixin class _$ProjectableContentCopyWith<$Res> implements $ProjectableC
   factory _$ProjectableContentCopyWith(_ProjectableContent value, $Res Function(_ProjectableContent) _then) = __$ProjectableContentCopyWithImpl;
 @override @useResult
 $Res call({
- ContentOrigin origin, String title, List<Fragment> fragments, OccasionAnimation? animation, SlideInterval? interval
+ ContentOrigin origin, String title, List<Fragment> fragments, SlideInterval? interval
 });
 
 
@@ -289,13 +287,12 @@ class __$ProjectableContentCopyWithImpl<$Res>
 
 /// Create a copy of ProjectableContent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? origin = null,Object? title = null,Object? fragments = null,Object? animation = freezed,Object? interval = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? origin = null,Object? title = null,Object? fragments = null,Object? interval = freezed,}) {
   return _then(_ProjectableContent(
 origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as ContentOrigin,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,fragments: null == fragments ? _self._fragments : fragments // ignore: cast_nullable_to_non_nullable
-as List<Fragment>,animation: freezed == animation ? _self.animation : animation // ignore: cast_nullable_to_non_nullable
-as OccasionAnimation?,interval: freezed == interval ? _self.interval : interval // ignore: cast_nullable_to_non_nullable
+as List<Fragment>,interval: freezed == interval ? _self.interval : interval // ignore: cast_nullable_to_non_nullable
 as SlideInterval?,
   ));
 }

@@ -243,17 +243,12 @@ void main() {
   testWidgets('CA-19 without a service everything projects as always', (
     tester,
   ) async {
-    const notice = Announcement(id: 'n', title: 'Retiro', text: 'Pronto');
-    final app = ServiceApp(announcements: [notice]);
+    final app = ServiceApp();
     await app.open(tester);
 
     await openSection(tester, 'songs');
     await tapAndSettle(tester, keyed('open-praise'));
     await tapAndSettle(tester, lineTile(2));
     expect(app.liveText, 'Dos');
-
-    await openSection(tester, 'announcements');
-    await projectRow(tester, keyed('open-n'));
-    expect(app.liveText, 'Pronto');
   });
 }

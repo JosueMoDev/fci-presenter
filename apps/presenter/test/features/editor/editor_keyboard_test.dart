@@ -34,19 +34,6 @@ void main() {
     expect((await songs.find('song'))?.title, 'Nuevo');
   });
 
-  testWidgets('028 CA-11 the command saves an announcement', (tester) async {
-    final announcements = FakeAnnouncementRepository();
-    await pumpLibraryApp(tester, announcements: announcements);
-    await openSection(tester, 'announcements');
-    await tapText(tester, 'Nuevo anuncio');
-    await fillEditor(tester, {'title': 'Ayuno', 'text': 'El viernes'});
-
-    await save(tester);
-
-    expect(find.byType(Dialog), findsNothing);
-    expect(announcements.all.single.title, 'Ayuno');
-  });
-
   testWidgets('028 CA-11 what is missing is explained', (tester) async {
     await editSong(tester);
     await fillEditor(tester, {'title': ' '});

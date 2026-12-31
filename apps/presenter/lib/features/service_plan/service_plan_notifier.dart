@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
@@ -80,6 +81,7 @@ class ServicePlanNotifier extends Notifier<ServicePlanState> {
     );
     if (!isFinished) return false;
     ref.read(projectionProvider.notifier).clear();
+    ref.read(animationSwitchProvider.notifier).turnOff();
     ref
         .read(workspaceProvider.notifier)
         .closeWhere(

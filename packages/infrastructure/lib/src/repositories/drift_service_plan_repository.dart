@@ -214,7 +214,6 @@ class DriftServicePlanRepository implements ServicePlanRepository {
           id: row.id,
           title: row.title,
           text: row.body,
-          kind: row.kind,
         ).toProjectable();
       case BibleChapter.module:
         final title = item.title;

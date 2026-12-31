@@ -34,9 +34,7 @@ class AnnouncementRows extends Table {
   TextColumn get body => text()();
   TextColumn get expiresOn => text().nullable()();
   BoolColumn get isFinished => boolean().withDefault(const Constant(false))();
-  TextColumn get kind => textEnum<AnnouncementKind>().withDefault(
-    Constant(AnnouncementKind.notice.name),
-  )();
+  TextColumn get kind => text().withDefault(const Constant('notice'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

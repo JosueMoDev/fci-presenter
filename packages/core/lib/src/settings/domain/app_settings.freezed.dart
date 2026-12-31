@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- String? get defaultVersionId; ProjectionTheme get theme; AssetLocation? get assetLocation; Appearance get appearance; Map<String, OutputTextSize> get outputTextSizes; Map<String, ImageShade> get outputImageShades; int get timerMinutes; int? get exactTimer; bool get isAlarmOn;
+ String? get defaultVersionId; ProjectionTheme get theme; AssetLocation? get assetLocation; Appearance get appearance; Map<String, OutputTextSize> get outputTextSizes; Map<String, ImageShade> get outputImageShades; int get timerMinutes; int? get exactTimer; bool get isAlarmOn; OccasionAnimation get animation;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.defaultVersionId, _this.defaultVersionId) || other.defaultVersionId == _this.defaultVersionId)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.assetLocation, _this.assetLocation) || other.assetLocation == _this.assetLocation)&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&const DeepCollectionEquality().equals(other.outputTextSizes, _this.outputTextSizes)&&const DeepCollectionEquality().equals(other.outputImageShades, _this.outputImageShades)&&(identical(other.timerMinutes, _this.timerMinutes) || other.timerMinutes == _this.timerMinutes)&&(identical(other.exactTimer, _this.exactTimer) || other.exactTimer == _this.exactTimer)&&(identical(other.isAlarmOn, _this.isAlarmOn) || other.isAlarmOn == _this.isAlarmOn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.defaultVersionId, _this.defaultVersionId) || other.defaultVersionId == _this.defaultVersionId)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.assetLocation, _this.assetLocation) || other.assetLocation == _this.assetLocation)&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&const DeepCollectionEquality().equals(other.outputTextSizes, _this.outputTextSizes)&&const DeepCollectionEquality().equals(other.outputImageShades, _this.outputImageShades)&&(identical(other.timerMinutes, _this.timerMinutes) || other.timerMinutes == _this.timerMinutes)&&(identical(other.exactTimer, _this.exactTimer) || other.exactTimer == _this.exactTimer)&&(identical(other.isAlarmOn, _this.isAlarmOn) || other.isAlarmOn == _this.isAlarmOn)&&(identical(other.animation, _this.animation) || other.animation == _this.animation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.defaultVersionId,_this.theme,_this.assetLocation,_this.appearance,const DeepCollectionEquality().hash(_this.outputTextSizes),const DeepCollectionEquality().hash(_this.outputImageShades),_this.timerMinutes,_this.exactTimer,_this.isAlarmOn);
+  return Object.hash(runtimeType,_this.defaultVersionId,_this.theme,_this.assetLocation,_this.appearance,const DeepCollectionEquality().hash(_this.outputTextSizes),const DeepCollectionEquality().hash(_this.outputImageShades),_this.timerMinutes,_this.exactTimer,_this.isAlarmOn,_this.animation);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(defaultVersionId: ${_this.defaultVersionId}, theme: ${_this.theme}, assetLocation: ${_this.assetLocation}, appearance: ${_this.appearance}, outputTextSizes: ${_this.outputTextSizes}, outputImageShades: ${_this.outputImageShades}, timerMinutes: ${_this.timerMinutes}, exactTimer: ${_this.exactTimer}, isAlarmOn: ${_this.isAlarmOn})';
+  return 'AppSettings(defaultVersionId: ${_this.defaultVersionId}, theme: ${_this.theme}, assetLocation: ${_this.assetLocation}, appearance: ${_this.appearance}, outputTextSizes: ${_this.outputTextSizes}, outputImageShades: ${_this.outputImageShades}, timerMinutes: ${_this.timerMinutes}, exactTimer: ${_this.exactTimer}, isAlarmOn: ${_this.isAlarmOn}, animation: ${_this.animation})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance, Map<String, OutputTextSize> outputTextSizes, Map<String, ImageShade> outputImageShades, int timerMinutes, int? exactTimer, bool isAlarmOn
+ String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance, Map<String, OutputTextSize> outputTextSizes, Map<String, ImageShade> outputImageShades, int timerMinutes, int? exactTimer, bool isAlarmOn, OccasionAnimation animation
 });
 
 
@@ -68,7 +68,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,Object? outputTextSizes = null,Object? outputImageShades = null,Object? timerMinutes = null,Object? exactTimer = freezed,Object? isAlarmOn = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,Object? outputTextSizes = null,Object? outputImageShades = null,Object? timerMinutes = null,Object? exactTimer = freezed,Object? isAlarmOn = null,Object? animation = null,}) {
   return _then(AppSettings(
 defaultVersionId: freezed == defaultVersionId ? _self.defaultVersionId : defaultVersionId // ignore: cast_nullable_to_non_nullable
 as String?,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as Map<String, OutputTextSize>,outputImageShades: null == outputImageShades ? _s
 as Map<String, ImageShade>,timerMinutes: null == timerMinutes ? _self.timerMinutes : timerMinutes // ignore: cast_nullable_to_non_nullable
 as int,exactTimer: freezed == exactTimer ? _self.exactTimer : exactTimer // ignore: cast_nullable_to_non_nullable
 as int?,isAlarmOn: null == isAlarmOn ? _self.isAlarmOn : isAlarmOn // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,animation: null == animation ? _self.animation : animation // ignore: cast_nullable_to_non_nullable
+as OccasionAnimation,
   ));
 }
 /// Create a copy of AppSettings
@@ -185,10 +186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn,  OccasionAnimation animation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn,_that.animation);case _:
   return orElse();
 
 }
@@ -206,10 +207,10 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn,  OccasionAnimation animation)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn,_that.animation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -226,10 +227,10 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? defaultVersionId,  ProjectionTheme theme,  AssetLocation? assetLocation,  Appearance appearance,  Map<String, OutputTextSize> outputTextSizes,  Map<String, ImageShade> outputImageShades,  int timerMinutes,  int? exactTimer,  bool isAlarmOn,  OccasionAnimation animation)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn);case _:
+return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.appearance,_that.outputTextSizes,_that.outputImageShades,_that.timerMinutes,_that.exactTimer,_that.isAlarmOn,_that.animation);case _:
   return null;
 
 }
@@ -241,7 +242,7 @@ return $default(_that.defaultVersionId,_that.theme,_that.assetLocation,_that.app
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.defaultVersionId, this.theme = const ProjectionTheme(), this.assetLocation, this.appearance = Appearance.system,  Map<String, OutputTextSize> outputTextSizes = const <String, OutputTextSize>{},  Map<String, ImageShade> outputImageShades = const <String, ImageShade>{}, this.timerMinutes = ServiceClock.defaultMinutes, this.exactTimer, this.isAlarmOn = true}): _outputTextSizes = outputTextSizes,_outputImageShades = outputImageShades,super._();
+  const _AppSettings({this.defaultVersionId, this.theme = const ProjectionTheme(), this.assetLocation, this.appearance = Appearance.system,  Map<String, OutputTextSize> outputTextSizes = const <String, OutputTextSize>{},  Map<String, ImageShade> outputImageShades = const <String, ImageShade>{}, this.timerMinutes = ServiceClock.defaultMinutes, this.exactTimer, this.isAlarmOn = true, this.animation = OccasionAnimation.confetti}): _outputTextSizes = outputTextSizes,_outputImageShades = outputImageShades,super._();
   
 
 @override final  String? defaultVersionId;
@@ -265,6 +266,7 @@ class _AppSettings extends AppSettings {
 @override@JsonKey() final  int timerMinutes;
 @override final  int? exactTimer;
 @override@JsonKey() final  bool isAlarmOn;
+@override@JsonKey() final  OccasionAnimation animation;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -276,18 +278,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.defaultVersionId, defaultVersionId) || other.defaultVersionId == defaultVersionId)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.assetLocation, assetLocation) || other.assetLocation == assetLocation)&&(identical(other.appearance, appearance) || other.appearance == appearance)&&const DeepCollectionEquality().equals(other.outputTextSizes, _outputTextSizes)&&const DeepCollectionEquality().equals(other.outputImageShades, _outputImageShades)&&(identical(other.timerMinutes, timerMinutes) || other.timerMinutes == timerMinutes)&&(identical(other.exactTimer, exactTimer) || other.exactTimer == exactTimer)&&(identical(other.isAlarmOn, isAlarmOn) || other.isAlarmOn == isAlarmOn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.defaultVersionId, defaultVersionId) || other.defaultVersionId == defaultVersionId)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.assetLocation, assetLocation) || other.assetLocation == assetLocation)&&(identical(other.appearance, appearance) || other.appearance == appearance)&&const DeepCollectionEquality().equals(other.outputTextSizes, _outputTextSizes)&&const DeepCollectionEquality().equals(other.outputImageShades, _outputImageShades)&&(identical(other.timerMinutes, timerMinutes) || other.timerMinutes == timerMinutes)&&(identical(other.exactTimer, exactTimer) || other.exactTimer == exactTimer)&&(identical(other.isAlarmOn, isAlarmOn) || other.isAlarmOn == isAlarmOn)&&(identical(other.animation, animation) || other.animation == animation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,defaultVersionId,theme,assetLocation,appearance,const DeepCollectionEquality().hash(_outputTextSizes),const DeepCollectionEquality().hash(_outputImageShades),timerMinutes,exactTimer,isAlarmOn);
+    return Object.hash(runtimeType,defaultVersionId,theme,assetLocation,appearance,const DeepCollectionEquality().hash(_outputTextSizes),const DeepCollectionEquality().hash(_outputImageShades),timerMinutes,exactTimer,isAlarmOn,animation);
 }
 
 @override
 String toString() {
-    return 'AppSettings(defaultVersionId: $defaultVersionId, theme: $theme, assetLocation: $assetLocation, appearance: $appearance, outputTextSizes: $outputTextSizes, outputImageShades: $outputImageShades, timerMinutes: $timerMinutes, exactTimer: $exactTimer, isAlarmOn: $isAlarmOn)';
+    return 'AppSettings(defaultVersionId: $defaultVersionId, theme: $theme, assetLocation: $assetLocation, appearance: $appearance, outputTextSizes: $outputTextSizes, outputImageShades: $outputImageShades, timerMinutes: $timerMinutes, exactTimer: $exactTimer, isAlarmOn: $isAlarmOn, animation: $animation)';
 }
 
 
@@ -298,7 +300,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance, Map<String, OutputTextSize> outputTextSizes, Map<String, ImageShade> outputImageShades, int timerMinutes, int? exactTimer, bool isAlarmOn
+ String? defaultVersionId, ProjectionTheme theme, AssetLocation? assetLocation, Appearance appearance, Map<String, OutputTextSize> outputTextSizes, Map<String, ImageShade> outputImageShades, int timerMinutes, int? exactTimer, bool isAlarmOn, OccasionAnimation animation
 });
 
 
@@ -315,7 +317,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,Object? outputTextSizes = null,Object? outputImageShades = null,Object? timerMinutes = null,Object? exactTimer = freezed,Object? isAlarmOn = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? defaultVersionId = freezed,Object? theme = null,Object? assetLocation = freezed,Object? appearance = null,Object? outputTextSizes = null,Object? outputImageShades = null,Object? timerMinutes = null,Object? exactTimer = freezed,Object? isAlarmOn = null,Object? animation = null,}) {
   return _then(_AppSettings(
 defaultVersionId: freezed == defaultVersionId ? _self.defaultVersionId : defaultVersionId // ignore: cast_nullable_to_non_nullable
 as String?,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
@@ -326,7 +328,8 @@ as Map<String, OutputTextSize>,outputImageShades: null == outputImageShades ? _s
 as Map<String, ImageShade>,timerMinutes: null == timerMinutes ? _self.timerMinutes : timerMinutes // ignore: cast_nullable_to_non_nullable
 as int,exactTimer: freezed == exactTimer ? _self.exactTimer : exactTimer // ignore: cast_nullable_to_non_nullable
 as int?,isAlarmOn: null == isAlarmOn ? _self.isAlarmOn : isAlarmOn // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,animation: null == animation ? _self.animation : animation // ignore: cast_nullable_to_non_nullable
+as OccasionAnimation,
   ));
 }
 

@@ -9,7 +9,6 @@ import 'package:presenter/design_system/focus_arrows.dart';
 import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/design_system/reading_position.dart';
 import 'package:presenter/design_system/spacing.dart';
-import 'package:presenter/features/announcements/announcement_editor.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/bible/widgets/verse_shortcuts.dart';
@@ -183,7 +182,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
           unawaited(_openBooks());
           return;
         }
-      case LibrarySection.songs || LibrarySection.announcements:
+      case LibrarySection.songs:
         if (workspace.content != null) {
           ref.read(workspaceProvider.notifier).close();
         }
@@ -195,7 +194,6 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
 
   void _create() => switch (ref.read(workspaceProvider).section) {
     LibrarySection.songs => unawaited(showSongEditor(context)),
-    LibrarySection.announcements => unawaited(showAnnouncementEditor(context)),
     LibrarySection.bible ||
     LibrarySection.service ||
     LibrarySection.settings => null,

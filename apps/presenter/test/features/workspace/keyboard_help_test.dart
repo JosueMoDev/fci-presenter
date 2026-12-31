@@ -7,7 +7,7 @@ import '../../support/library_app.dart';
 import '../../support/marks.dart';
 import '../../support/operator_panel.dart';
 
-const _sections = ['songs', 'bible', 'announcements', 'service'];
+const _sections = ['songs', 'bible', 'service'];
 
 void main() {
   final help = find.byKey(const ValueKey('keyboard-help'));

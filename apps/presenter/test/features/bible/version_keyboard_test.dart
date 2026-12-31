@@ -106,7 +106,7 @@ void main() {
     await tester.sendKeyEvent(_right);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
     await tester.pumpAndSettle();
-    expect((section(), version(tester)), (LibrarySection.announcements, '8'));
+    expect((section(), version(tester)), (LibrarySection.service, '8'));
   });
 
   testWidgets('CA-02 the chapter and the marked verse stay', (tester) async {

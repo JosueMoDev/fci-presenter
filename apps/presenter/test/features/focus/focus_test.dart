@@ -22,7 +22,7 @@ import '../../support/marks.dart';
 import '../../support/operator_panel.dart';
 
 const LogicalKeyboardKey _space = LogicalKeyboardKey.space;
-const _sections = ['songs', 'bible', 'announcements', 'service', 'settings'];
+const _sections = ['songs', 'bible', 'service', 'settings'];
 
 double _contrast(Color one, Color other) {
   final [light, dark] = [one.computeLuminance(), other.computeLuminance()]
@@ -183,15 +183,18 @@ void main() {
   ) async {
     final announcements = FakeAnnouncementRepository();
     await open(tester, announcements: announcements);
-    await openSection(tester, 'announcements');
-    await tabTo(tester, find.text('Nuevo anuncio'));
-    await tapKey(tester, enter);
+    await openSection(tester, 'service');
+    await tapOn(
+      tester,
+      find.byKey(const ValueKey('service-step-announcements')),
+    );
+    await tester.pumpAndSettle();
+    await tabTo(tester, find.byKey(const ValueKey('announcement-text')));
     tester.testTextInput.enterText('Vigilia');
-    await tabTo(tester, find.byKey(const ValueKey('editor-text')));
-    tester.testTextInput.enterText('El viernes');
-    await tabTo(tester, find.text('Guardar'));
+    await tester.pumpAndSettle();
+    await tabTo(tester, find.text('Agregar'));
     await tapKey(tester, enter);
-    expect(find.text('Vigilia'), findsOneWidget);
+    expect(announcements.all.single.text, 'Vigilia');
   });
 
   testWidgets('031 CA-10 a window keeps the focus and gives it back', (

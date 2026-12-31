@@ -7,12 +7,7 @@ import 'package:infrastructure/infrastructure.dart';
 import 'package:test/test.dart';
 
 const _song = Song(id: 'song', title: 'Canta', lyrics: 'Uno\n\nDos');
-const _birthday = Announcement(
-  id: 'b',
-  title: 'Ana',
-  text: 'Felicidades',
-  kind: AnnouncementKind.birthday,
-);
+const _birthday = Announcement(id: 'b', title: 'Ana', text: 'Felicidades');
 const _sermon = Sermon(topic: 'La fe', preacher: 'Ana Ruiz');
 const _reading = ProjectableContent(
   origin: ContentOrigin(module: 'bible', id: '7/PSA.100.1-5'),
@@ -74,6 +69,16 @@ class _FourthVersion extends GeneratedDatabase {
       }
     },
   );
+}
+
+class _CurrentVersion extends GeneratedDatabase {
+  new(super.executor);
+
+  @override
+  int get schemaVersion => 7;
+
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables => const [];
 }
 
 void main() {
@@ -164,8 +169,29 @@ void main() {
     expect((await only.servicePlan.load()).sermon, _sermon);
   });
 
-  test('CA-17 an announcement keeps its kind', () async {
-    expect(await storage.announcements.find('b'), _birthday);
+  test('041 CA-07 the old kinds are kept as plain announcements', () async {
+    final folder = await Directory.systemTemp.createTemp('library');
+    addTearDown(() => folder.delete(recursive: true));
+    final path = '${folder.path}/library.sqlite';
+    final before = LibraryStorage.inFile(path);
+    await before.announcements.save(_birthday);
+    await before.servicePlan.saveItems(
+      const ServicePlan().add(_birthday.toProjectable()).items,
+    );
+    await before.close();
+    final raw = _CurrentVersion(NativeDatabase(File(path)));
+    await raw.customStatement(
+      "UPDATE announcement_rows SET kind = 'birthday', "
+      "expires_on = '2020-01-01'",
+    );
+    await raw.close();
+
+    final updated = LibraryStorage.inFile(path);
+    addTearDown(updated.close);
+
+    expect(await updated.announcements.find('b'), _birthday);
+    final plan = await updated.servicePlan.load();
+    expect(plan.items.single.content, _birthday.toProjectable());
   });
 
   test('CA-12 songs are found with or without accents', () async {

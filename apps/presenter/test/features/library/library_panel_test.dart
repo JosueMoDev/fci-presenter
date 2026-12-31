@@ -29,19 +29,6 @@ final _songs = [
   ),
 ];
 
-const _announcements = [
-  Announcement(
-    id: 'announcement-1',
-    title: 'Bienvenidos',
-    text: 'Bienvenidos a casa\n\nNos alegra verte',
-  ),
-  Announcement(
-    id: 'announcement-2',
-    title: 'Oración',
-    text: 'Unidos en oración\n\nComparte tu petición con nuestro equipo',
-  ),
-];
-
 Future<void> _pumpSamples(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1400, 1400);
@@ -57,7 +44,7 @@ Future<void> _pumpSamples(WidgetTester tester) async {
         ),
         songRepositoryProvider.overrideWithValue(FakeSongRepository(_songs)),
         announcementRepositoryProvider.overrideWithValue(
-          FakeAnnouncementRepository(_announcements),
+          FakeAnnouncementRepository(),
         ),
       ],
       child: const PresenterApp(),
@@ -71,17 +58,6 @@ Future<void> _pumpSamples(WidgetTester tester) async {
 Finder _item(String id) => find.byKey(ValueKey('open-$id'));
 
 void main() {
-  testWidgets('each section lists its own contents', (tester) async {
-    await _pumpSamples(tester);
-    await goBack(tester);
-    expect(_item('song-1'), findsOneWidget);
-    expect(_item('announcement-1'), findsNothing);
-
-    await openSection(tester, 'announcements');
-    expect(_item('song-1'), findsNothing);
-    expect(_item('announcement-1'), findsOneWidget);
-  });
-
   testWidgets('search finds words inside the lyrics without accents', (
     tester,
   ) async {
@@ -113,27 +89,6 @@ void main() {
     expect(liveText(tester), startsWith('Primera frase de la línea 3'));
   });
 
-  testWidgets('opening an announcement projects nothing', (tester) async {
-    await _pumpSamples(tester);
-    await openSection(tester, 'announcements');
-
-    await tapOn(tester, _item('announcement-2'));
-
-    expect(lineTile(2), findsOneWidget);
-    expect(shownState(tester), const ProjectionState());
-  });
-
-  testWidgets('an announcement can be projected from the list', (tester) async {
-    await _pumpSamples(tester);
-    await openSection(tester, 'announcements');
-
-    await tapOn(tester, find.byTooltip('Proyectar').last);
-    expect(liveText(tester), 'Unidos en oración');
-
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    expect(liveText(tester), 'Comparte tu petición con nuestro equipo');
-  });
-
   testWidgets('opening a song leaves the search and restores the keyboard', (
     tester,
   ) async {
@@ -156,7 +111,7 @@ void main() {
     await tapOn(tester, lineTile(2));
     final before = shownState(tester);
 
-    await openSection(tester, 'announcements');
+    await openSection(tester, 'service');
     expect(lineTile(1), findsNothing);
     await openSection(tester, 'songs');
 

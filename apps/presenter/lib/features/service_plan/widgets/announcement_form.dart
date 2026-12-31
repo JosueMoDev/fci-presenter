@@ -1,15 +1,11 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/choice_button.dart';
-import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/design_system/tall_controls.dart';
 import 'package:presenter/features/service_plan/add_announcement.dart';
-import 'package:presenter/features/service_plan/announcement_kind_style.dart';
 
 class AnnouncementForm extends ConsumerStatefulWidget {
   const new({required this.focusNode, super.key});
@@ -22,7 +18,6 @@ class AnnouncementForm extends ConsumerStatefulWidget {
 
 class _AnnouncementFormState extends ConsumerState<AnnouncementForm> {
   final _text = TextEditingController();
-  AnnouncementKind _kind = AnnouncementKind.notice;
   String? _problem;
 
   @override
@@ -32,61 +27,36 @@ class _AnnouncementFormState extends ConsumerState<AnnouncementForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Spacing.small,
     children: [
-      Wrap(
-        spacing: Spacing.small,
-        runSpacing: Spacing.small,
-        children: [
-          for (final kind in AnnouncementKind.selectable)
-            ChoiceButton(
-              key: ValueKey('announcement-kind-${kind.name}'),
-              label: kind.label,
-              height: Spacing.tallControlHeight,
-              isSelected: kind == _kind,
-              sample: LineIcon(
-                kind.icon,
-                size: 20,
-                color: kind.colorIn(Theme.of(context).brightness),
-              ),
-              onPressed: () => setState(() => _kind = kind),
-            ),
-        ],
+      Expanded(
+        child: TextField(
+          key: const ValueKey('announcement-text'),
+          controller: _text,
+          focusNode: widget.focusNode,
+          style: TallControls.fieldStyle,
+          onChanged: (_) => setState(() => _problem = null),
+          onSubmitted: (_) => unawaited(_add()),
+          decoration: InputDecoration(
+            fillColor: context.palette.raised,
+            hintText: 'Escribe el anuncio',
+            errorText: _problem,
+          ),
+        ),
       ),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Spacing.small,
-        children: [
-          Expanded(
-            child: TextField(
-              key: const ValueKey('announcement-text'),
-              controller: _text,
-              focusNode: widget.focusNode,
-              style: TallControls.fieldStyle,
-              onChanged: (_) => setState(() => _problem = null),
-              onSubmitted: (_) => unawaited(_add()),
-              decoration: InputDecoration(
-                fillColor: context.palette.raised,
-                hintText: 'Por ejemplo: ¡Feliz cumpleaños, María!',
-                errorText: _problem,
-              ),
-            ),
-          ),
-          OutlinedButton(
-            key: const ValueKey('add-announcement'),
-            onPressed: () => unawaited(_add()),
-            child: const Text('Agregar'),
-          ),
-        ],
+      OutlinedButton(
+        key: const ValueKey('add-announcement'),
+        onPressed: () => unawaited(_add()),
+        child: const Text('Agregar'),
       ),
     ],
   );
 
   Future<void> _add() async {
     final written = _text.text;
-    final result = await addAnnouncement(ref, written, _kind);
+    final result = await addAnnouncement(ref, written);
     if (!mounted) return;
     setState(() {
       switch (result) {

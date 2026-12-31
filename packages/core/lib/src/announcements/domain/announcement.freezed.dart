@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Announcement {
 
- String get id; String get title; String get text; DateTime? get expiresOn; AnnouncementKind get kind;
+ String get id; String get title; String get text;
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AnnouncementCopyWith<Announcement> get copyWith => _$AnnouncementCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as Announcement;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Announcement&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.expiresOn, _this.expiresOn) || other.expiresOn == _this.expiresOn)&&(identical(other.kind, _this.kind) || other.kind == _this.kind));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Announcement&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.text, _this.text) || other.text == _this.text));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Announcement;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.text,_this.expiresOn,_this.kind);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.text);
 }
 
 @override
 String toString() {
   final _this = this as Announcement;
-  return 'Announcement(id: ${_this.id}, title: ${_this.title}, text: ${_this.text}, expiresOn: ${_this.expiresOn}, kind: ${_this.kind})';
+  return 'Announcement(id: ${_this.id}, title: ${_this.title}, text: ${_this.text})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AnnouncementCopyWith<$Res>  {
   factory $AnnouncementCopyWith(Announcement value, $Res Function(Announcement) _then) = _$AnnouncementCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String text, DateTime? expiresOn, AnnouncementKind kind
+ String id, String title, String text
 });
 
 
@@ -68,14 +68,12 @@ class _$AnnouncementCopyWithImpl<$Res>
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? text = null,Object? expiresOn = freezed,Object? kind = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? text = null,}) {
   return _then(Announcement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,expiresOn: freezed == expiresOn ? _self.expiresOn : expiresOn // ignore: cast_nullable_to_non_nullable
-as DateTime?,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as AnnouncementKind,
+as String,
   ));
 }
 
@@ -160,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String text,  DateTime? expiresOn,  AnnouncementKind kind)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String text)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Announcement() when $default != null:
-return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case _:
+return $default(_that.id,_that.title,_that.text);case _:
   return orElse();
 
 }
@@ -181,10 +179,10 @@ return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String text,  DateTime? expiresOn,  AnnouncementKind kind)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String text)  $default,) {final _that = this;
 switch (_that) {
 case _Announcement():
-return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case _:
+return $default(_that.id,_that.title,_that.text);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +199,10 @@ return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String text,  DateTime? expiresOn,  AnnouncementKind kind)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String text)?  $default,) {final _that = this;
 switch (_that) {
 case _Announcement() when $default != null:
-return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case _:
+return $default(_that.id,_that.title,_that.text);case _:
   return null;
 
 }
@@ -216,14 +214,12 @@ return $default(_that.id,_that.title,_that.text,_that.expiresOn,_that.kind);case
 
 
 class _Announcement extends Announcement {
-  const _Announcement({required this.id, required this.title, required this.text, this.expiresOn, this.kind = AnnouncementKind.notice}): super._();
+  const _Announcement({required this.id, required this.title, required this.text}): super._();
   
 
 @override final  String id;
 @override final  String title;
 @override final  String text;
-@override final  DateTime? expiresOn;
-@override@JsonKey() final  AnnouncementKind kind;
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +231,18 @@ _$AnnouncementCopyWith<_Announcement> get copyWith => __$AnnouncementCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.text, text) || other.text == text)&&(identical(other.expiresOn, expiresOn) || other.expiresOn == expiresOn)&&(identical(other.kind, kind) || other.kind == kind));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.text, text) || other.text == text));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,text,expiresOn,kind);
+    return Object.hash(runtimeType,id,title,text);
 }
 
 @override
 String toString() {
-    return 'Announcement(id: $id, title: $title, text: $text, expiresOn: $expiresOn, kind: $kind)';
+    return 'Announcement(id: $id, title: $title, text: $text)';
 }
 
 
@@ -257,7 +253,7 @@ abstract mixin class _$AnnouncementCopyWith<$Res> implements $AnnouncementCopyWi
   factory _$AnnouncementCopyWith(_Announcement value, $Res Function(_Announcement) _then) = __$AnnouncementCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String text, DateTime? expiresOn, AnnouncementKind kind
+ String id, String title, String text
 });
 
 
@@ -274,14 +270,12 @@ class __$AnnouncementCopyWithImpl<$Res>
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? text = null,Object? expiresOn = freezed,Object? kind = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? text = null,}) {
   return _then(_Announcement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,expiresOn: freezed == expiresOn ? _self.expiresOn : expiresOn // ignore: cast_nullable_to_non_nullable
-as DateTime?,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as AnnouncementKind,
+as String,
   ));
 }
 

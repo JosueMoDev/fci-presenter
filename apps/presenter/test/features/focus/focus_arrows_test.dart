@@ -93,7 +93,7 @@ void main() {
   testWidgets('032 CA-01 holding the arrow keeps moving', (tester) async {
     await open(tester);
     await go(tester, down);
-    await go(tester, right, repeats: 2);
+    await go(tester, right, repeats: 1);
     expect(isFocused(tabOf('service')), isTrue);
   });
 

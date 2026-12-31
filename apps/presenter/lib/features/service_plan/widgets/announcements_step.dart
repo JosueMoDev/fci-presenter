@@ -8,13 +8,12 @@ import 'package:presenter/features/marking/mark_frame.dart';
 import 'package:presenter/features/marking/markable.dart';
 import 'package:presenter/features/marking/markable_list.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/service_plan/announcement_kind_style.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/markable_items.dart';
 import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
 import 'package:presenter/features/service_plan/widgets/announcement_form.dart';
-import 'package:presenter/features/service_plan/widgets/kind_icon.dart';
+import 'package:presenter/features/service_plan/widgets/announcement_icon.dart';
 import 'package:presenter/features/service_plan/widgets/service_item_list.dart';
 import 'package:presenter/features/service_plan/widgets/service_row.dart';
 
@@ -45,9 +44,8 @@ class AnnouncementsStep extends ConsumerWidget {
             child: ServiceRow(
               key: const ValueKey('plan-offering'),
               title: offering.title,
-              subtitle: offeringAnnouncement.kind.label,
               note: 'Siempre',
-              leading: KindIcon(kind: offeringAnnouncement.kind),
+              leading: const AnnouncementIcon.offering(),
               isLive: ref.watch(
                 projectionProvider.select(
                   (state) => isLiveIn(state, offering.origin),

@@ -1,5 +1,4 @@
 import 'package:core/src/announcements/domain/announcement.dart';
-import 'package:core/src/announcements/domain/announcement_kind.dart';
 import 'package:core/src/announcements/ports/announcement_repository.dart';
 import 'package:core/src/shared/new_id.dart';
 import 'package:core/src/shared/projectable_lines.dart';
@@ -12,22 +11,15 @@ class SaveAnnouncement {
   final AnnouncementRepository _repository;
 
   Future<Result<Announcement, SaveFailure>> call({
-    required String title,
     required String text,
     String? id,
-    DateTime? expiresOn,
-    AnnouncementKind kind = AnnouncementKind.notice,
   }) async {
-    if (title.trim().isEmpty) return const Failure(SaveFailure.missingTitle);
-    if (projectableLines(text).isEmpty) {
-      return const Failure(SaveFailure.missingText);
-    }
+    final lines = projectableLines(text);
+    if (lines.isEmpty) return const Failure(SaveFailure.missingText);
     final announcement = Announcement(
       id: id ?? newId(),
-      title: title.trim(),
+      title: _titleOf(lines.first),
       text: text.trim(),
-      expiresOn: expiresOn,
-      kind: kind,
     );
     try {
       await _repository.save(announcement);
@@ -36,4 +28,6 @@ class SaveAnnouncement {
     }
     return Success(announcement);
   }
+
+  String _titleOf(String line) => line.split('\n').join(' ');
 }

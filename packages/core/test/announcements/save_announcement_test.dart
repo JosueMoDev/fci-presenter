@@ -20,54 +20,40 @@ void main() {
     saveAnnouncement = SaveAnnouncement(repository);
   });
 
-  test('saves an announcement with several lines and a last day', () async {
-    final result = await saveAnnouncement(
-      title: ' Retiro ',
-      text: 'Uno\n\nDos',
-      expiresOn: DateTime(2027, 1, 10),
-    );
+  test('041 CA-02 its first line names the announcement', () async {
+    final result = await saveAnnouncement(text: ' Retiro\nde jóvenes\n\nDos ');
 
     final saved = (result as Success<Announcement, SaveFailure>).value;
-    expect(saved.title, 'Retiro');
-    expect(saved.expiresOn, DateTime(2027, 1, 10));
+    expect(saved.title, 'Retiro de jóvenes');
+    expect(saved.text, 'Retiro\nde jóvenes\n\nDos');
     expect(saved.toProjectable().fragments, hasLength(2));
     verify(() => repository.save(saved)).called(1);
   });
 
-  test('rejects an announcement without title or text', () async {
-    for (final (title, text, reason) in [
-      ('', 'Texto', SaveFailure.missingTitle),
-      ('Título', '', SaveFailure.missingText),
-    ]) {
-      final result = await saveAnnouncement(title: title, text: text);
-      expect((result as Failure<Announcement, SaveFailure>).reason, reason);
-    }
+  test('041 CA-06 saving with an id keeps the same announcement', () async {
+    final result = await saveAnnouncement(id: 'a', text: 'Retiro');
+
+    expect((result as Success<Announcement, SaveFailure>).value.id, 'a');
+  });
+
+  test('041 CA-03 rejects an announcement without text', () async {
+    final result = await saveAnnouncement(text: ' \n\n ');
+
+    expect(
+      (result as Failure<Announcement, SaveFailure>).reason,
+      SaveFailure.missingText,
+    );
+    verifyNever(() => repository.save(any()));
   });
 
   test('reports when the announcement could not be stored', () async {
     when(() => repository.save(any())).thenThrow(Exception('disk'));
 
-    final result = await saveAnnouncement(title: 'A', text: 'B');
+    final result = await saveAnnouncement(text: 'B');
 
     expect(
       (result as Failure<Announcement, SaveFailure>).reason,
       SaveFailure.storage,
-    );
-  });
-
-  test('expires after its last day, not during it', () {
-    final announcement = Announcement(
-      id: 'a',
-      title: 'A',
-      text: 'B',
-      expiresOn: DateTime(2027, 1, 10),
-    );
-
-    expect(announcement.isExpired(DateTime(2027, 1, 10, 23, 59)), isFalse);
-    expect(announcement.isExpired(DateTime(2027, 1, 11)), isTrue);
-    expect(
-      announcement.copyWith(expiresOn: null).isExpired(DateTime(2100)),
-      isFalse,
     );
   });
 }

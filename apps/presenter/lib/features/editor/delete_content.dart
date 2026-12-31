@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
-import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
@@ -26,9 +25,7 @@ Future<void> confirmAndDelete(
   if (!isConfirmed) return;
 
   try {
-    origin.module == Announcement.module
-        ? await container.read(announcementRepositoryProvider).delete(origin.id)
-        : await container.read(songRepositoryProvider).delete(origin.id);
+    await container.read(songRepositoryProvider).delete(origin.id);
   } on Exception {
     messenger.showSnackBar(
       const SnackBar(content: Text('No se pudo borrar. Intenta de nuevo.')),

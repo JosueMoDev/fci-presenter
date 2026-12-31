@@ -61,6 +61,8 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Entre el texto y su cita hay un espacio del 3 % de la altura de la pantalla.
 - Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
+- La animación es una capa aparte, como el fondo: no forma parte de `ProjectionState`. Va encima del fondo, las fotos y el degradado, y detrás del texto, que mientras tanto lleva sombra para leerse sobre piezas claras. No se dibuja sobre un PDF o un video, ni en una salida aparte. Cambiar de línea no la reinicia, y apagada no consume nada (spec 042).
+- Cada animación vive en su propio archivo, en `output/animations/`, y se registra en `animation_style.dart`.
 - Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
 - `SlideshowNotifier` pasa solas las imágenes de un grupo con tiempo elegido. Prepara la siguiente antes de proyectarla, y al recuperar la sesión empieza en pausa.
 - `ServiceClockNotifier` lleva el temporizador y el cronómetro. Cada segundo cambia el texto con `Replace`, solo donde ya está en vivo. La cuenta sale de la hora de la computadora. No se guarda en la sesión.

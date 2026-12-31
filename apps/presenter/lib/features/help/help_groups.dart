@@ -29,7 +29,7 @@ const HelpGroup _general = (
 
 const HelpGroup _editor = (
   name: 'editor',
-  title: 'Al escribir una canción o un anuncio',
+  title: 'Al escribir una canción o corregir un anuncio',
   keys: [
     (keys: '⌘ S', action: 'Guarda'),
     (keys: 'Esc', action: 'Cancela. Con cambios, pregunta antes'),
@@ -50,12 +50,6 @@ const HelpGroup _songs = (
   name: 'songs',
   title: 'Música',
   keys: [..._list, (keys: '⌘ N', action: 'Escribe una canción nueva')],
-);
-
-const HelpGroup _announcements = (
-  name: 'announcements',
-  title: 'Anuncios',
-  keys: [..._list, (keys: '⌘ N', action: 'Escribe un anuncio nuevo')],
 );
 
 const HelpGroup _bible = (
@@ -90,7 +84,7 @@ const HelpGroup _service = (
 );
 
 List<HelpGroup> helpFor(LibrarySection section) {
-  const groups = [_general, _songs, _bible, _announcements, _service, _editor];
+  const groups = [_general, _songs, _bible, _service, _editor];
   return [
     ...groups.where((group) => group.name == section.name),
     ...groups.where((group) => group.name != section.name),

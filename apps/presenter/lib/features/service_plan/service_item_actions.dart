@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
@@ -123,9 +124,29 @@ void removeItem(WidgetRef ref, ServiceItem item, int index) {
   if (isLiveIn(ref.read(projectionProvider), item.content.origin)) {
     ref.read(projectionProvider.notifier).clear();
   }
+  final origin = item.content.origin;
+  final announcements = ref.read(announcementRepositoryProvider);
+  final removal = ref
+      .read(servicePlanProvider.notifier)
+      .removeAt(item.section, index);
   unawaited(
-    ref.read(servicePlanProvider.notifier).removeAt(item.section, index),
+    origin.module == Announcement.module
+        ? _deleteAfter(removal, announcements, origin.id)
+        : removal,
   );
+}
+
+Future<void> _deleteAfter(
+  Future<void> removal,
+  AnnouncementRepository announcements,
+  String id,
+) async {
+  await removal;
+  try {
+    await announcements.delete(id);
+  } on Exception {
+    return;
+  }
 }
 
 Future<bool> _canOpen(ProviderContainer container, Picture picture) async {

@@ -2,6 +2,8 @@
 
 Estado: **terminada, probada en la app real el 2026-12-30**
 
+La spec 041 quita los tipos de anuncio (RF-7) y la 042 reemplaza las animaciones (RF-10).
+
 El diseño y los requisitos son de Jonás. Cambia reglas de las specs 004 (Mi servicio, finalizar) y 025 (pregunta al cerrar), y agrega el arranque a la 006.
 
 ## Problema

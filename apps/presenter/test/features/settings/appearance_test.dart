@@ -117,13 +117,7 @@ void main() {
     });
   }
 
-  for (final section in [
-    'songs',
-    'bible',
-    'announcements',
-    'service',
-    'settings',
-  ]) {
+  for (final section in ['songs', 'bible', 'service', 'settings']) {
     testWidgets('CA-07 no dark color is left in $section', (tester) async {
       await useSystem(tester, Brightness.light);
       await openApp(tester);

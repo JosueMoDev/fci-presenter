@@ -179,11 +179,7 @@ void main() {
         'verse-search',
         'project-sermon',
       ],
-      ServiceStep.announcements: [
-        'announcement-kind-notice',
-        'announcement-text',
-        'add-announcement',
-      ],
+      ServiceStep.announcements: ['announcement-text', 'add-announcement'],
     };
 
     for (final MapEntry(key: step, value: names) in keys.entries) {

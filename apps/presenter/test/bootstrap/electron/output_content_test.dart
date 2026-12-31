@@ -55,6 +55,7 @@ void main() {
       theme: const ProjectionTheme(family: TextFamily.serif, hasShadow: true),
       textSize: OutputTextSize.oneHundredTwenty,
       imageShade: ImageShade.half,
+      animation: OccasionAnimation.snow,
     );
     final received = OutputContent.fromJson(
       jsonDecode(jsonEncode(content.toJson())),
@@ -65,6 +66,34 @@ void main() {
     expect(received.theme, content.theme);
     expect(received.textSize, content.textSize);
     expect(received.imageShade, content.imageShade);
+    expect(received.animation, OccasionAnimation.snow);
+  });
+
+  testWidgets('042 CA-14 la animación llega a la salida y se quita', (
+    tester,
+  ) async {
+    final shell = _FakeShell();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: ElectronOutput(shell: shell, loadImage: (_) async => null),
+      ),
+    );
+    OccasionAnimation? shown() =>
+        tester.widget<OutputView>(find.byType(OutputView)).animation;
+
+    shell.show(
+      const OutputContent(
+        projection: _projection,
+        animation: OccasionAnimation.snow,
+      ),
+    );
+    await tester.pump();
+    expect(shown(), OccasionAnimation.snow);
+
+    shell.show(const OutputContent(projection: _projection));
+    await tester.pump();
+    expect(shown(), isNull);
   });
 
   testWidgets('CA-07 avisa que dibujó solo después de recibir lo suyo', (

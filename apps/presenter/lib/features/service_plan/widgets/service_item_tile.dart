@@ -4,12 +4,10 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
-import 'package:presenter/features/service_plan/announcement_kind_style.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/service_item_actions.dart';
-import 'package:presenter/features/service_plan/widgets/kind_icon.dart';
+import 'package:presenter/features/service_plan/widgets/announcement_icon.dart';
 import 'package:presenter/features/service_plan/widgets/service_row.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 
@@ -27,9 +25,6 @@ class ServiceItemTile extends ConsumerWidget {
     final isLive = ref.watch(
       projectionProvider.select((state) => isLiveIn(state, content.origin)),
     );
-    final kind = item.section == ServiceSection.announcements
-        ? ref.watch(announcementKindProvider(content.origin.id))
-        : null;
     return ServiceRow(
       title: content.title,
       isLive: isLive,
@@ -41,10 +36,11 @@ class ServiceItemTile extends ConsumerWidget {
             style: TextStyle(color: context.palette.mutedText),
           ),
         ),
-        _ when kind != null => KindIcon(kind: kind),
-        _ => null,
+        ServiceSection.announcements => const AnnouncementIcon(),
+        ServiceSection.reading ||
+        ServiceSection.verses ||
+        ServiceSection.files => null,
       },
-      subtitle: kind?.label,
       note: switch (item.section) {
         ServiceSection.music =>
           ref.watch(songProvider(content.origin.id)).value?.artists.join(', '),

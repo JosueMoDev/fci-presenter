@@ -111,6 +111,7 @@ class _ElectronOutputState extends State<ElectronOutput> {
         state: content.projection,
         video: clip == null ? null : OutputVideo(clip: clip),
         pictures: widget.pictures,
+        animation: content.animation,
         background: content.background,
         image: _image,
         theme: content.theme,

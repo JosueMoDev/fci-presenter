@@ -4,10 +4,10 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/design_system/output_style.dart';
+import 'package:presenter/output/output_animation.dart';
 import 'package:presenter/output/output_background.dart';
 import 'package:presenter/output/output_card.dart';
 import 'package:presenter/output/output_clock.dart';
-import 'package:presenter/output/output_confetti.dart';
 import 'package:presenter/output/output_picture.dart';
 import 'package:presenter/output/output_text.dart';
 import 'package:presenter/output/picture_cache.dart';
@@ -25,6 +25,7 @@ class OutputView extends StatelessWidget {
     this.isAnimated = true,
     this.pictures,
     this.video,
+    this.animation,
     super.key,
   });
 
@@ -37,52 +38,81 @@ class OutputView extends StatelessWidget {
   final bool isAnimated;
   final PictureCache? pictures;
   final Widget? video;
+  final OccasionAnimation? animation;
 
   @override
   Widget build(BuildContext context) =>
       ReadyPicture(state: state, pictures: pictures, builder: _draw);
 
-  Widget _draw(ProjectionState state, ui.Image? picture) =>
-      switch (state.mode) {
-        ProjectionMode.black => const ColoredBox(
-          color: OutputStyle.black,
-          child: SizedBox.expand(),
+  Widget _draw(ProjectionState state, ui.Image? picture) {
+    if (state.mode == ProjectionMode.black) {
+      return const ColoredBox(
+        color: OutputStyle.black,
+        child: SizedBox.expand(),
+      );
+    }
+    final fragment = state.mode == ProjectionMode.normal
+        ? state.liveFragment
+        : null;
+    return Stack(
+      alignment: Alignment.center,
+      fit: StackFit.expand,
+      children: [
+        _backdrop(fragment, picture),
+        if (image != null && _hasText(fragment)) TextScrim(shade: imageShade),
+        if (animation case final animation? when !_isObstructed(fragment))
+          OutputAnimation(
+            key: const ValueKey('output-animation'),
+            animation: animation,
+            isAnimated: isAnimated,
+          ),
+        ..._words(fragment),
+      ],
+    );
+  }
+
+  ProjectionTheme get _textTheme =>
+      animation == null ? theme : theme.copyWith(hasShadow: true);
+
+  bool _hasText(Fragment? fragment) =>
+      fragment != null &&
+      fragment.picture == null &&
+      fragment.video == null &&
+      fragment.layout != FragmentLayout.lowerCard;
+
+  bool _isObstructed(Fragment? fragment) =>
+      fragment?.video != null || fragment?.picture?.page != null;
+
+  Widget _backdrop(Fragment? fragment, ui.Image? picture) {
+    if (fragment?.video != null) {
+      if (video case final video?) return video;
+    } else if (fragment?.picture != null && picture != null) {
+      return OutputPicture(picture: picture);
+    }
+    return OutputBackground(style: background, image: image);
+  }
+
+  List<Widget> _words(Fragment? fragment) {
+    if (fragment == null ||
+        fragment.picture != null ||
+        fragment.video != null) {
+      return const [];
+    }
+    return switch (fragment.layout) {
+      FragmentLayout.lowerCard => [
+        OutputCard(
+          key: ValueKey(fragment),
+          fragment: fragment,
+          textSize: textSize,
+          isAnimated: isAnimated,
         ),
-        ProjectionMode.textHidden => OutputBackground(
-          style: background,
-          image: image,
-        ),
-        ProjectionMode.normal when state.liveFragment?.video != null =>
-          video ?? OutputBackground(style: background, image: image),
-        ProjectionMode.normal when picture != null => OutputPicture(
-          picture: picture,
-        ),
-        ProjectionMode.normal => Stack(
-          alignment: Alignment.center,
-          fit: StackFit.expand,
-          children: [
-            OutputBackground(style: background, image: image),
-            if (state.liveContent?.animation == OccasionAnimation.confetti)
-              OutputConfetti(isAnimated: isAnimated),
-            if (state.liveFragment case final fragment?
-                when fragment.layout == FragmentLayout.lowerCard)
-              OutputCard(
-                key: ValueKey(fragment),
-                fragment: fragment,
-                textSize: textSize,
-                isAnimated: isAnimated,
-              )
-            else if (state.liveFragment case final fragment?
-                when fragment.layout == FragmentLayout.clock ||
-                    fragment.layout == FragmentLayout.clockEnding) ...[
-              if (image != null) TextScrim(shade: imageShade),
-              OutputClock(fragment: fragment, theme: theme, textSize: textSize),
-            ] else if (state.liveFragment case final fragment?
-                when fragment.picture == null) ...[
-              if (image != null) TextScrim(shade: imageShade),
-              OutputText(fragment: fragment, theme: theme, textSize: textSize),
-            ],
-          ],
-        ),
-      };
+      ],
+      FragmentLayout.clock || FragmentLayout.clockEnding => [
+        OutputClock(fragment: fragment, theme: _textTheme, textSize: textSize),
+      ],
+      _ => [
+        OutputText(fragment: fragment, theme: _textTheme, textSize: textSize),
+      ],
+    };
+  }
 }

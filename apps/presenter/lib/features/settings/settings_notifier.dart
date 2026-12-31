@@ -35,6 +35,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       timerMinutes: state.timerMinutes,
       exactTimer: state.exactTimer,
       isAlarmOn: state.isAlarmOn,
+      animation: state.animation,
     ),
   );
 
@@ -56,6 +57,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<bool> toggleAlarm() =>
       _change(state.copyWith(isAlarmOn: !state.isAlarmOn));
+
+  Future<bool> chooseAnimation(OccasionAnimation animation) =>
+      _change(state.copyWith(animation: animation));
 
   Future<bool> _change(AppSettings settings) async {
     state = settings;

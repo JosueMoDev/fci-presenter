@@ -11,11 +11,11 @@ import 'package:presenter/features/editor/line_preview.dart';
 class ContentEditor extends StatefulWidget {
   const new({
     required this.heading,
-    required this.details,
     required this.textLabel,
     required this.textController,
     required this.controllers,
     required this.onSave,
+    this.details = const [],
     super.key,
   });
 
@@ -104,6 +104,7 @@ class _ContentEditorState extends State<ContentEditor> {
       Expanded(
         child: TextField(
           key: const ValueKey('editor-text'),
+          autofocus: widget.details.isEmpty,
           controller: widget.textController,
           expands: true,
           maxLines: null,

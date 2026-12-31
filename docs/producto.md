@@ -53,12 +53,19 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ## Anuncios
 
-- Escribir, guardar, editar, duplicar y proyectar.
+- Se escriben, corrigen y proyectan solo desde el paso Anuncios de Mi servicio. No tienen pestaña (spec 041).
 - Un anuncio tiene una o varias líneas, separadas por un espacio en blanco como en las canciones. Se proyecta una a la vez.
 - Cada anuncio tiene un botón Proyectar, que pone en vivo su primera línea. Abrirlo no lo proyecta.
-- Título, líneas y vigencia opcional. Los vencidos se archivan, no se borran.
-- Pertenecen al servicio: al finalizarlo se quitan todos, y vuelven si se recupera.
-- Cada uno tiene un tipo: Aviso, Cumpleaños o Navidad. Un cumpleaños en vivo lleva confeti detrás del texto. La nieve de Navidad queda para después del primer release.
+- Solo tienen texto. Su primera línea les da nombre en la lista.
+- Duran lo que dura el servicio: al finalizarlo se quitan, y vuelven si se recupera. Quitar uno de la lista lo borra. La bienvenida y «Ofrendas y diezmos» están siempre.
+- Corregir uno que está en vivo no cambia las pantallas hasta proyectarlo de nuevo.
+
+## Animaciones
+
+- Once animaciones para distintas ocasiones, como confeti, nieve o globos (spec 042).
+- Un botón pone o quita la elegida sobre lo que se esté proyectando, sin cambiarlo. No depende del contenido.
+- Van sobre el fondo y las fotos, y detrás del texto. Sobre un PDF o un video no se muestran, porque estorbarían.
+- Siguen hasta quitarlas o finalizar el servicio. Al abrir la app siempre están apagadas, con la última elegida.
 
 ## Biblia
 
@@ -89,7 +96,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - En Mi servicio, el botón de lo que está en vivo pasa a ser Detener, que deja solo el fondo. Si ninguna pantalla está proyectando, pregunta en cuál y la enciende (spec 037).
 - Por ahora hay un solo servicio a la vez. Su título lleva la fecha en que se abre la app.
 - La bienvenida y «Ofrendas y diezmos» están siempre. El tema y quién predica se proyectan en una tarjeta inferior.
-- Quitar un elemento no lo borra de la biblioteca.
+- Quitar una canción no la borra de la biblioteca.
 - Finalizar el servicio lo vacía, quita los anuncios y deja solo el fondo, con confirmación. El último finalizado se puede recuperar.
 - Si la app se cierra sin finalizar el servicio, al abrirla sigue donde se quedó. Si se finalizó, empieza con la bienvenida en vivo.
 - Al cerrar la app con un servicio sin finalizar, pregunta si se finaliza.
@@ -123,7 +130,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 Aplazado hasta que la app tenga autenticación, porque son datos de personas (spec 008).
 
 - Al operador le llegará una notificación de cumpleaños, que le permitirá proyectar un mensaje de felicitación con el nombre de la persona.
-- Mientras tanto, un cumpleaños se anuncia a mano desde Mi servicio.
+- Mientras tanto, un cumpleaños se anuncia a mano desde Mi servicio, con la animación que se elija.
 
 ## Visión a futuro
 

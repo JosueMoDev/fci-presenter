@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
@@ -18,6 +19,7 @@ class LiveOutput extends ConsumerWidget {
     state: watchOutput(ref, outputId),
     video: watchVideo(ref),
     pictures: ref.watch(pictureCacheProvider),
+    animation: watchAnimation(ref, outputId),
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,
     theme: ref.watch(settingsProvider.select((settings) => settings.theme)),

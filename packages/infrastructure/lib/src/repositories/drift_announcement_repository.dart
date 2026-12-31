@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:drift/drift.dart';
 import 'package:infrastructure/src/database/library_database.dart';
 
 class DriftAnnouncementRepository implements AnnouncementRepository {
@@ -34,10 +33,6 @@ class DriftAnnouncementRepository implements AnnouncementRepository {
           id: announcement.id,
           title: announcement.title,
           body: announcement.text,
-          expiresOn: Value(
-            announcement.expiresOn?.toIso8601String().split('T').first,
-          ),
-          kind: Value(announcement.kind),
         ),
       );
 
@@ -51,14 +46,6 @@ class DriftAnnouncementRepository implements AnnouncementRepository {
     );
   });
 
-  Announcement _fromRow(AnnouncementRow row) {
-    final expiresOn = row.expiresOn;
-    return Announcement(
-      id: row.id,
-      title: row.title,
-      text: row.body,
-      expiresOn: expiresOn == null ? null : DateTime.tryParse(expiresOn),
-      kind: row.kind,
-    );
-  }
+  Announcement _fromRow(AnnouncementRow row) =>
+      Announcement(id: row.id, title: row.title, text: row.body);
 }

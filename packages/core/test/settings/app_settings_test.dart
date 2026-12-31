@@ -30,6 +30,14 @@ void main() {
     expect(saved.textSizeOf('tablet'), OutputTextSize.oneHundredTwenty);
   });
 
+  test('042 CA-08 the chosen animation survives being saved', () {
+    final settings = _settings.copyWith(animation: OccasionAnimation.stars);
+    final damaged = {...settings.toJson(), 'animation': 'claps'};
+
+    expect(AppSettings.fromJson(settings.toJson()), settings);
+    expect(AppSettings.fromJson(damaged).animation, OccasionAnimation.confetti);
+  });
+
   test('023 a new output starts at its normal size', () {
     expect(const AppSettings().textSizeOf('new'), OutputTextSize.normal);
     expect(OutputTextSize.values.map((size) => size.percent), [

@@ -102,18 +102,17 @@ void main() {
   });
 
   test('saves, edits and lists announcements', () async {
-    final retreat = Announcement(
+    const retreat = Announcement(
       id: 'retreat',
       title: 'Retiro',
       text: 'Uno\n\nDos',
-      expiresOn: DateTime(2027, 1, 10),
     );
     const welcome = Announcement(id: 'w', title: 'bienvenidos', text: 'Hola');
     await storage.announcements.save(retreat);
     await storage.announcements.save(welcome);
     expect(await storage.announcements.watchAll().first, [welcome, retreat]);
 
-    final edited = retreat.copyWith(expiresOn: null, text: 'Tres');
+    final edited = retreat.copyWith(text: 'Tres');
     await storage.announcements.save(edited);
     expect(await storage.announcements.find('retreat'), edited);
   });

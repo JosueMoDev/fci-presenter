@@ -1,6 +1,5 @@
 export 'src/announcements/application/save_announcement.dart';
 export 'src/announcements/domain/announcement.dart';
-export 'src/announcements/domain/announcement_kind.dart';
 export 'src/announcements/ports/announcement_repository.dart';
 export 'src/assets/domain/asset_copy.dart';
 export 'src/assets/domain/asset_folder_status.dart';
