@@ -1,5 +1,6 @@
 import 'package:core/src/assets/domain/asset_location.dart';
 import 'package:core/src/bible/domain/bible_version.dart';
+import 'package:core/src/clock/domain/service_clock.dart';
 import 'package:core/src/settings/domain/appearance.dart';
 import 'package:core/src/settings/domain/image_shade.dart';
 import 'package:core/src/settings/domain/output_text_size.dart';
@@ -18,6 +19,9 @@ abstract class AppSettings with _$AppSettings {
     @Default(<String, OutputTextSize>{})
     Map<String, OutputTextSize> outputTextSizes,
     @Default(<String, ImageShade>{}) Map<String, ImageShade> outputImageShades,
+    @Default(ServiceClock.defaultMinutes) int timerMinutes,
+    int? exactTimer,
+    @Default(true) bool isAlarmOn,
   }) = _AppSettings;
 
   const new _();
@@ -42,9 +46,27 @@ abstract class AppSettings with _$AppSettings {
       json['outputImageShades'],
       ImageShade.tryFromPercent,
     ),
+    timerMinutes: switch (json['timerMinutes']) {
+      final int minutes
+          when minutes >= ServiceClock.minMinutes &&
+              minutes <= ServiceClock.maxMinutes =>
+        minutes,
+      _ => ServiceClock.defaultMinutes,
+    },
+    exactTimer: switch (json['exactTimer']) {
+      final int seconds
+          when seconds >= ServiceClock.minSeconds &&
+              seconds <= ServiceClock.maxSeconds =>
+        seconds,
+      _ => null,
+    },
+    isAlarmOn: json['isAlarmOn'] != false,
   );
 
   String get versionId => defaultVersionId ?? BibleVersion.defaultId;
+
+  int get timerSeconds =>
+      exactTimer ?? timerMinutes * Duration.secondsPerMinute;
 
   OutputTextSize textSizeOf(String outputId) =>
       outputTextSizes[outputId] ?? OutputTextSize.normal;
@@ -65,6 +87,9 @@ abstract class AppSettings with _$AppSettings {
       for (final MapEntry(key: id, value: shade) in outputImageShades.entries)
         id: shade.percent,
     },
+    'timerMinutes': timerMinutes,
+    'exactTimer': exactTimer,
+    'isAlarmOn': isAlarmOn,
   };
 
   static Map<String, T> _perOutput<T extends Object>(

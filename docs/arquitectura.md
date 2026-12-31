@@ -144,6 +144,8 @@ Toda acción nueva sigue este mismo recorrido.
 
 `tool/check_outputs.sh` abre la app y comprueba las salidas en las pantallas externas conectadas. Desconectar el cable y revisar cómo se ve se hace a mano.
 
+`tool/make_buzzer.cjs` genera el sonido de la chicharra, `apps/presenter/assets/sounds/buzzer.wav`.
+
 `tool/build_high_sierra.sh` prueba la parte de Electron y crea el instalador para macOS 10.13 (ADR 0002). `tool/check_high_sierra.sh` abre esa versión, con datos temporales, y comprueba la base y una salida.
 
 `tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y confeti, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.

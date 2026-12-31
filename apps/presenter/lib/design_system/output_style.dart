@@ -17,6 +17,9 @@ abstract final class OutputStyle {
 
   static const String? _sansFamily = kIsWeb ? AppTheme.family : null;
 
+  static const _haloBlurFactors = [0.06, 0.14, 0.3];
+
+  static const red = Color(0xFFFF5247);
   static const black = Color(0xFF000000);
 
   static TextStyle text(
@@ -48,6 +51,17 @@ abstract final class OutputStyle {
           ]
         : null,
   );
+
+  static TextStyle ending(double fontSize, ProjectionTheme theme) =>
+      text(fontSize, theme.copyWith(hasShadow: false)).copyWith(color: red);
+
+  static TextStyle endingHalo(double fontSize, ProjectionTheme theme) =>
+      ending(fontSize, theme).copyWith(
+        shadows: [
+          for (final blur in _haloBlurFactors)
+            Shadow(color: const Color(0xE6000000), blurRadius: fontSize * blur),
+        ],
+      );
 
   static Color colorOf(TextTone tone) => switch (tone) {
     TextTone.white => const Color(0xFFFFFFFF),

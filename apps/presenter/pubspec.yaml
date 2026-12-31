@@ -35,6 +35,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/bibles/
+    - assets/sounds/
     - assets/fonts/Inter-LICENSE.txt
   fonts:
     - family: Inter

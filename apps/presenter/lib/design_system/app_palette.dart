@@ -15,6 +15,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.onAccent,
     required this.accentSurface,
     required this.positive,
+    required this.danger,
     required this.focus,
   });
 
@@ -30,6 +31,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: AppColors.onAccent,
     accentSurface: AppColors.accentSurface,
     positive: AppColors.positive,
+    danger: AppColors.danger,
     focus: AppColors.focus,
   );
 
@@ -45,6 +47,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: Color(0xFFFFFFFF),
     accentSurface: Color(0xFFEAE2F7),
     positive: Color(0xFF1F6B4A),
+    danger: Color(0xFFC62828),
     focus: Color(0xFFB45309),
   );
 
@@ -59,6 +62,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color onAccent;
   final Color accentSurface;
   final Color positive;
+  final Color danger;
   final Color focus;
 
   @override

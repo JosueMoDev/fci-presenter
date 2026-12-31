@@ -7,7 +7,7 @@ Distribución en escritorio:
 | Zona | Contenido |
 |---|---|
 | Arriba | Pestañas Música, Biblia, Anuncios, Mi servicio (con su número de elementos) y Ajustes |
-| Izquierda | Una tarjeta por pantalla conectada, qué está en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Siempre visible |
+| Izquierda | Una tarjeta por pantalla conectada, qué está en vivo, Limpiar, Solo fondo, Anterior y Siguiente, y el fondo de proyección: un color o una imagen, que se elige en un modal. Debajo, el temporizador y cronómetro; con poca altura, en una sola fila. Siempre visible |
 | Derecha | Contenido de la pestaña elegida |
 
 El panel parte de 560 de ancho y el contenido de 620; lo que sobra se reparte en partes iguales.

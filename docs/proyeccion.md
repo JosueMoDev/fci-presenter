@@ -63,6 +63,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
 - `SlideshowNotifier` pasa solas las imágenes de un grupo con tiempo elegido. Prepara la siguiente antes de proyectarla, y al recuperar la sesión empieza en pausa.
+- `ServiceClockNotifier` lleva el temporizador y el cronómetro. Cada segundo cambia el texto con `Replace`, solo donde ya está en vivo. La cuenta sale de la hora de la computadora. No se guarda en la sesión.
 - El video en vivo lo maneja `VideoNotifier`: empieza al proyectarse, se pausa con «Solo fondo» y se libera al cambiar lo que está en vivo. Al terminar limpia las salidas que lo mostraban. No se recupera con la sesión.
 - En Mac un solo reproductor alimenta todas las ventanas. En Electron, cada salida tiene el suyo, sin sonido, y sigue la posición que manda el panel (ADR 0004).
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
@@ -86,4 +87,4 @@ Son requisitos con prueba, no recomendaciones.
 - Importar, leer Biblias, indexar y migrar se hace fuera del hilo de la interfaz.
 - Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.
 - Una imagen dañada o una falla de red no cambia lo que está en vivo.
-- La sesión se guarda en cada cambio y se recupera al abrir la app.
+- La sesión se guarda en cada cambio y se recupera al abrir la app, menos el tiempo y el video.

@@ -6,6 +6,7 @@ import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/design_system/output_style.dart';
 import 'package:presenter/output/output_background.dart';
 import 'package:presenter/output/output_card.dart';
+import 'package:presenter/output/output_clock.dart';
 import 'package:presenter/output/output_confetti.dart';
 import 'package:presenter/output/output_picture.dart';
 import 'package:presenter/output/output_text.dart';
@@ -72,6 +73,11 @@ class OutputView extends StatelessWidget {
                 isAnimated: isAnimated,
               )
             else if (state.liveFragment case final fragment?
+                when fragment.layout == FragmentLayout.clock ||
+                    fragment.layout == FragmentLayout.clockEnding) ...[
+              if (image != null) TextScrim(shade: imageShade),
+              OutputClock(fragment: fragment, theme: theme, textSize: textSize),
+            ] else if (state.liveFragment case final fragment?
                 when fragment.picture == null) ...[
               if (image != null) TextScrim(shade: imageShade),
               OutputText(fragment: fragment, theme: theme, textSize: textSize),

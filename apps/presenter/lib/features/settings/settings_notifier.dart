@@ -32,6 +32,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
     settings.copyWith(
       outputTextSizes: state.outputTextSizes,
       outputImageShades: state.outputImageShades,
+      timerMinutes: state.timerMinutes,
+      exactTimer: state.exactTimer,
+      isAlarmOn: state.isAlarmOn,
     ),
   );
 
@@ -44,6 +47,15 @@ class SettingsNotifier extends Notifier<AppSettings> {
       outputImageShades: {...state.outputImageShades, outputId: shade},
     ),
   );
+
+  Future<bool> chooseTimer(int minutes) =>
+      _change(state.copyWith(timerMinutes: minutes, exactTimer: null));
+
+  Future<bool> chooseExactTimer(int seconds) =>
+      _change(state.copyWith(exactTimer: seconds));
+
+  Future<bool> toggleAlarm() =>
+      _change(state.copyWith(isAlarmOn: !state.isAlarmOn));
 
   Future<bool> _change(AppSettings settings) async {
     state = settings;

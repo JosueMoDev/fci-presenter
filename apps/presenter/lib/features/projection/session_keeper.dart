@@ -14,6 +14,11 @@ final Provider<SessionStore> sessionStoreProvider = Provider(
 
 const _imagePrefix = 'image:';
 
+ProjectionState _lasting(ProjectionState projection) =>
+    projection.liveContent?.origin == ServiceClock.origin
+    ? const ProjectionState()
+    : projection;
+
 Future<void> keepSession(ProviderContainer container) async {
   final store = container.read(sessionStoreProvider);
   await _restore(container, store);
@@ -21,7 +26,7 @@ Future<void> keepSession(ProviderContainer container) async {
   void save() => unawaited(saveSession(container));
 
   container
-    ..listen(projectionProvider, (_, _) => save())
+    ..listen(projectionProvider.select(_lasting), (_, _) => save())
     ..listen(outputBackgroundProvider, (_, _) => save())
     ..listen(backgroundImageProvider, (_, _) => save());
 }
@@ -32,7 +37,7 @@ Future<void> saveSession(ProviderContainer container) async {
         .read(sessionStoreProvider)
         .save(
           Session(
-            projection: container.read(projectionProvider),
+            projection: _lasting(container.read(projectionProvider)),
             background: _backgroundOf(container),
           ),
         );

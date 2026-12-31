@@ -19,6 +19,8 @@ export 'src/bible/domain/spanish_books.dart';
 export 'src/bible/domain/verse_id.dart';
 export 'src/bible/domain/verse_reference.dart';
 export 'src/bible/ports/bible_provider.dart';
+export 'src/clock/domain/clock_kind.dart';
+export 'src/clock/domain/service_clock.dart';
 export 'src/files/application/add_files.dart';
 export 'src/files/application/convert_video.dart';
 export 'src/files/domain/added_files.dart';

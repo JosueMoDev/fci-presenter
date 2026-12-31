@@ -109,6 +109,14 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Un video que no se puede abrir no se agrega. En la versión para High Sierra se puede convertir, si no está dañado.
 - Solo PDF, JPG, PNG, MP4 y MOV. PowerPoint y Keynote se exportan antes a PDF.
 
+## Temporizador y cronómetro
+
+- Una tarjeta del panel izquierdo cuenta hacia atrás o hacia adelante (spec 038). El tiempo se elige en una regla de 1 a 60 minutos, o exacto, de 1 segundo a 23:59:59 (spec 039).
+- Los últimos 10 segundos del temporizador se ven en rojo, en las pantallas y en la tarjeta.
+- Al llegar a cero suena una chicharra por el sonido de la computadora. Una campana la pone en silencio.
+- Iniciar lo pone en vivo en grande, en todas las pantallas o en una sola. Si se proyecta otra cosa sigue contando, y nunca vuelve solo a las pantallas.
+- El temporizador se queda en `00:00` hasta que el operador lo quite. Al cerrar la app no se recupera.
+
 ## Fechas importantes
 
 Aplazado hasta que la app tenga autenticación, porque son datos de personas (spec 008).

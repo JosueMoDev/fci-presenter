@@ -1,1 +1,1 @@
-enum FragmentLayout { full, lowerCard }
+enum FragmentLayout { full, lowerCard, clock, clockEnding }

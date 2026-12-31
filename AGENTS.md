@@ -34,7 +34,7 @@ Cuando dos entren en conflicto, gana el de arriba.
 
 ## Alcance
 
-Proyección, cancionero, anuncios, Biblia, fondos, orden del culto y fechas importantes. Lo que no esté en `docs/producto.md` no se implementa sin una spec aprobada.
+Proyección, cancionero, anuncios, Biblia, fondos, orden del culto, temporizador y cronómetro, y fechas importantes. Lo que no esté en `docs/producto.md` no se implementa sin una spec aprobada.
 
 ## Tecnología
 

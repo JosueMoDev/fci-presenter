@@ -10,6 +10,7 @@ abstract final class AppColors {
   static const accent = Color(0xFFA78BFA);
   static const onAccent = Color(0xFF1B1033);
   static const positive = Color(0xFF7FD1AE);
+  static const danger = Color(0xFFFF5247);
   static const accentSurface = Color(0xFF272040);
   static const focus = Color(0xFFFFC145);
 }

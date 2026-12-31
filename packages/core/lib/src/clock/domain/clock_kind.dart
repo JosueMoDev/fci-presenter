@@ -1,0 +1,1 @@
+enum ClockKind { timer, stopwatch }

@@ -11,11 +11,14 @@ import 'package:presenter/features/projection/widgets/project_to_dialog.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/service_item_actions.dart';
 
+bool isProjectingSomewhere(OutputsState outputs) =>
+    outputs.projecting.isNotEmpty;
+
 bool canStop(
   ProjectionState projection,
   OutputsState outputs,
   ProjectableContent content,
-) => outputs.projecting.isNotEmpty && isShownIn(projection, content);
+) => isProjectingSomewhere(outputs) && isShownIn(projection, content);
 
 Future<void> playOrStop(
   BuildContext context,
@@ -28,7 +31,7 @@ Future<void> playOrStop(
     content,
   );
   if (isStoppable) return container.read(projectionProvider.notifier).clear();
-  await _play(context, container, content);
+  await playEverywhere(context, () => content);
   final opens =
       content.origin.module == ServiceFile.module &&
       !ServiceFile.isVideo(content) &&
@@ -36,27 +39,29 @@ Future<void> playOrStop(
   if (opens && context.mounted) await openItem(context, content);
 }
 
-Future<void> _play(
+Future<bool> playEverywhere(
   BuildContext context,
-  ProviderContainer container,
-  ProjectableContent content,
+  ProjectableContent Function() latest,
 ) async {
+  final container = ProviderScope.containerOf(context, listen: false);
   final outputs = container.read(outputsProvider);
-  if (outputs.projecting.isNotEmpty || outputs.busyIds.isNotEmpty) {
-    await projectItem(context, content);
-    return;
+  if (isProjectingSomewhere(outputs) || outputs.busyIds.isNotEmpty) {
+    return await projectItem(context, latest());
   }
   if (outputs.connected.isEmpty) {
     final messenger = ScaffoldMessenger.of(context);
-    if (await projectItem(context, content)) _tellNoOutputs(messenger);
-    return;
+    final hasProjected = await projectItem(context, latest());
+    if (hasProjected) _tellNoOutputs(messenger);
+    return hasProjected;
   }
-  final target = await askWhereToTurnOn(context, title: content.title);
-  if (target == null || !context.mounted) return;
+  final target = await askWhereToTurnOn(context, title: latest().title);
+  if (target == null || !context.mounted) return false;
+  final content = latest();
   if (!_showAgain(container, content) && !await projectItem(context, content)) {
-    return;
+    return false;
   }
   await _turnOn(container, target);
+  return true;
 }
 
 bool _showAgain(ProviderContainer container, ProjectableContent content) {

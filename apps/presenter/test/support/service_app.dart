@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
+import 'package:presenter/features/clock/alarm.dart';
+import 'package:presenter/features/clock/service_clock_notifier.dart';
 import 'package:presenter/features/projection/close_guard.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -115,11 +117,15 @@ class ServiceApp {
     List<Song> songs = const [praise, faithful, forever],
     List<Announcement> announcements = const [],
     FakeAssets? assets,
+    this.time,
+    this.alarm,
   }) : assets = assets ?? FakeAssets(),
        service = StoredService(plan),
        songs = FakeSongRepository(songs),
        announcements = FakeAnnouncementRepository(announcements);
 
+  final DateTime Function()? time;
+  final Alarm? alarm;
   final StoredService service;
   final FakeSongRepository songs;
   final FakeAnnouncementRepository announcements;
@@ -147,6 +153,8 @@ class ServiceApp {
       overrides: [
         ...bible.overrides,
         ...assets.overrides,
+        if (time case final time?) clockTimeProvider.overrideWithValue(time),
+        alarmProvider.overrideWithValue(alarm),
         displayGatewayProvider.overrideWithValue(gateway),
         sessionStoreProvider.overrideWithValue(session),
         servicePlanRepositoryProvider.overrideWithValue(service),

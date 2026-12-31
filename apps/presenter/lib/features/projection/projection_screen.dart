@@ -14,6 +14,7 @@ import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/bible/widgets/verse_shortcuts.dart';
 import 'package:presenter/features/bible/widgets/version_shortcuts.dart';
+import 'package:presenter/features/clock/widgets/clock_card.dart';
 import 'package:presenter/features/files/file_import_notifier.dart';
 import 'package:presenter/features/help/keyboard_help.dart';
 import 'package:presenter/features/library/library_section.dart';
@@ -46,8 +47,8 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   static const double _contentBase = 620;
   static const double _minWidthSideBySide =
       _panelBase + _contentBase + Spacing.medium;
-  static const double _stackedPanelShare = 0.5;
-  static const double _stackedVideoShare = 0.65;
+  static const double _stackedPanelShare = 0.6;
+  static const double _stackedVideoShare = 0.7;
 
   final _searchFocus = FocusNode();
   final Map<LibrarySection, FocusNode> _tabFocus = {
@@ -239,17 +240,22 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
 class _Preview extends StatelessWidget {
   const new();
 
+  static const double _minTallHeight = 560;
+
   @override
-  Widget build(BuildContext context) => const ReadingPosition(
+  Widget build(BuildContext context) => ReadingPosition(
     3,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      spacing: Spacing.medium,
-      children: [
-        Flexible(child: LivePanel()),
-        BackgroundPicker(),
-      ],
+    child: LayoutBuilder(
+      builder: (_, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: Spacing.medium,
+        children: [
+          const Flexible(child: LivePanel()),
+          const BackgroundPicker(),
+          ClockCard(isCompact: constraints.maxHeight < _minTallHeight),
+        ],
+      ),
     ),
   );
 }

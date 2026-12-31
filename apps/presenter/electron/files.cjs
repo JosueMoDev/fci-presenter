@@ -12,6 +12,7 @@ const types = {
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.pdf': 'application/pdf',
+  '.wav': 'audio/wav',
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
 };

@@ -9,12 +9,14 @@ import 'package:presenter/bootstrap/asset_bible_files.dart';
 import 'package:presenter/bootstrap/library_path.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/pdfrx_reader.dart';
+import 'package:presenter/bootstrap/player_alarm.dart';
 import 'package:presenter/bootstrap/player_clip.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
+import 'package:presenter/features/clock/alarm.dart';
 import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/close_guard.dart';
@@ -53,6 +55,7 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
       ),
       pdfReaderProvider.overrideWithValue(const PdfrxReader()),
       openVideoProvider.overrideWithValue(PlayerClip.open),
+      alarmProvider.overrideWithValue(PlayerAlarm()),
       sessionStoreProvider.overrideWithValue(library.session),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = WindowDisplayGateway(
