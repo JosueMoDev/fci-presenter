@@ -19,6 +19,7 @@ import 'package:presenter/features/assets/asset_folder_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/files/picture_providers.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/close_guard.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
@@ -40,7 +41,9 @@ Future<void> runElectronOperator(Shell shell) async {
       .read(settingsProvider.notifier)
       .ready
       .timeout(_settingsTimeout, onTimeout: () {});
-  container.read(assetFolderProvider);
+  container
+    ..read(assetFolderProvider)
+    ..listen(slideshowProvider, (_, _) {});
   _followAppearance(container, shell);
   final closeGuard = CloseGuard(container);
   shell.messages.listen((message) {

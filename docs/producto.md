@@ -100,6 +100,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 - En el paso Archivos se arrastran un PDF, fotos o videos a cualquier parte de la ventana, o se eligen con «Agregar archivo». Agregarlos no los proyecta (spec 033).
 - Las fotos agregadas juntas forman un grupo, ordenado por nombre. Se pueden mover y quitar, menos la que está en vivo.
+- Un grupo de fotos puede pasar solo cada 3, 5 o 10 segundos. Se detiene en la última (spec 036).
 - Reproducir pone en vivo la primera página y abre el archivo. Después se avanza como en una canción.
 - La página se ve completa, sobre negro, sin texto ni degradado.
 - La app guarda su propia copia. La borra cuando ningún servicio la usa, tampoco el último finalizado.

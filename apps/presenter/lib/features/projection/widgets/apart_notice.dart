@@ -5,6 +5,8 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
+import 'package:presenter/features/files/widgets/slideshow_button.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 
 class ApartNotice extends ConsumerWidget {
@@ -22,6 +24,9 @@ class ApartNotice extends ConsumerWidget {
     if (content == null || fragment == null) return const SizedBox.shrink();
     final apart = ref.read(apartOutputsProvider.notifier);
     final fragments = content.fragments;
+    final slideshow = ref.watch(
+      slideshowProvider.select((slideshows) => slideshows[output.id]),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.palette.accentSurface,
@@ -46,6 +51,17 @@ class ApartNotice extends ConsumerWidget {
                 ),
               ),
             ),
+            if (slideshow != null)
+              SizedBox.square(
+                dimension: _controlSize,
+                child: SlideshowButton(
+                  isRunning: slideshow,
+                  detail: 'en ${output.name}',
+                  iconSize: 18,
+                  onPressed: () =>
+                      ref.read(slideshowProvider.notifier).toggle(output.id),
+                ),
+              ),
             if (fragments.length > 1) ...[
               _button(
                 LineIcons.up,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/files/group_actions.dart';
+import 'package:presenter/features/files/widgets/interval_picker.dart';
 import 'package:presenter/features/files/widgets/picture_tile.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -16,8 +17,7 @@ class PictureGrid extends ConsumerWidget {
 
   final ProjectableContent content;
 
-  bool get _isGroup =>
-      !ServiceFile.isPdf(content) && content.fragments.length > 1;
+  bool get _isGroup => ServiceFile.isGroup(content);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +28,27 @@ class PictureGrid extends ConsumerWidget {
             : null,
       ),
     );
-    return LayoutBuilder(
+    final tiles = _tiles(live);
+    if (!_isGroup) return tiles;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.medium,
+            Spacing.medium,
+            Spacing.medium,
+            0,
+          ),
+          child: IntervalPicker(group: content),
+        ),
+        Expanded(child: tiles),
+      ],
+    );
+  }
+
+  Widget _tiles(String? live) => Consumer(
+    builder: (_, ref, _) => LayoutBuilder(
       builder: (_, constraints) {
         final width = constraints.maxWidth - Spacing.medium;
         final columns = (width / (_maxTileWidth + Spacing.medium)).ceil();
@@ -49,8 +69,8 @@ class PictureGrid extends ConsumerWidget {
           itemBuilder: (_, index) => _tile(ref, index, live),
         );
       },
-    );
-  }
+    ),
+  );
 
   Widget _tile(WidgetRef ref, int index, String? live) {
     final fragment = content.fragments[index];

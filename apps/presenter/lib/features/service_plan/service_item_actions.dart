@@ -8,6 +8,7 @@ import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/load_passage.dart';
 import 'package:presenter/features/files/picture_providers.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -47,6 +48,7 @@ Future<void> projectItemIn(
 ) => _loadAndProject(
   context,
   content,
+  slideshow: outputId,
   stateOf: (container) =>
       container.read(apartOutputsProvider)[outputId]?.projection,
   project: (container, loaded, fragment) => container
@@ -64,6 +66,7 @@ Future<void> _loadAndProject(
     Fragment fragment,
   )
   project,
+  String slideshow = generalSlideshow,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
@@ -78,7 +81,9 @@ Future<void> _loadAndProject(
     if (!canOpen) {
       return _show(messenger, 'No se encuentra ${content.title}.');
     }
-    if (stateOf(container) == before) projectFirst(content);
+    if (stateOf(container) != before) return;
+    projectFirst(content);
+    container.read(slideshowProvider.notifier).start(slideshow);
     return;
   }
   if (content.fragments.firstOrNull?.video case final file?) {

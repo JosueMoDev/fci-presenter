@@ -61,6 +61,7 @@ class ServiceItemRows extends Table {
   TextColumn get section => textEnum<ServiceSection>().nullable()();
   TextColumn get title => text().nullable()();
   TextColumn get fragments => text().nullable()();
+  IntColumn get interval => integer().nullable()();
   BoolColumn get isFinished => boolean().withDefault(const Constant(false))();
 }
 
@@ -89,7 +90,7 @@ class LibraryDatabase extends _$LibraryDatabase {
   static const welcomeRowId = 4;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +116,9 @@ class LibraryDatabase extends _$LibraryDatabase {
       }
       if (from >= 2 && from < 6) {
         await migrator.addColumn(serviceItemRows, serviceItemRows.fragments);
+      }
+      if (from >= 2 && from < 7) {
+        await migrator.addColumn(serviceItemRows, serviceItemRows.interval);
       }
       if (from < 5) {
         await migrator.addColumn(announcementRows, announcementRows.kind);

@@ -5,6 +5,8 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
+import 'package:presenter/features/files/widgets/slideshow_button.dart';
 import 'package:presenter/features/projection/clear_screen.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -20,6 +22,7 @@ class ProjectionControls extends ConsumerWidget {
         (state) => state.mode == ProjectionMode.textHidden,
       ),
     );
+    final slideshow = ref.watch(slideshowProvider.select(generalSlideshowOf));
     final pendingNumber = ref.watch(pendingLineNumberProvider);
 
     return Wrap(
@@ -51,6 +54,11 @@ class ProjectionControls extends ConsumerWidget {
           onPressed: projection.next,
           icon: const LineIcon(LineIcons.down),
         ),
+        if (slideshow != null)
+          SlideshowButton(
+            isRunning: slideshow,
+            onPressed: ref.read(slideshowProvider.notifier).toggle,
+          ),
         if (pendingNumber != null)
           Text(
             'Línea $pendingNumber… Enter para proyectar',

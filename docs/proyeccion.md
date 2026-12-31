@@ -62,6 +62,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
+- `SlideshowNotifier` pasa solas las imágenes de un grupo con tiempo elegido. Prepara la siguiente antes de proyectarla, y al recuperar la sesión empieza en pausa.
 - El video en vivo lo maneja `VideoNotifier`: empieza al proyectarse, se pausa con «Solo fondo» y se libera al cambiar lo que está en vivo. Al terminar limpia las salidas que lo mostraban. No se recupera con la sesión.
 - En Mac un solo reproductor alimenta todas las ventanas. En Electron, cada salida tiene el suyo, sin sonido, y sigue la posición que manda el panel (ADR 0004).
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.

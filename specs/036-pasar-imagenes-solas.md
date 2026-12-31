@@ -1,6 +1,6 @@
 # 036 - Pasar las imágenes solas
 
-Estado: **propuesta**. Espera la aprobación del equipo.
+Estado: **terminada**. Aprobada el 2026-12-31 y probada por el equipo en la app.
 
 Continúa la spec 033, que dejó esto fuera de alcance.
 
@@ -13,7 +13,7 @@ Para mostrar varias fotos seguidas, alguien tiene que quedarse en la computadora
 - Al abrir un grupo de dos o más imágenes, sobre sus miniaturas hay una opción **Pasar solas**: No, 3 s, 5 s o 10 s. Al inicio está en No, como hoy.
 - El tiempo es el mismo para todas las imágenes del grupo. Cada grupo recuerda el suyo, también al reabrir la app.
 - Elegir un tiempo no proyecta nada. Empieza al proyectar el grupo, con Reproducir o con un clic en una imagen.
-- Después de la última vuelve a la primera, y sigue hasta que el operador la detenga.
+- Al llegar a la última se detiene y se queda en ella. El botón de seguir empieza otra vez desde la primera.
 - Mientras corre, el panel de las pantallas muestra un botón para pausar o seguir, a la vista en todas las pestañas. Espacio hace lo mismo, si ningún botón tiene el foco.
 - Las flechas, los números y un clic siguen funcionando. La imagen elegida dura su tiempo completo y de ahí continúa.
 - Cambiar el tiempo con el grupo en vivo se aplica de inmediato, desde la imagen actual.
@@ -25,7 +25,7 @@ Para mostrar varias fotos seguidas, alguien tiene que quedarse en la computadora
 - CA-01: con 3, 5 o 10 segundos, cada imagen dura ese tiempo y pasa a la siguiente sin parpadeo.
 - CA-02: el tiempo elegido se guarda por grupo y sigue ahí al reabrir la app.
 - CA-03: elegir o cambiar el tiempo nunca proyecta un grupo que no está en vivo.
-- CA-04: después de la última vuelve a la primera.
+- CA-04: se queda en la última, y desde ahí se puede empezar de nuevo.
 - CA-05: se puede pausar y seguir desde el panel, con el ratón y con el teclado.
 - CA-06: pasar a mano reinicia el tiempo de esa imagen.
 - CA-07: «Solo fondo» lo pausa. Limpiar o proyectar otra cosa lo detiene, y nunca cambia lo que se proyectó después.
@@ -39,6 +39,7 @@ Termina cuando un grupo de fotos se proyecta solo, sin que nadie toque la comput
 
 ## Fuera de alcance
 
+- Repetir el grupo en ciclo.
 - Un tiempo distinto para cada imagen, u otros tiempos además de 3, 5 y 10 segundos.
 - Pasar solas las páginas de un PDF, las líneas de una canción o los versículos.
 - Transiciones y música de fondo.
@@ -46,4 +47,4 @@ Termina cuando un grupo de fotos se proyecta solo, sin que nadie toque la comput
 ## Decisiones técnicas
 
 - El reloj vive en el panel y envía los comandos de siempre. El motor y las salidas no cambian.
-- El tiempo se guarda junto con el grupo, en la base de datos.
+- El tiempo se guarda junto con el grupo, en la base de datos, con la migración 7.

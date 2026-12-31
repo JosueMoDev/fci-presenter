@@ -52,7 +52,7 @@ Termina cuando un PDF o unas fotos se proyectan durante el culto sin salir de la
 - Video y audio: spec 034.
 - PowerPoint y Keynote. Se exportan a PDF antes, y pierden sus animaciones.
 - Acercar, dibujar o señalar sobre una página, y editar el PDF.
-- Pasar las imágenes solas cada cierto tiempo.
+- Pasar las imágenes solas cada cierto tiempo: spec 036.
 
 ## Decisiones técnicas
 

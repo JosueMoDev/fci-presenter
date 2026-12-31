@@ -4,6 +4,7 @@ import 'package:core/src/projection/domain/occasion_animation.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 import 'package:core/src/projection/domain/projection_mode.dart';
 import 'package:core/src/projection/domain/projection_state.dart';
+import 'package:core/src/projection/domain/slide_interval.dart';
 
 Map<String, Object?> projectionStateToJson(ProjectionState state) => {
   'mode': state.mode.name,
@@ -41,6 +42,7 @@ Map<String, Object?> _contentToJson(ProjectableContent content) => {
   'title': content.title,
   'fragments': content.fragments.map(fragmentToJson).toList(),
   'animation': content.animation?.name,
+  'interval': ?content.interval?.seconds,
 };
 
 ProjectableContent _contentFromJson(Object json) => switch (json) {
@@ -55,6 +57,7 @@ ProjectableContent _contentFromJson(Object json) => switch (json) {
       title: title,
       fragments: List.unmodifiable(fragments.map(fragmentFromJson)),
       animation: OccasionAnimation.values.asNameMap()[json['animation']],
+      interval: SlideInterval.tryFromSeconds(json['interval']),
     ),
   _ => throw const FormatException('Invalid projectable content'),
 };

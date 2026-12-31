@@ -44,6 +44,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
               section: Value(item.section),
               title: Value(_storedTitle(item.content)),
               fragments: Value(_storedFragments(item.content)),
+              interval: Value(item.content.interval?.seconds),
             ),
         ]);
       });
@@ -176,6 +177,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
         section: Value(row.section),
         title: Value(row.title),
         fragments: Value(row.fragments),
+        interval: Value(row.interval),
       );
 
   Future<List<ServiceItem>> _contentsOf(List<ServiceItemRow> rows) async => [
@@ -238,6 +240,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
         origin: ContentOrigin(module: item.module, id: item.contentId),
         title: title,
         fragments: fragments.map(fragmentFromJson).toList(),
+        interval: SlideInterval.tryFromSeconds(item.interval),
       ),
       _ => null,
     };

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
@@ -53,6 +54,7 @@ Future<void> _restore(ProviderContainer container, SessionStore store) async {
     if (session == null) return;
     if (session.projection.liveFragment?.video == null) {
       container.read(projectionProvider.notifier).restore(session.projection);
+      container.read(slideshowProvider.notifier).hold();
     }
     if (session.background.startsWith(_imagePrefix)) {
       container

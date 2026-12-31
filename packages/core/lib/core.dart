@@ -44,6 +44,7 @@ export 'src/projection/domain/projection_engine.dart';
 export 'src/projection/domain/projection_mode.dart';
 export 'src/projection/domain/projection_state.dart';
 export 'src/projection/domain/session.dart';
+export 'src/projection/domain/slide_interval.dart';
 export 'src/projection/ports/display_gateway.dart';
 export 'src/projection/ports/session_store.dart';
 export 'src/service_plan/domain/fixed_contents.dart';

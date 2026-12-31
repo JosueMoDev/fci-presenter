@@ -1337,6 +1337,17 @@ class $ServiceItemRowsTable extends ServiceItemRows
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _intervalMeta = const VerificationMeta(
+    'interval',
+  );
+  @override
+  late final GeneratedColumn<int> interval = GeneratedColumn<int>(
+    'interval',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isFinishedMeta = const VerificationMeta(
     'isFinished',
   );
@@ -1361,6 +1372,7 @@ class $ServiceItemRowsTable extends ServiceItemRows
     section,
     title,
     fragments,
+    interval,
     isFinished,
   ];
   @override
@@ -1414,6 +1426,12 @@ class $ServiceItemRowsTable extends ServiceItemRows
         fragments.isAcceptableOrUnknown(data['fragments']!, _fragmentsMeta),
       );
     }
+    if (data.containsKey('interval')) {
+      context.handle(
+        _intervalMeta,
+        interval.isAcceptableOrUnknown(data['interval']!, _intervalMeta),
+      );
+    }
     if (data.containsKey('is_finished')) {
       context.handle(
         _isFinishedMeta,
@@ -1459,6 +1477,10 @@ class $ServiceItemRowsTable extends ServiceItemRows
         DriftSqlType.string,
         data['${effectivePrefix}fragments'],
       ),
+      interval: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval'],
+      ),
       isFinished: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_finished'],
@@ -1485,6 +1507,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
   final ServiceSection? section;
   final String? title;
   final String? fragments;
+  final int? interval;
   final bool isFinished;
   const ServiceItemRow({
     required this.id,
@@ -1494,6 +1517,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     this.section,
     this.title,
     this.fragments,
+    this.interval,
     required this.isFinished,
   });
   @override
@@ -1514,6 +1538,9 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     if (!nullToAbsent || fragments != null) {
       map['fragments'] = Variable<String>(fragments);
     }
+    if (!nullToAbsent || interval != null) {
+      map['interval'] = Variable<int>(interval);
+    }
     map['is_finished'] = Variable<bool>(isFinished);
     return map;
   }
@@ -1533,6 +1560,9 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       fragments: fragments == null && nullToAbsent
           ? const Value.absent()
           : Value(fragments),
+      interval: interval == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interval),
       isFinished: Value(isFinished),
     );
   }
@@ -1552,6 +1582,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       ),
       title: serializer.fromJson<String?>(json['title']),
       fragments: serializer.fromJson<String?>(json['fragments']),
+      interval: serializer.fromJson<int?>(json['interval']),
       isFinished: serializer.fromJson<bool>(json['isFinished']),
     );
   }
@@ -1568,6 +1599,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       ),
       'title': serializer.toJson<String?>(title),
       'fragments': serializer.toJson<String?>(fragments),
+      'interval': serializer.toJson<int?>(interval),
       'isFinished': serializer.toJson<bool>(isFinished),
     };
   }
@@ -1580,6 +1612,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     Value<ServiceSection?> section = const Value.absent(),
     Value<String?> title = const Value.absent(),
     Value<String?> fragments = const Value.absent(),
+    Value<int?> interval = const Value.absent(),
     bool? isFinished,
   }) => ServiceItemRow(
     id: id ?? this.id,
@@ -1589,6 +1622,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     section: section.present ? section.value : this.section,
     title: title.present ? title.value : this.title,
     fragments: fragments.present ? fragments.value : this.fragments,
+    interval: interval.present ? interval.value : this.interval,
     isFinished: isFinished ?? this.isFinished,
   );
   ServiceItemRow copyWithCompanion(ServiceItemRowsCompanion data) {
@@ -1600,6 +1634,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
       section: data.section.present ? data.section.value : this.section,
       title: data.title.present ? data.title.value : this.title,
       fragments: data.fragments.present ? data.fragments.value : this.fragments,
+      interval: data.interval.present ? data.interval.value : this.interval,
       isFinished: data.isFinished.present
           ? data.isFinished.value
           : this.isFinished,
@@ -1616,6 +1651,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
           ..write('section: $section, ')
           ..write('title: $title, ')
           ..write('fragments: $fragments, ')
+          ..write('interval: $interval, ')
           ..write('isFinished: $isFinished')
           ..write(')'))
         .toString();
@@ -1630,6 +1666,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
     section,
     title,
     fragments,
+    interval,
     isFinished,
   );
   @override
@@ -1643,6 +1680,7 @@ class ServiceItemRow extends DataClass implements Insertable<ServiceItemRow> {
           other.section == this.section &&
           other.title == this.title &&
           other.fragments == this.fragments &&
+          other.interval == this.interval &&
           other.isFinished == this.isFinished);
 }
 
@@ -1654,6 +1692,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
   final Value<ServiceSection?> section;
   final Value<String?> title;
   final Value<String?> fragments;
+  final Value<int?> interval;
   final Value<bool> isFinished;
   const ServiceItemRowsCompanion({
     this.id = const Value.absent(),
@@ -1663,6 +1702,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     this.section = const Value.absent(),
     this.title = const Value.absent(),
     this.fragments = const Value.absent(),
+    this.interval = const Value.absent(),
     this.isFinished = const Value.absent(),
   });
   ServiceItemRowsCompanion.insert({
@@ -1673,6 +1713,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     this.section = const Value.absent(),
     this.title = const Value.absent(),
     this.fragments = const Value.absent(),
+    this.interval = const Value.absent(),
     this.isFinished = const Value.absent(),
   }) : position = Value(position),
        module = Value(module),
@@ -1685,6 +1726,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     Expression<String>? section,
     Expression<String>? title,
     Expression<String>? fragments,
+    Expression<int>? interval,
     Expression<bool>? isFinished,
   }) {
     return RawValuesInsertable({
@@ -1695,6 +1737,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
       if (section != null) 'section': section,
       if (title != null) 'title': title,
       if (fragments != null) 'fragments': fragments,
+      if (interval != null) 'interval': interval,
       if (isFinished != null) 'is_finished': isFinished,
     });
   }
@@ -1707,6 +1750,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     Value<ServiceSection?>? section,
     Value<String?>? title,
     Value<String?>? fragments,
+    Value<int?>? interval,
     Value<bool>? isFinished,
   }) {
     return ServiceItemRowsCompanion(
@@ -1717,6 +1761,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
       section: section ?? this.section,
       title: title ?? this.title,
       fragments: fragments ?? this.fragments,
+      interval: interval ?? this.interval,
       isFinished: isFinished ?? this.isFinished,
     );
   }
@@ -1747,6 +1792,9 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
     if (fragments.present) {
       map['fragments'] = Variable<String>(fragments.value);
     }
+    if (interval.present) {
+      map['interval'] = Variable<int>(interval.value);
+    }
     if (isFinished.present) {
       map['is_finished'] = Variable<bool>(isFinished.value);
     }
@@ -1763,6 +1811,7 @@ class ServiceItemRowsCompanion extends UpdateCompanion<ServiceItemRow> {
           ..write('section: $section, ')
           ..write('title: $title, ')
           ..write('fragments: $fragments, ')
+          ..write('interval: $interval, ')
           ..write('isFinished: $isFinished')
           ..write(')'))
         .toString();
@@ -2978,6 +3027,7 @@ typedef $$ServiceItemRowsTableCreateCompanionBuilder =
       Value<ServiceSection?> section,
       Value<String?> title,
       Value<String?> fragments,
+      Value<int?> interval,
       Value<bool> isFinished,
     });
 typedef $$ServiceItemRowsTableUpdateCompanionBuilder =
@@ -2989,6 +3039,7 @@ typedef $$ServiceItemRowsTableUpdateCompanionBuilder =
       Value<ServiceSection?> section,
       Value<String?> title,
       Value<String?> fragments,
+      Value<int?> interval,
       Value<bool> isFinished,
     });
 
@@ -3034,6 +3085,11 @@ class $$ServiceItemRowsTableFilterComposer
 
   ColumnFilters<String> get fragments => $composableBuilder(
     column: $table.fragments,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get interval => $composableBuilder(
+    column: $table.interval,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3087,6 +3143,11 @@ class $$ServiceItemRowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get interval => $composableBuilder(
+    column: $table.interval,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
     builder: (column) => ColumnOrderings(column),
@@ -3122,6 +3183,9 @@ class $$ServiceItemRowsTableAnnotationComposer
 
   GeneratedColumn<String> get fragments =>
       $composableBuilder(column: $table.fragments, builder: (column) => column);
+
+  GeneratedColumn<int> get interval =>
+      $composableBuilder(column: $table.interval, builder: (column) => column);
 
   GeneratedColumn<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
@@ -3173,6 +3237,7 @@ class $$ServiceItemRowsTableTableManager
                 Value<ServiceSection?> section = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> fragments = const Value.absent(),
+                Value<int?> interval = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
               }) => ServiceItemRowsCompanion(
                 id: id,
@@ -3182,6 +3247,7 @@ class $$ServiceItemRowsTableTableManager
                 section: section,
                 title: title,
                 fragments: fragments,
+                interval: interval,
                 isFinished: isFinished,
               ),
           createCompanionCallback:
@@ -3193,6 +3259,7 @@ class $$ServiceItemRowsTableTableManager
                 Value<ServiceSection?> section = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> fragments = const Value.absent(),
+                Value<int?> interval = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
               }) => ServiceItemRowsCompanion.insert(
                 id: id,
@@ -3202,6 +3269,7 @@ class $$ServiceItemRowsTableTableManager
                 section: section,
                 title: title,
                 fragments: fragments,
+                interval: interval,
                 isFinished: isFinished,
               ),
           withReferenceMapper: (p0) => p0

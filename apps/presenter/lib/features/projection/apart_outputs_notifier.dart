@@ -47,6 +47,15 @@ class ApartOutputsNotifier extends Notifier<Map<String, ApartOutput>> {
     };
   }
 
+  void replace(ProjectableContent content) {
+    for (final MapEntry(key: id, value: apart) in state.entries) {
+      final fragment = apart.projection.liveFragment;
+      if (fragment == null) continue;
+      if (apart.projection.liveContent?.origin != content.origin) continue;
+      _apply(id, Replace(content: content, fragmentId: fragment.id));
+    }
+  }
+
   void next(String outputId) => _apply(outputId, const Next());
 
   void previous(String outputId) => _apply(outputId, const Previous());

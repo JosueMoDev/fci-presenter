@@ -20,7 +20,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 |---|---|---|
 | `↓` `→` | Proyecta la línea o el versículo siguiente. En un capítulo recién abierto, empieza desde el versículo marcado | Todo el panel |
 | `↑` `←` | Proyecta el anterior | Todo el panel |
-| Espacio | Con un video en vivo, lo pausa o sigue, si ningún botón tiene el foco | Todo el panel |
+| Espacio | Pausa o sigue el video en vivo, o las imágenes que pasan solas, si ningún botón tiene el foco | Todo el panel |
 | `←` `→` | Con un video en vivo, atrasa o adelanta 10 segundos | Todo el panel |
 | Números y Enter | Proyecta esa línea, ese versículo o esa página | Con un contenido abierto a la vista |
 | `⌥⌫` | Quita o devuelve el texto y deja el fondo | Todo el panel |

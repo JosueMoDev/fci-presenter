@@ -56,6 +56,11 @@ abstract final class ServiceFile {
   static bool isVideo(ProjectableContent content) =>
       content.fragments.firstOrNull?.video != null;
 
+  static bool isGroup(ProjectableContent content) =>
+      content.origin.module == module &&
+      !isPdf(content) &&
+      content.fragments.length > 1;
+
   static bool isPdf(ProjectableContent content) =>
       content.fragments.firstOrNull?.picture?.page != null;
 

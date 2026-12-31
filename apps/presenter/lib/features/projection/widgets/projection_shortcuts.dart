@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/focus_home.dart';
 import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/features/bible/ready_verse_provider.dart';
+import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/video/video_notifier.dart';
@@ -64,12 +65,17 @@ class ProjectionShortcuts extends ConsumerWidget {
     }
     final video = ref.read(videoProvider.notifier);
     final hasVideo = ref.read(videoProvider).clip != null;
+    final hasSlideshow =
+        generalSlideshowOf(ref.read(slideshowProvider)) != null;
     final isVideoGeneral =
         hasVideo && ref.read(projectionProvider).liveFragment?.video != null;
     return switch (event.logicalKey) {
       LogicalKeyboardKey.space
           when hasVideo && !KeyboardState.isButtonFocused =>
         video.toggle,
+      LogicalKeyboardKey.space
+          when hasSlideshow && !KeyboardState.isButtonFocused =>
+        ref.read(slideshowProvider.notifier).toggle,
       LogicalKeyboardKey.arrowRight when isVideoGeneral && !isVerseReady =>
         discardingNumber(() => video.seekBy(videoStep)),
       LogicalKeyboardKey.arrowLeft when isVideoGeneral && !isVerseReady =>

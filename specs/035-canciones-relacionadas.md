@@ -1,6 +1,6 @@
 # 035 - Canciones relacionadas
 
-Estado: **propuesta, en espera**. Van antes las specs 033 y 034.
+Estado: **propuesta, en espera**. El equipo la dejó para después del primer release.
 
 ## Problema
 
