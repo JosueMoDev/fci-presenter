@@ -49,6 +49,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `↓` `↑` | Pasa al libro siguiente o anterior | Ventana de libros |
 | `⌥` y flechas | Se mueve por los capítulos | Ventana de libros |
 | Enter | Abre el capítulo marcado | Ventana de libros |
+| `⌘↓` `⌘↑` y Enter | Marcan un versículo encontrado y lo abren. Si lo escrito no es un libro, también `↓` y `↑` | Resultados del buscador de Mi servicio |
 | Flechas, Enter y `⌘Enter` | Recorren los versículos, eligen uno o un rango, y lo confirman | Versículos del buscador de Mi servicio |
 | `Tab` `⇧Tab` | Pasa al control siguiente o anterior: pestañas, contenido y panel izquierdo. Se salta las líneas, los versículos y las filas, que tienen sus teclas | Toda la app |
 | `⇧` y flechas | Va al control más cercano en esa dirección, sin proyectar. En un campo con texto, selecciona | Toda la app |

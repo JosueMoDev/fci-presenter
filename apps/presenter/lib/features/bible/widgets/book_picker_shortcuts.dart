@@ -11,6 +11,7 @@ class BookPickerShortcuts extends StatelessWidget {
     required this.onOpen,
     required this.child,
     this.onMoveVerse,
+    this.onMoveMatch,
     this.onConfirm,
     super.key,
   });
@@ -20,6 +21,7 @@ class BookPickerShortcuts extends StatelessWidget {
   final ValueChanged<int> onMoveChapter;
   final VoidCallback onOpen;
   final ValueChanged<int>? onMoveVerse;
+  final ValueChanged<int>? onMoveMatch;
   final VoidCallback? onConfirm;
   final Widget child;
 
@@ -52,7 +54,14 @@ class BookPickerShortcuts extends StatelessWidget {
       return step == null ? null : () => onMoveChapter(step);
     }
     if (KeyboardState.hasOnlyCommand) {
+      final moveMatch = onMoveMatch;
       return switch (key) {
+        LogicalKeyboardKey.arrowDown when moveMatch != null => () => moveMatch(
+          1,
+        ),
+        LogicalKeyboardKey.arrowUp when moveMatch != null => () => moveMatch(
+          -1,
+        ),
         LogicalKeyboardKey.keyK => onWrite,
         LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter => onConfirm,
         _ => null,

@@ -96,6 +96,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Lo prepara el operador en la misma app: agregar, quitar y reordenar arrastrando dentro de cada paso.
 - Hacer clic en un elemento lo abre en el panel. Su botón Proyectar pone en vivo el primer fragmento. Quitar lo que está en vivo deja solo el fondo.
 - Sin plantillas ni responsables.
+- La lectura y los versículos se buscan por libro, cita o palabras, y en cualquier versión, sin salir de Mi servicio (spec 040).
 
 ### Archivos
 

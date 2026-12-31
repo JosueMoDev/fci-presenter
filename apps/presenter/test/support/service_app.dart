@@ -119,7 +119,9 @@ class ServiceApp {
     FakeAssets? assets,
     this.time,
     this.alarm,
-  }) : assets = assets ?? FakeAssets(),
+    FakeBible? bible,
+  }) : bible = bible ?? FakeBible(settings: FakeBible.ready),
+       assets = assets ?? FakeAssets(),
        service = StoredService(plan),
        songs = FakeSongRepository(songs),
        announcements = FakeAnnouncementRepository(announcements);
@@ -131,7 +133,7 @@ class ServiceApp {
   final FakeAnnouncementRepository announcements;
   final FakeAssets assets;
   final session = StoredSession();
-  final bible = FakeBible(settings: FakeBible.ready);
+  final FakeBible bible;
 
   late FakeDisplayGateway gateway;
   late ProviderContainer container;

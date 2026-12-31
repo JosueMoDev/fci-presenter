@@ -47,6 +47,6 @@ Termina cuando se puede encontrar y abrir un capítulo escribiendo dentro de la 
 
 ## Fuera de alcance
 
-- Buscar palabras o versículos en esta ventana. Para eso está el buscador de la Biblia.
+- Buscar palabras o versículos en esta ventana. Para eso está el buscador de la Biblia. Desde Mi servicio sí se puede (spec 040).
 - Cambiar el lector o el buscador principal.
 - Otras ventanas de la app.

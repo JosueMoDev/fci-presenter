@@ -12,6 +12,7 @@ import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_matches_provider.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_state.dart';
+import 'package:presenter/features/bible/bible_words.dart';
 import 'package:presenter/features/bible/widgets/bible_search_field.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/bible/widgets/chapter_reader.dart';
@@ -129,13 +130,7 @@ class BibleLibrary extends ConsumerWidget {
   List<Widget> _matches(BibleMatches matches) => [
     Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.medium),
-      child: Overline(switch (matches) {
-        BibleMatches(total: 0) => 'Sin resultados',
-        BibleMatches(:final total, :final shown) when total > shown.length =>
-          'Primeros ${shown.length} de $total versículos',
-        BibleMatches(total: 1) => '1 versículo',
-        BibleMatches(:final total) => '$total versículos',
-      }),
+      child: Overline(bibleMatchesLabel(matches)),
     ),
     for (final match in matches.shown)
       MarkFrame(

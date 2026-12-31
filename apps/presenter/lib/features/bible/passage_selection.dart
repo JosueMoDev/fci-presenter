@@ -53,6 +53,20 @@ class PassageSelection {
     });
   }
 
+  PassageSelection movedTo(BibleChapter other) {
+    final numbers = {
+      for (final part in chapter.verses)
+        if (covers(part)) ..._numbersOf(part),
+    };
+    final moved = PassageSelection(other);
+    final start = _start;
+    final newStart = start == null ? -1 : moved._indexOf(_verseAt(start));
+    return PassageSelection._(other, max(0, moved._indexOf(markedVerse)), {
+      for (final part in other.verses)
+        if (numbers.any(part.covers)) part.verse,
+    }, newStart < 0 ? null : newStart);
+  }
+
   bool includes(int number) =>
       chapter.verses.any((part) => part.covers(number) && covers(part));
 
