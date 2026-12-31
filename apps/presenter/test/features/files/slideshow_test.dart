@@ -47,6 +47,8 @@ void main() {
     await app.open(tester);
     app.gateway.connect([hall, _side]);
     await tester.pumpAndSettle();
+    await app.container.read(outputsProvider.notifier).toggle(hall);
+    await tester.pumpAndSettle();
     await openStep(tester, ServiceStep.files);
     return app;
   }
@@ -201,7 +203,6 @@ void main() {
   testWidgets('036 CA-08 one screen advances by itself', (tester) async {
     final app = await openGroup(tester, interval: SlideInterval.ten);
     final outputs = app.container.read(outputsProvider.notifier);
-    await outputs.toggle(hall);
     await outputs.toggle(_side);
     await tester.pumpAndSettle();
     final live = app.live;

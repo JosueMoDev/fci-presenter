@@ -10,8 +10,8 @@ import 'package:presenter/features/marking/markable.dart';
 import 'package:presenter/features/marking/markable_list.dart';
 import 'package:presenter/features/service_plan/choose_passage.dart';
 import 'package:presenter/features/service_plan/markable_items.dart';
+import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
-import 'package:presenter/features/service_plan/service_item_actions.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/bible_search_button.dart';
 import 'package:presenter/features/service_plan/widgets/project_button.dart';
@@ -40,7 +40,7 @@ class SermonStep extends ConsumerWidget {
           Markable(
             id: _cardId,
             onProject: () =>
-                unawaited(projectItem(context, sermon.toProjectable())),
+                unawaited(playOrStop(context, sermon.toProjectable())),
             onProjectTo: () =>
                 unawaited(chooseAndProject(context, sermon.toProjectable())),
           ),

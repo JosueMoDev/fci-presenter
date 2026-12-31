@@ -45,6 +45,8 @@ void main() {
     await app.open(tester);
     app.gateway.connect([hall, _side]);
     await tester.pumpAndSettle();
+    await app.container.read(outputsProvider.notifier).toggle(hall);
+    await tester.pumpAndSettle();
     await openStep(tester, ServiceStep.files);
     return app;
   }
@@ -119,10 +121,13 @@ void main() {
       final app = await openVideos(tester);
       final clip = await play(tester, app, 0)
         ..move(position: const Duration(seconds: 50));
-      await tester.pump();
-      await play(tester, app, 0);
-      expect(clip.moment.value.position, Duration.zero);
-      expect(app.assets.videos.alive, [clip]);
+      await tester.pump(const Duration(seconds: 1));
+      await tapAndSettle(tester, inside(card(0), find.text('Detener')));
+      expect(app.live, const ProjectionState());
+      final again = await play(tester, app, 0);
+      expect(again, isNot(clip));
+      expect(again.moment.value.position, Duration.zero);
+      expect(app.assets.videos.alive, [again]);
     });
 
     testWidgets('its card opens it without projecting', (tester) async {

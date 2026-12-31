@@ -7,6 +7,7 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/files/content_count_label.dart';
 import 'package:presenter/features/files/widgets/picture_thumbnail.dart';
 import 'package:presenter/features/service_plan/widgets/live_frame.dart';
+import 'package:presenter/features/service_plan/widgets/play_control.dart';
 import 'package:presenter/features/service_plan/widgets/project_to_button.dart';
 import 'package:presenter/features/video/widgets/video_stand_in.dart';
 
@@ -15,7 +16,6 @@ class FileCard extends StatelessWidget {
     required this.content,
     required this.isLive,
     required this.onOpen,
-    required this.onPlay,
     required this.onRemove,
     super.key,
   });
@@ -25,7 +25,6 @@ class FileCard extends StatelessWidget {
   final ProjectableContent content;
   final bool isLive;
   final VoidCallback onOpen;
-  final VoidCallback onPlay;
   final VoidCallback onRemove;
 
   @override
@@ -104,10 +103,14 @@ class FileCard extends StatelessWidget {
   Widget _actions(BuildContext context) => Row(
     children: [
       Expanded(
-        child: OutlinedButton.icon(
-          onPressed: onPlay,
-          icon: const LineIcon(LineIcons.play, size: 18),
-          label: const Text('Reproducir'),
+        child: PlayControl(
+          content: content,
+          label: 'Reproducir',
+          builder: (_, action) => OutlinedButton.icon(
+            onPressed: action.onPressed,
+            icon: LineIcon(action.icon, size: 18),
+            label: Text(action.label),
+          ),
         ),
       ),
       ProjectToButton(content: content),

@@ -181,7 +181,6 @@ class FilesStep extends ConsumerWidget {
         ),
       ),
       onOpen: () => unawaited(openItem(context, item.content)),
-      onPlay: () => unawaited(playItem(context, item.content)),
       onRemove: () => removeItem(ref, item, index),
     ),
   );

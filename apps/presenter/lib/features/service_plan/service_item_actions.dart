@@ -16,7 +16,7 @@ import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/video/video_notifier.dart';
 
-Future<void> projectItem(
+Future<bool> projectItem(
   BuildContext context,
   ProjectableContent content, {
   bool releasesApart = false,
@@ -32,16 +32,7 @@ Future<void> projectItem(
   },
 );
 
-Future<void> playItem(BuildContext context, ProjectableContent content) async {
-  await projectItem(context, content);
-  final opens =
-      content.origin.module == ServiceFile.module &&
-      !ServiceFile.isVideo(content);
-  if (!opens || !context.mounted) return;
-  await openItem(context, content);
-}
-
-Future<void> projectItemIn(
+Future<bool> projectItemIn(
   BuildContext context,
   ProjectableContent content,
   String outputId,
@@ -56,7 +47,7 @@ Future<void> projectItemIn(
       .project(outputId, loaded, fragment),
 );
 
-Future<void> _loadAndProject(
+Future<bool> _loadAndProject(
   BuildContext context,
   ProjectableContent content, {
   required ProjectionState? Function(ProviderContainer container) stateOf,
@@ -70,40 +61,48 @@ Future<void> _loadAndProject(
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
-  void projectFirst(ProjectableContent loaded) {
+  bool projectFirst(ProjectableContent loaded) {
     final fragment = loaded.fragments.firstOrNull;
-    if (fragment != null) project(container, loaded, fragment);
+    if (fragment == null) return false;
+    project(container, loaded, fragment);
+    return true;
   }
 
   final before = stateOf(container);
   if (content.fragments.firstOrNull?.picture case final picture?) {
     final canOpen = await _canOpen(container, picture);
     if (!canOpen) {
-      return _show(messenger, 'No se encuentra ${content.title}.');
+      _show(messenger, 'No se encuentra ${content.title}.');
+      return false;
     }
-    if (stateOf(container) != before) return;
+    if (stateOf(container) != before) return false;
     projectFirst(content);
     container.read(slideshowProvider.notifier).start(slideshow);
-    return;
+    return true;
   }
   if (content.fragments.firstOrNull?.video case final file?) {
     final videos = container.read(videoProvider.notifier);
     if (!await videos.prepare(file)) {
-      return _show(messenger, 'No se puede abrir ${content.title}.');
+      _show(messenger, 'No se puede abrir ${content.title}.');
+      return false;
     }
-    if (stateOf(container) != before) return videos.forget();
+    if (stateOf(container) != before) {
+      videos.forget();
+      return false;
+    }
     final wasLive = container.read(videoProvider).file == file;
     projectFirst(content);
     if (wasLive) videos.restart();
-    return;
+    return true;
   }
   final passage = passageOf(content.origin);
   if (passage == null) return projectFirst(content);
   switch (await loadPassage(container.read(bibleSourceProvider), passage)) {
     case Success(:final value):
-      if (stateOf(container) == before) projectFirst(value);
+      return stateOf(container) == before && projectFirst(value);
     case Failure(:final reason):
       _explain(messenger, reason);
+      return false;
   }
 }
 

@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/line_icon.dart';
-import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
-import 'package:presenter/features/service_plan/service_item_actions.dart';
+import 'package:presenter/features/service_plan/widgets/play_control.dart';
 import 'package:presenter/features/video/widgets/video_stand_in.dart';
 
 class VideoSummary extends StatelessWidget {
@@ -22,10 +19,14 @@ class VideoSummary extends StatelessWidget {
       spacing: Spacing.medium,
       children: [
         SizedBox.fromSize(size: _size, child: const VideoStandIn()),
-        FilledButton.icon(
-          onPressed: () => unawaited(projectItem(context, content)),
-          icon: const LineIcon(LineIcons.play, size: 18),
-          label: const Text('Reproducir'),
+        PlayControl(
+          content: content,
+          label: 'Reproducir',
+          builder: (_, action) => FilledButton.icon(
+            onPressed: action.onPressed,
+            icon: LineIcon(action.icon, size: 18),
+            label: Text(action.label),
+          ),
         ),
       ],
     ),

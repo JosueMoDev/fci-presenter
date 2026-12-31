@@ -7,14 +7,26 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/device_icon.dart';
 
 class TargetOption extends StatelessWidget {
-  new({required this.output, required this.isChosen, required this.onChoose})
-    : super(key: ValueKey('target-${output?.id ?? 'all'}'));
+  new({
+    required this.output,
+    required this.isChosen,
+    required this.onChoose,
+    this.isTurningOn = false,
+  }) : super(key: ValueKey('target-${output?.id ?? 'all'}'));
 
   static const double _iconSize = 22;
 
   final Output? output;
   final bool isChosen;
   final VoidCallback onChoose;
+  final bool isTurningOn;
+
+  String get _label => switch (output) {
+    null => 'Todas las pantallas',
+    Output(:final name, hasOperator: true) when isTurningOn =>
+      '$name · ventana pequeña',
+    Output(:final name) => name,
+  };
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -42,7 +54,7 @@ class TargetOption extends StatelessWidget {
               null => LineIcons.live,
               final output => DeviceIcon.iconOf(output),
             }, size: _iconSize),
-            Expanded(child: Text(output?.name ?? 'Todas las pantallas')),
+            Expanded(child: Text(_label)),
             if (isChosen)
               LineIcon(
                 LineIcons.check,

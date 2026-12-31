@@ -54,7 +54,6 @@ class ServiceItemTile extends ConsumerWidget {
         ServiceSection.files => null,
       },
       content: content,
-      onProject: () => unawaited(projectItem(context, content)),
       onRemove: () => removeItem(ref, item, index),
       onOpen: () => unawaited(openItem(context, content)),
     );

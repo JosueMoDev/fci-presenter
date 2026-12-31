@@ -76,7 +76,11 @@ const HelpGroup _service = (
   keys: [
     (keys: '⌥ ← →', action: 'Cambia de paso'),
     (keys: '⌘ ↓ ↑', action: 'Marcan un elemento, sin proyectar'),
-    (keys: '⌥ Enter', action: 'Proyecta el elemento marcado'),
+    (
+      keys: '⌥ Enter',
+      action:
+          'Proyecta el elemento marcado. En Mi servicio, también lo detiene',
+    ),
     (keys: '⌘ P', action: 'Elige en qué pantalla, con dos o más proyectando'),
     (keys: 'Enter', action: 'Lo abre'),
     (keys: '⌥ ↓ ↑', action: 'Lo mueven dentro de su paso'),

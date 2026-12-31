@@ -58,7 +58,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Cada anuncio tiene un botón Proyectar, que pone en vivo su primera línea. Abrirlo no lo proyecta.
 - Título, líneas y vigencia opcional. Los vencidos se archivan, no se borran.
 - Pertenecen al servicio: al finalizarlo se quitan todos, y vuelven si se recupera.
-- Cada uno tiene un tipo: Aviso, Cumpleaños o Navidad. Un cumpleaños en vivo lleva confeti detrás del texto. La nieve de Navidad está pendiente.
+- Cada uno tiene un tipo: Aviso, Cumpleaños o Navidad. Un cumpleaños en vivo lleva confeti detrás del texto. La nieve de Navidad queda para después del primer release.
 
 ## Biblia
 
@@ -86,6 +86,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 ## Mi servicio
 
 - Es la primera pantalla y contiene el itinerario del culto en seis pasos: Bienvenida, Lectura inicial, Alabanza, Predicación, Anuncios y Archivos. Llenarlo es opcional.
+- En Mi servicio, el botón de lo que está en vivo pasa a ser Detener, que deja solo el fondo. Si ninguna pantalla está proyectando, pregunta en cuál y la enciende (spec 037).
 - Por ahora hay un solo servicio a la vez. Su título lleva la fecha en que se abre la app.
 - La bienvenida y «Ofrendas y diezmos» están siempre. El tema y quién predica se proyectan en una tarjeta inferior.
 - Quitar un elemento no lo borra de la biblioteca.

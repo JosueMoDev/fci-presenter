@@ -11,8 +11,8 @@ import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/announcement_kind_style.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/markable_items.dart';
+import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
-import 'package:presenter/features/service_plan/service_item_actions.dart';
 import 'package:presenter/features/service_plan/widgets/announcement_form.dart';
 import 'package:presenter/features/service_plan/widgets/kind_icon.dart';
 import 'package:presenter/features/service_plan/widgets/service_item_list.dart';
@@ -30,7 +30,7 @@ class AnnouncementsStep extends ConsumerWidget {
       items: [
         Markable(
           id: offering.origin,
-          onProject: () => unawaited(projectItem(context, offering)),
+          onProject: () => unawaited(playOrStop(context, offering)),
           onProjectTo: () => unawaited(chooseAndProject(context, offering)),
         ),
         ...markableItems(context, ref, ServiceSection.announcements),
@@ -53,7 +53,6 @@ class AnnouncementsStep extends ConsumerWidget {
                   (state) => isLiveIn(state, offering.origin),
                 ),
               ),
-              onProject: () => unawaited(projectItem(context, offering)),
               content: offering,
             ),
           ),

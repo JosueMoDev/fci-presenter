@@ -7,6 +7,7 @@ import 'package:presenter/design_system/confirmation_dialog.dart';
 import 'package:presenter/features/marking/markable.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
+import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
 import 'package:presenter/features/service_plan/service_item_actions.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
@@ -22,7 +23,7 @@ List<Markable> markableItems(
       Markable(
         id: item.content.origin,
         onOpen: () => unawaited(openItem(context, item.content)),
-        onProject: () => unawaited(playItem(context, item.content)),
+        onProject: () => unawaited(playOrStop(context, item.content)),
         onProjectTo: () => unawaited(chooseAndProject(context, item.content)),
         onRemove: () => unawaited(_askAndRemove(context, ref, item, index)),
         onMove: (step) {

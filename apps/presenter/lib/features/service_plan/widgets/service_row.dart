@@ -5,13 +5,13 @@ import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/service_plan/widgets/live_frame.dart';
+import 'package:presenter/features/service_plan/widgets/play_control.dart';
 import 'package:presenter/features/service_plan/widgets/project_to_button.dart';
 
 class ServiceRow extends StatelessWidget {
   const new({
     required this.title,
     required this.isLive,
-    required this.onProject,
     required this.content,
     this.leading,
     this.subtitle,
@@ -26,7 +26,6 @@ class ServiceRow extends StatelessWidget {
 
   final String title;
   final bool isLive;
-  final VoidCallback onProject;
   final ProjectableContent content;
   final Widget? leading;
   final String? subtitle;
@@ -60,7 +59,16 @@ class ServiceRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _button(context, LineIcons.play, 'Proyectar', onProject),
+              PlayControl(
+                content: content,
+                label: 'Proyectar',
+                builder: (context, action) => _button(
+                  context,
+                  action.icon,
+                  action.label,
+                  action.onPressed,
+                ),
+              ),
               ProjectToButton(content: content),
               if (onRemove case final onRemove?)
                 _button(

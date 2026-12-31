@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/features/marking/mark_frame.dart';
 import 'package:presenter/features/marking/markable.dart';
 import 'package:presenter/features/marking/markable_list.dart';
+import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
-import 'package:presenter/features/service_plan/service_item_actions.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/project_button.dart';
 import 'package:presenter/features/service_plan/widgets/projection_sample.dart';
@@ -41,7 +41,7 @@ class _WelcomeStepState extends ConsumerState<WelcomeStep> {
         if (text.trim().isNotEmpty)
           Markable(
             id: content.origin,
-            onProject: () => unawaited(projectItem(context, content)),
+            onProject: () => unawaited(playOrStop(context, content)),
             onProjectTo: () => unawaited(chooseAndProject(context, content)),
           ),
       ],

@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/output/output_view.dart';
 
 import '../../support/fake_display_gateway.dart';
@@ -56,6 +57,8 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final app = await openAnnouncements(tester);
     app.gateway.connect([hall]);
+    await tester.pumpAndSettle();
+    await app.container.read(outputsProvider.notifier).toggle(hall);
     await tester.pumpAndSettle();
     final cases = {
       AnnouncementKind.notice: ('Aviso', LineIcons.megaphone),

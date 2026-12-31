@@ -30,7 +30,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `⌘K` | Va al buscador. En Mi servicio, al primer campo del paso; en Archivos, a «Agregar archivo» | Todo el panel, menos Ajustes, y la ventana de libros |
 | `⌘↓` `⌘↑` | Marca la fila o el elemento siguiente o anterior, sin proyectar | Música, Anuncios, resultados de la Biblia y Mi servicio |
 | Enter | Abre lo marcado, igual que un clic | Listas y Mi servicio |
-| `⌥Enter` | Proyecta lo marcado, igual que su botón. Un archivo, además, se abre | Música, Anuncios y Mi servicio |
+| `⌥Enter` | Proyecta lo marcado, igual que su botón. En Mi servicio, si ya está en vivo, lo detiene. Un archivo, además, se abre | Música, Anuncios y Mi servicio |
 | `⌘Enter` | Agrega lo marcado a Mi servicio | Música y Anuncios |
 | `⌫` | Borra o quita lo marcado. Pregunta antes de borrar, y de quitar algo que está en vivo | Música, Anuncios y Mi servicio |
 | `↓` `↑` | Pasa de un resultado a otro sin salir del buscador | Buscadores de las listas y de Alabanza |

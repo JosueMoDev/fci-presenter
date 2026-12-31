@@ -50,9 +50,7 @@ class OutputToggle extends ConsumerWidget {
       side: BorderSide(color: context.palette.accent),
     ),
     onPressed: onPressed,
-    icon: isCompact
-        ? null
-        : const LineIcon(LineIcons.screenOff, size: _iconSize),
+    icon: isCompact ? null : const LineIcon(LineIcons.power, size: _iconSize),
     label: const Text('Dejar de proyectar', style: _labelStyle),
   );
 

@@ -34,5 +34,10 @@ bool isLiveIn(ProjectionState state, ContentOrigin origin) {
       passage.covers(verse);
 }
 
+bool isShownIn(ProjectionState state, ProjectableContent content) =>
+    isLiveIn(state, content.origin) &&
+    (passageOf(content.origin) != null ||
+        content.fragments.contains(state.liveFragment));
+
 VerseId? passageOf(ContentOrigin origin) =>
     origin.module == BibleChapter.module ? VerseId.tryParse(origin.id) : null;

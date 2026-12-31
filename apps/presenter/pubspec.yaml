@@ -1,6 +1,6 @@
 name: presenter
 description: App para proyectar letras, anuncios y versículos en la iglesia.
-version: 0.1.0
+version: 1.0.0
 publish_to: none
 
 environment:
