@@ -15,6 +15,9 @@ const HelpGroup _general = (
     (keys: '⌘ ← →', action: 'Cambia de pestaña'),
     (keys: '⌘ L', action: 'Abre los libros de la Biblia'),
     (keys: 'Esc', action: 'Cancela, quita la marca o vuelve a la lista'),
+    (keys: 'Tab', action: 'Pasa al control siguiente. Con ⇧, al anterior'),
+    (keys: '⇧ ↓ ↑ ← →', action: 'Va al control más cercano en esa dirección'),
+    (keys: 'Espacio', action: 'Activa el control con foco, igual que Enter'),
     (keys: 'F1', action: 'Abre esta ayuda'),
   ],
 );

@@ -1,6 +1,6 @@
 # 030 - Versión para High Sierra
 
-Estado: **aprobada el 2026-12-30**. En desarrollo
+Estado: **implementada el 2026-12-30**. Abre y funciona bien. Falta el ensayo completo en la iMac (CA-11 a CA-13)
 
 ## Problema
 

@@ -23,7 +23,12 @@ class LiveFrame extends StatelessWidget {
       child: Material(
         color: context.palette.raised,
         borderRadius: radius,
-        child: InkWell(borderRadius: radius, onTap: onTap, child: child),
+        child: InkWell(
+          canRequestFocus: false,
+          borderRadius: radius,
+          onTap: onTap,
+          child: child,
+        ),
       ),
     );
   }

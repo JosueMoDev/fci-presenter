@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/focus_border.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/widgets/text_size_dialog.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
@@ -31,7 +30,7 @@ class TextSizeButton extends ConsumerWidget {
         padding: EdgeInsets.symmetric(
           horizontal: isCompact ? _compactPadding : _padding,
         ),
-      ).withFocusBorder(context),
+      ),
       onPressed: () => unawaited(_choose(context, ref, size)),
       child: Text(
         'Aa',

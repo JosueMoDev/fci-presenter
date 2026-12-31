@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/focus_border.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -33,7 +32,7 @@ class ImageShadeButton extends ConsumerWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, Spacing.tallControlHeight),
           padding: const EdgeInsets.symmetric(horizontal: _padding),
-        ).withFocusBorder(context),
+        ),
         onPressed: () => unawaited(_choose(context, ref, shade)),
         child: Semantics(
           label: '$_name, ${shade.percent} %',

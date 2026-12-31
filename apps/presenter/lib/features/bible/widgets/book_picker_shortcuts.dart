@@ -62,7 +62,9 @@ class BookPickerShortcuts extends StatelessWidget {
     final moveVerse = onMoveVerse;
     if (moveVerse != null && step != null) return () => moveVerse(step);
     final isFreshEnter =
-        event is KeyDownEvent && KeyboardState.focusedField == null;
+        event is KeyDownEvent &&
+        KeyboardState.focusedField == null &&
+        !KeyboardState.isButtonFocused;
     return switch (key) {
       LogicalKeyboardKey.arrowDown => () => onMoveBook(1),
       LogicalKeyboardKey.arrowUp => () => onMoveBook(-1),

@@ -4,7 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/focus_border.dart';
+import 'package:presenter/design_system/kept_focus.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
@@ -30,25 +30,36 @@ class OutputToggle extends ConsumerWidget {
         ? null
         : () => unawaited(ref.read(outputsProvider.notifier).toggle(output));
 
-    if (outputs.openIds.contains(output.id)) {
-      return OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          minimumSize: _minSize,
-          padding: isCompact ? _compactPadding : _padding,
-          side: BorderSide(color: context.palette.accent),
-        ).withFocusBorder(context),
-        onPressed: onPressed,
-        icon: isCompact
-            ? null
-            : const LineIcon(LineIcons.screenOff, size: _iconSize),
-        label: const Text('Dejar de proyectar', style: _labelStyle),
-      );
-    }
+    return KeptFocus(
+      isEnabled: onPressed != null,
+      builder: (focusNode) => outputs.openIds.contains(output.id)
+          ? _stop(context, focusNode, onPressed)
+          : _start(focusNode, onPressed),
+    );
+  }
+
+  Widget _stop(
+    BuildContext context,
+    FocusNode focusNode,
+    VoidCallback? onPressed,
+  ) => OutlinedButton.icon(
+    focusNode: focusNode,
+    style: OutlinedButton.styleFrom(
+      minimumSize: _minSize,
+      padding: isCompact ? _compactPadding : _padding,
+      side: BorderSide(color: context.palette.accent),
+    ),
+    onPressed: onPressed,
+    icon: isCompact
+        ? null
+        : const LineIcon(LineIcons.screenOff, size: _iconSize),
+    label: const Text('Dejar de proyectar', style: _labelStyle),
+  );
+
+  Widget _start(FocusNode focusNode, VoidCallback? onPressed) {
     final button = FilledButton.icon(
-      style: FilledButton.styleFrom(
-        minimumSize: _minSize,
-        padding: _padding,
-      ).withFocusBorder(context),
+      focusNode: focusNode,
+      style: FilledButton.styleFrom(minimumSize: _minSize, padding: _padding),
       onPressed: onPressed,
       icon: const LineIcon(LineIcons.play, size: _iconSize),
       label: output.hasOperator

@@ -1,12 +1,21 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/design_system/focus_home.dart';
+import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/features/bible/ready_verse_provider.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
 class ProjectionShortcuts extends ConsumerWidget {
   const new({required this.child, super.key});
+
+  static final Set<LogicalKeyboardKey> _arrows = {
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+  };
 
   final Widget child;
 
@@ -15,9 +24,11 @@ class ProjectionShortcuts extends ConsumerWidget {
     autofocus: true,
     onKeyEvent: (_, event) => _onKeyEvent(ref, event),
     child: Listener(
-      onPointerDown: (_) =>
-          ref.read(pendingLineNumberProvider.notifier).discard(),
-      child: child,
+      onPointerDown: (_) {
+        ref.read(pendingLineNumberProvider.notifier).discard();
+        KeyboardState.focusedControl?.unfocus();
+      },
+      child: FocusHome(child: child),
     ),
   );
 
@@ -46,6 +57,9 @@ class ProjectionShortcuts extends ConsumerWidget {
     final digit = _digitOf(event);
     if (digit != null) return () => lineNumber.addDigit(digit);
 
+    if (KeyboardState.hasOnlyShift && _arrows.contains(event.logicalKey)) {
+      return null;
+    }
     return switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight
           when !isVerseReady =>
@@ -56,6 +70,7 @@ class ProjectionShortcuts extends ConsumerWidget {
       LogicalKeyboardKey.enter ||
       LogicalKeyboardKey.numpadEnter when isWritingNumber => lineNumber.confirm,
       LogicalKeyboardKey.escape when isWritingNumber => lineNumber.discard,
+      LogicalKeyboardKey.escape => KeyboardState.focusedControl?.unfocus,
       _ => null,
     };
   }

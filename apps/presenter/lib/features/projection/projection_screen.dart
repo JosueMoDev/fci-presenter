@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/command_activators.dart';
+import 'package:presenter/design_system/focus_arrows.dart';
+import 'package:presenter/design_system/keyboard_state.dart';
+import 'package:presenter/design_system/reading_position.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/announcements/announcement_editor.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
@@ -43,10 +46,16 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   static const double _stackedPanelShare = 0.5;
 
   final _searchFocus = FocusNode();
+  final Map<LibrarySection, FocusNode> _tabFocus = {
+    for (final section in LibrarySection.values) section: FocusNode(),
+  };
 
   @override
   void dispose() {
     _searchFocus.dispose();
+    for (final node in _tabFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -73,24 +82,34 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
           child: VersionShortcuts(
             child: VerseShortcuts(
               child: MarkShortcuts(
-                child: Scaffold(
-                  body: ProjectionShortcuts(
-                    child: Padding(
-                      padding: const EdgeInsets.all(Spacing.medium),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: Spacing.medium,
-                        children: [
-                          const SectionTabs(),
-                          Expanded(
-                            child: LayoutBuilder(
-                              builder: (_, constraints) =>
-                                  constraints.maxWidth >= _minWidthSideBySide
-                                  ? _sideBySide(constraints.maxWidth)
-                                  : _stacked(constraints.maxHeight),
-                            ),
+                child: FocusArrows(
+                  onStart: _focusTab,
+                  child: Scaffold(
+                    body: ProjectionShortcuts(
+                      child: Padding(
+                        padding: const EdgeInsets.all(Spacing.medium),
+                        child: FocusTraversalGroup(
+                          policy: OrderedTraversalPolicy(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: Spacing.medium,
+                            children: [
+                              ReadingPosition(
+                                1,
+                                child: SectionTabs(focusNodes: _tabFocus),
+                              ),
+                              Expanded(
+                                child: LayoutBuilder(
+                                  builder: (_, constraints) =>
+                                      constraints.maxWidth >=
+                                          _minWidthSideBySide
+                                      ? _sideBySide(constraints.maxWidth)
+                                      : _stacked(constraints.maxHeight),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -111,7 +130,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
         width: _panelBase + (width - _minWidthSideBySide) / 2,
         child: const _Preview(),
       ),
-      Expanded(child: SectionPanel(searchFocus: _searchFocus)),
+      Expanded(child: _content()),
     ],
   );
 
@@ -123,11 +142,18 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
         constraints: BoxConstraints(maxHeight: height * _stackedPanelShare),
         child: const _Preview(),
       ),
-      Expanded(child: SectionPanel(searchFocus: _searchFocus)),
+      Expanded(child: _content()),
     ],
   );
 
+  Widget _content() =>
+      ReadingPosition(2, child: SectionPanel(searchFocus: _searchFocus));
+
+  void _focusTab() =>
+      _tabFocus[ref.read(workspaceProvider).section]?.requestFocus();
+
   void _search() {
+    KeyboardState.focusedControl?.unfocus();
     final workspace = ref.read(workspaceProvider);
     switch (workspace.section) {
       case LibrarySection.settings:
@@ -198,8 +224,9 @@ class _Preview extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => FocusTraversalGroup(
-    child: const Column(
+  Widget build(BuildContext context) => const ReadingPosition(
+    3,
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       spacing: Spacing.medium,

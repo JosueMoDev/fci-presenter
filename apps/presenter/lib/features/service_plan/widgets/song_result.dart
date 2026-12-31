@@ -36,6 +36,7 @@ class SongResult extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
+    canRequestFocus: false,
     onTap: onAdd,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),

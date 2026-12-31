@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/overline.dart';
 import 'package:presenter/design_system/reveal_range.dart';
+import 'package:presenter/design_system/skipped_by_tab.dart';
 import 'package:presenter/design_system/spacing.dart';
 
 typedef _Row = ({double height, BibleBook? book, String label});
@@ -103,16 +104,19 @@ class _BookListState extends State<BookList> {
     },
   );
 
-  Widget _tile(BuildContext context, BibleBook book) => ListTile(
-    key: ValueKey('book-${book.id}'),
-    dense: true,
-    selected: book == widget.selected,
-    selectedColor: context.palette.onAccent,
-    selectedTileColor: context.palette.accent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Spacing.controlRadius),
+  Widget _tile(BuildContext context, BibleBook book) => SkippedByTab(
+    builder: (focusNode) => ListTile(
+      focusNode: focusNode,
+      key: ValueKey('book-${book.id}'),
+      dense: true,
+      selected: book == widget.selected,
+      selectedColor: context.palette.onAccent,
+      selectedTileColor: context.palette.accent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Spacing.controlRadius),
+      ),
+      title: Text(book.name, style: const TextStyle(fontSize: 15)),
+      onTap: () => widget.onSelect(book),
     ),
-    title: Text(book.name, style: const TextStyle(fontSize: 15)),
-    onTap: () => widget.onSelect(book),
   );
 }

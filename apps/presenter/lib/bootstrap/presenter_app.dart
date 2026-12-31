@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_name.dart';
 import 'package:presenter/design_system/app_theme.dart';
+import 'package:presenter/design_system/focus_arrows.dart';
+import 'package:presenter/design_system/focus_ring.dart';
+import 'package:presenter/design_system/single_press.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 
@@ -24,7 +27,7 @@ class PresenterApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
     title: title,
     navigatorKey: navigatorKey,
-    builder: builder,
+    builder: _withFocus,
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
@@ -38,4 +41,11 @@ class PresenterApp extends ConsumerWidget {
     themeAnimationStyle: AnimationStyle.noAnimation,
     home: home,
   );
+
+  Widget _withFocus(BuildContext context, Widget? child) {
+    final content = FocusRing(
+      child: SinglePress(child: FocusArrows(child: child ?? const SizedBox())),
+    );
+    return builder?.call(context, content) ?? content;
+  }
 }

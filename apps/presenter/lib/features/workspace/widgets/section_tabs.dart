@@ -11,9 +11,11 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
 
 class SectionTabs extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.focusNodes, super.key});
 
   static const double _minWidthWithIcons = 900;
+
+  final Map<LibrarySection, FocusNode> focusNodes;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +39,7 @@ class SectionTabs extends ConsumerWidget {
                     Flexible(
                       child: _Tab(
                         section: section,
+                        focusNode: focusNodes[section],
                         isSelected: section == current,
                         hasIcon: constraints.maxWidth >= _minWidthWithIcons,
                         count: section == LibrarySection.service
@@ -80,6 +83,7 @@ class SectionTabs extends ConsumerWidget {
 class _Tab extends StatelessWidget {
   new({
     required this.section,
+    required this.focusNode,
     required this.isSelected,
     required this.hasIcon,
     required this.count,
@@ -87,6 +91,7 @@ class _Tab extends StatelessWidget {
   }) : super(key: ValueKey('section-${section.name}'));
 
   final LibrarySection section;
+  final FocusNode? focusNode;
   final bool isSelected;
   final bool hasIcon;
   final int count;
@@ -98,6 +103,7 @@ class _Tab extends StatelessWidget {
         ? context.palette.accent
         : context.palette.mutedText;
     return InkWell(
+      focusNode: focusNode,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(Spacing.medium),

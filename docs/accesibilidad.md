@@ -9,6 +9,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 - En el panel, las flechas, los números y Enter son para proyectar. Los comandos con `⌘` y `⌥` son para moverse y abrir cosas, con dos excepciones: `⌘⌫` limpia y `⌥⌫` oculta el texto.
 - Al escribir en un campo, las teclas escriben. Un comando no debe quitarle a la persona una forma habitual de editar texto.
 - Con una ventana abierta, los comandos del panel que está detrás no responden.
+- El control con foco se ve con un solo borde, `FocusRing`, que cubre toda la app. Un control nuevo no dibuja el suyo.
 - Un comando nuevo no repite uno de la app ni uno de su menú, y se agrega a la tabla de este documento.
 - Donde quepa, el comando se muestra junto a su botón o campo.
 - En Windows y Linux, `Ctrl` reemplaza a `⌘` y `Alt` a `⌥`.
@@ -45,7 +46,10 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `⌥` y flechas | Se mueve por los capítulos | Ventana de libros |
 | Enter | Abre el capítulo marcado | Ventana de libros |
 | Flechas, Enter y `⌘Enter` | Recorren los versículos, eligen uno o un rango, y lo confirman | Versículos del buscador de Mi servicio |
-| Escape | Sale del campo, cancela el número escrito, quita la marca o el foco, vuelve a la lista o cierra la ventana. En un formulario con cambios, pregunta | Según el caso |
+| `Tab` `⇧Tab` | Pasa al control siguiente o anterior: pestañas, contenido y panel izquierdo. Se salta las líneas, los versículos y las filas, que tienen sus teclas | Toda la app |
+| `⇧` y flechas | Va al control más cercano en esa dirección, sin proyectar. En un campo con texto, selecciona | Toda la app |
+| Enter y Espacio | Activan el control con foco, una vez por pulsación. Con un número a medio escribir, Enter es para el número | Toda la app |
+| Escape | Quita el foco del control, sale del campo, cancela el número escrito, quita la marca o el foco, vuelve a la lista o cierra la ventana. En un formulario con cambios, pregunta | Según el caso |
 
 ## Etapas
 
@@ -55,7 +59,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | 2. Biblia | Elegir libro y capítulo, recorrer los versículos, proyectarlos y agregarlos a Mi servicio | Terminada, specs 018 y 019 |
 | 3. Listas | Recorrer canciones, anuncios y resultados, abrirlos y volver | Terminada, spec 028 |
 | 4. Mi servicio | Agregar, abrir, reordenar y quitar | Terminada, spec 028 |
-| 5. Botones y formularios | Llegar a cada botón con Tab, ver siempre dónde se está y activarlo con Enter o Espacio | Pendiente |
+| 5. Botones y formularios | Llegar a cada botón con Tab, ver siempre dónde se está y activarlo con Enter o Espacio | Terminada, specs 031 y 032 |
 | 6. Ayuda | Una ventana con todos los comandos | Terminada, spec 028 |
 | 7. Lector de pantalla y contraste | Nombres para VoiceOver y contraste suficiente en ambos temas | Pendiente |
 

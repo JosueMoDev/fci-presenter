@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/skipped_by_tab.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
@@ -51,23 +52,26 @@ class _FragmentTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    key: ValueKey('line-$number'),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      side: BorderSide(
-        color: isLive ? context.palette.accent : context.palette.border,
+  Widget build(BuildContext context) => SkippedByTab(
+    builder: (focusNode) => ListTile(
+      focusNode: focusNode,
+      key: ValueKey('line-$number'),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Spacing.controlRadius),
+        side: BorderSide(
+          color: isLive ? context.palette.accent : context.palette.border,
+        ),
       ),
+      tileColor: context.palette.background,
+      selected: isLive,
+      selectedColor: context.palette.text,
+      selectedTileColor: context.palette.accentSurface,
+      leading: Text('$number'),
+      title: Text(text),
+      trailing: isLive
+          ? LineIcon(LineIcons.live, color: context.palette.accent)
+          : null,
+      onTap: onTap,
     ),
-    tileColor: context.palette.background,
-    selected: isLive,
-    selectedColor: context.palette.text,
-    selectedTileColor: context.palette.accentSurface,
-    leading: Text('$number'),
-    title: Text(text),
-    trailing: isLive
-        ? LineIcon(LineIcons.live, color: context.palette.accent)
-        : null,
-    onTap: onTap,
   );
 }

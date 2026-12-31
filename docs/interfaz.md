@@ -38,7 +38,7 @@ Reglas:
 - Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
 - En un grupo de opciones, la elegida lleva borde morado y fondo morado suave.
 - Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio, su buscador y las tarjetas de pantalla, de 44. Las flechas de una pantalla aparte son más discretas, de 30.
-- Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Los tipos de anuncio tienen un color propio en su ícono.
+- Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Los tipos de anuncio tienen un color propio en su ícono. El borde del control con foco es ámbar, para no confundirse con ninguno.
 - La letra de la interfaz es Inter.
 - Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.
 - Colores, íconos e identidad propios. Los íconos son de línea fina y están en `line_icons.dart`.
