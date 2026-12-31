@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/assets/widgets/stored_image_source.dart';
 
 class ImageTile extends StatelessWidget {
   const new({
@@ -40,9 +39,8 @@ class ImageTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: Image.file(
-              File(image.path),
-              cacheWidth: _thumbnailWidth,
+            child: Image(
+              image: ResizeImage(imageSourceOf(image), width: _thumbnailWidth),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) =>
                   const Center(child: Text('No se puede abrir')),

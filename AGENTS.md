@@ -43,6 +43,7 @@ Una sola base de código para todas las plataformas, en este orden:
 | Etapa | Plataformas | Compromiso |
 |---|---|---|
 | MVP | macOS en Intel y en Apple Silicon | Funciona igual en ambas. Cada spec se prueba en Apple Silicon; antes de entregar el MVP se prueba todo en Intel, con el mismo ejecutable release copiado a esa Mac, sin instalar Flutter ni Xcode |
+| High Sierra | macOS 10.13 en Intel | La misma app, compilada para web dentro de Electron (spec 030, ADR 0002) |
 | Siguiente | Windows y Linux | El código no usa nada exclusivo de macOS fuera de `packages/display` |
 | Después | Android e iOS | `core` e `infrastructure` se reutilizan; se adapta la interfaz |
 
@@ -60,6 +61,8 @@ El escritorio es el uso principal y define el diseño. No se sacrifica la experi
 | Generación de código | build_runner | 2.17.2 | Ejecuta los generadores de freezed y drift |
 | Generador de drift | drift_dev | 2.35.3 | Genera las consultas tipadas |
 | Ventanas de salida | multiview_desktop | 2.1.0 | Todas las ventanas comparten un motor y un estado |
+| Versión para High Sierra | Electron | 26.6.10 | Última serie que admite macOS 10.13 |
+| SQLite para High Sierra | better-sqlite3 | 11.10.0 | Compilado para Electron 26 en Intel |
 | Selección de archivos | file_selector | 1.1.0 | Cubre todas las plataformas |
 | Análisis estático | very_good_analysis | 11.0.0 | Reglas estrictas ya definidas |
 | Tests sin Flutter | test | 1.34.0 | Para `core` e `infrastructure` |

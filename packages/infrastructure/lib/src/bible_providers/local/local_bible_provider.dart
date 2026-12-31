@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:core/core.dart';
+import 'package:infrastructure/src/background/background_task.dart';
 import 'package:infrastructure/src/bible_providers/local/bible_files.dart';
 import 'package:infrastructure/src/bible_providers/local/bible_index.dart';
 import 'package:infrastructure/src/bible_providers/local/bible_json.dart';
@@ -116,7 +116,7 @@ class LocalBibleProvider implements BibleProvider {
   }
 }
 
-Future<_LocalBible> _parseInBackground(Uint8List bytes) => Isolate.run(() {
+Future<_LocalBible> _parseInBackground(Uint8List bytes) => runInBackground(() {
   final text = bibleTextFrom(bytes);
   return (text: text, index: bibleIndexOf(text));
 });

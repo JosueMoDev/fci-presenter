@@ -45,6 +45,7 @@ apps/presenter/lib/
       <feature>_notifier.dart
       widgets/
   output/                  Lo que se dibuja en las pantallas de salida
+apps/presenter/electron/   Ventanas, archivos y SQLite de la versión para High Sierra
 
 packages/core/lib/src/
   projection/
@@ -137,6 +138,8 @@ Toda acción nueva sigue este mismo recorrido.
 `tool/check.sh` ejecuta formato, análisis, tests y cobertura de los cuatro paquetes. Se usa antes de cada commit.
 
 `tool/check_outputs.sh` abre la app y comprueba las salidas en las pantallas externas conectadas. Desconectar el cable y revisar cómo se ve se hace a mano.
+
+`tool/build_high_sierra.sh` prueba la parte de Electron y crea el instalador para macOS 10.13 (ADR 0002). `tool/check_high_sierra.sh` abre esa versión, con datos temporales, y comprueba la base y una salida.
 
 `tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y confeti, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.
 

@@ -1,0 +1,109 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:core/core.dart';
+import 'package:display/electron.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:presenter/bootstrap/electron/electron_output.dart';
+import 'package:presenter/bootstrap/electron/output_content.dart';
+import 'package:presenter/design_system/output_backgrounds.dart';
+import 'package:presenter/output/output_view.dart';
+
+const _line = Fragment(id: '1', text: 'Línea en vivo');
+const _projection = ProjectionState(
+  liveContent: ProjectableContent(
+    origin: ContentOrigin(module: 'songs', id: 'uno'),
+    title: 'Una',
+    fragments: [_line],
+  ),
+  liveFragment: _line,
+);
+
+class _FakeShell implements Shell {
+  final controller = StreamController<ShellMessage>.broadcast(sync: true);
+  final sent = <String>[];
+
+  @override
+  Stream<ShellMessage> get messages => controller.stream;
+
+  @override
+  Future<Object?> request(String name, [Object? argument]) async => null;
+
+  @override
+  void send(String name, [Object? argument]) => sent.add(name);
+
+  void show(OutputContent content) => controller.add((
+    name: 'content',
+    argument: jsonDecode(jsonEncode(content.toJson())),
+  ));
+}
+
+void main() {
+  test('CA-07 el contenido llega completo a la salida', () {
+    final content = OutputContent(
+      projection: _projection,
+      background: OutputBackgroundStyle.values.last,
+      imageName: 'niño #1.jpg',
+      theme: const ProjectionTheme(family: TextFamily.serif, hasShadow: true),
+      textSize: OutputTextSize.oneHundredTwenty,
+      imageShade: ImageShade.half,
+    );
+    final received = OutputContent.fromJson(
+      jsonDecode(jsonEncode(content.toJson())),
+    );
+    expect(received.projection, _projection);
+    expect(received.background, content.background);
+    expect(received.imageName, content.imageName);
+    expect(received.theme, content.theme);
+    expect(received.textSize, content.textSize);
+    expect(received.imageShade, content.imageShade);
+  });
+
+  testWidgets('CA-07 avisa que dibujó solo después de recibir lo suyo', (
+    tester,
+  ) async {
+    final shell = _FakeShell();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: ElectronOutput(shell: shell, loadImage: (_) async => null),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(shell.sent, ['ready']);
+    expect(find.byType(OutputView), findsNothing);
+
+    shell.show(const OutputContent(projection: _projection));
+    await tester.pump();
+    expect(shell.sent, ['ready', 'painted']);
+    final view = tester.widget<OutputView>(find.byType(OutputView));
+    expect(view.state, _projection);
+  });
+
+  testWidgets('CA-07 espera la imagen antes de mostrarse', (tester) async {
+    final shell = _FakeShell();
+    final image = Completer<Null>();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: ElectronOutput(shell: shell, loadImage: (_) => image.future),
+        ),
+      ),
+    );
+    shell.show(
+      const OutputContent(projection: _projection, imageName: 'a.jpg'),
+    );
+    await tester.pump();
+    expect(shell.sent, ['ready']);
+    image.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(shell.sent, ['ready', 'painted']);
+  });
+}

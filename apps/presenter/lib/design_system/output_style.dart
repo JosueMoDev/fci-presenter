@@ -1,5 +1,7 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:presenter/design_system/app_theme.dart';
 import 'package:presenter/design_system/reading_style.dart';
 
 abstract final class OutputStyle {
@@ -13,6 +15,8 @@ abstract final class OutputStyle {
   static const double _shadowOffsetFactor = 0.04;
   static const double _shadowBlurFactor = 0.12;
 
+  static const String? _sansFamily = kIsWeb ? AppTheme.family : null;
+
   static const black = Color(0xFF000000);
 
   static TextStyle text(
@@ -22,7 +26,9 @@ abstract final class OutputStyle {
     inherit: false,
     color: colorOf(theme.tone),
     fontSize: fontSize,
-    fontFamily: theme.family == TextFamily.serif ? ReadingStyle.family : null,
+    fontFamily: theme.family == TextFamily.serif
+        ? ReadingStyle.family
+        : _sansFamily,
     fontFamilyFallback: theme.family == TextFamily.serif
         ? ReadingStyle.fallback
         : null,

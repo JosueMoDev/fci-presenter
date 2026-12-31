@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:infrastructure/infrastructure.dart';
+import 'package:infrastructure/bible.dart';
 
 class AssetBibleFiles implements BibleFiles {
   const new(this._bundle);
