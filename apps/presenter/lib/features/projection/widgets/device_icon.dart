@@ -14,17 +14,21 @@ class DeviceIcon extends StatelessWidget {
   final Output output;
   final bool isProjecting;
 
+  static LineIcons iconOf(Output output) => _styleOf(output).$1;
+
+  static (LineIcons, String) _styleOf(Output output) => switch (output) {
+    Output(device: OutputDevice.tablet) => (LineIcons.tablet, 'tablet'),
+    Output(connection: OutputConnection.airPlay) => (
+      LineIcons.television,
+      'television',
+    ),
+    _ => (LineIcons.screen, 'monitor'),
+  };
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final (icon, name) = switch (output) {
-      Output(device: OutputDevice.tablet) => (LineIcons.tablet, 'tablet'),
-      Output(connection: OutputConnection.airPlay) => (
-        LineIcons.television,
-        'television',
-      ),
-      _ => (LineIcons.screen, 'monitor'),
-    };
+    final (icon, name) = _styleOf(output);
     return SizedBox.square(
       key: ValueKey('output-device-$name'),
       dimension: _side,

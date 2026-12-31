@@ -15,7 +15,9 @@ import 'package:presenter/features/service_plan/widgets/step_heading.dart';
 import 'package:presenter/features/service_plan/widgets/welcome_step.dart';
 
 class ServicePlanPanel extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.searchFocus, super.key});
+
+  final FocusNode searchFocus;
 
   static const double _minContentHeight = 400;
   static const double _minHeightWithFixedTop = 360;
@@ -70,11 +72,13 @@ class ServicePlanPanel extends ConsumerWidget {
       children: [
         StepHeading(step: step),
         switch (step) {
-          ServiceStep.welcome => const WelcomeStep(),
+          ServiceStep.welcome => WelcomeStep(firstFieldFocus: searchFocus),
           ServiceStep.reading => const ReadingStep(),
-          ServiceStep.music => const MusicStep(),
-          ServiceStep.sermon => const SermonStep(),
-          ServiceStep.announcements => const AnnouncementsStep(),
+          ServiceStep.music => MusicStep(searchFocus: searchFocus),
+          ServiceStep.sermon => SermonStep(firstFieldFocus: searchFocus),
+          ServiceStep.announcements => AnnouncementsStep(
+            firstFieldFocus: searchFocus,
+          ),
         },
       ],
     ),

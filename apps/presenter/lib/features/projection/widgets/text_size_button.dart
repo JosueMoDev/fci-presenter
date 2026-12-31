@@ -9,14 +9,16 @@ import 'package:presenter/features/projection/widgets/text_size_dialog.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 
 class TextSizeButton extends ConsumerWidget {
-  const new({required this.output, super.key});
+  const new({required this.output, this.isCompact = false, super.key});
 
   static const _notSaved =
       'No se pudo guardar el tamaño. Vale hasta cerrar la app.';
 
   static const double _padding = 12;
+  static const double _compactPadding = 8;
 
   final Output output;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +28,9 @@ class TextSizeButton extends ConsumerWidget {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, Spacing.tallControlHeight),
-        padding: const EdgeInsets.symmetric(horizontal: _padding),
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? _compactPadding : _padding,
+        ),
       ).withFocusBorder(context),
       onPressed: () => unawaited(_choose(context, ref, size)),
       child: Text(

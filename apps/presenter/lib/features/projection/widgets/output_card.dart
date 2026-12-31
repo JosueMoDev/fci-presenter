@@ -4,12 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/filled_wrap.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/projection/apart_outputs_notifier.dart';
+import 'package:presenter/features/projection/widgets/apart_notice.dart';
 import 'package:presenter/features/projection/widgets/connection_icon.dart';
 import 'package:presenter/features/projection/widgets/device_icon.dart';
 import 'package:presenter/features/projection/widgets/image_shade_button.dart';
 import 'package:presenter/features/projection/widgets/output_stage.dart';
 import 'package:presenter/features/projection/widgets/output_status.dart';
 import 'package:presenter/features/projection/widgets/output_toggle.dart';
+import 'package:presenter/features/projection/widgets/release_button.dart';
 import 'package:presenter/features/projection/widgets/text_size_button.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 
@@ -40,6 +43,9 @@ class OutputCard extends ConsumerWidget {
     final hasImage = ref.watch(
       backgroundImageProvider.select((chosen) => chosen?.image != null),
     );
+    final apart = ref.watch(
+      apartOutputsProvider.select((apart) => apart[output.id]?.projection),
+    );
     final radius = BorderRadius.circular(_radius);
     return DecoratedBox(
       position: DecorationPosition.foreground,
@@ -65,7 +71,7 @@ class OutputCard extends ConsumerWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(Spacing.medium),
-                  child: _details(context, hasImage: hasImage),
+                  child: _details(context, apart, hasImage: hasImage),
                 ),
               ),
             ],
@@ -75,7 +81,11 @@ class OutputCard extends ConsumerWidget {
     );
   }
 
-  Widget _details(BuildContext context, {required bool hasImage}) => Column(
+  Widget _details(
+    BuildContext context,
+    ProjectionState? apart, {
+    required bool hasImage,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _heading(),
@@ -96,17 +106,24 @@ class OutputCard extends ConsumerWidget {
         ),
       ],
       const SizedBox(height: _gap),
+      if (apart != null) ...[
+        ApartNotice(output: output, projection: apart),
+        const SizedBox(height: _gap),
+      ],
       const Spacer(),
       FilledWrap(
         spacing: Spacing.small,
         isFirstWider: true,
         children: [
-          OutputToggle(output: output),
+          OutputToggle(output: output, isCompact: apart != null),
           Row(
             spacing: Spacing.small,
             children: [
-              Expanded(child: TextSizeButton(output: output)),
+              Expanded(
+                child: TextSizeButton(output: output, isCompact: apart != null),
+              ),
               if (hasImage) Expanded(child: ImageShadeButton(output: output)),
+              if (apart != null) Expanded(child: ReleaseButton(output: output)),
             ],
           ),
         ],

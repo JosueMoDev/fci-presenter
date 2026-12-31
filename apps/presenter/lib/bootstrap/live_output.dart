@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
@@ -13,7 +13,7 @@ class LiveOutput extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
-    state: ref.watch(projectionProvider),
+    state: watchOutput(ref, outputId),
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,
     theme: ref.watch(settingsProvider.select((settings) => settings.theme)),

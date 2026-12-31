@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/command_activators.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/editor/line_preview.dart';
 
@@ -49,30 +53,44 @@ class _ContentEditorState extends State<ContentEditor> {
   @override
   Widget build(BuildContext context) => Dialog(
     backgroundColor: context.palette.panel,
-    child: ConstrainedBox(
-      constraints: BoxConstraints.loose(_size),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.medium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Spacing.medium,
-          children: [
-            Text(widget.heading, style: Theme.of(context).textTheme.titleLarge),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Spacing.medium,
-                children: [
-                  Expanded(flex: 3, child: _form()),
-                  Expanded(
-                    flex: 2,
-                    child: LinePreview(controller: widget.textController),
+    child: CallbackShortcuts(
+      bindings: {
+        for (final activator in commandActivators(LogicalKeyboardKey.keyS))
+          activator: _saveOnce,
+        const SingleActivator(LogicalKeyboardKey.escape, includeRepeats: false):
+            _escape,
+      },
+      child: FocusScope(
+        autofocus: true,
+        child: ConstrainedBox(
+          constraints: BoxConstraints.loose(_size),
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.medium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.medium,
+              children: [
+                Text(
+                  widget.heading,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Spacing.medium,
+                    children: [
+                      Expanded(flex: 3, child: _form()),
+                      Expanded(
+                        flex: 2,
+                        child: LinePreview(controller: widget.textController),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                _footer(),
+              ],
             ),
-            _footer(),
-          ],
+          ),
         ),
       ),
     ),
@@ -133,6 +151,16 @@ class _ContentEditorState extends State<ContentEditor> {
     );
   }
 
+  void _saveOnce() {
+    if (!_isSaving) unawaited(_save());
+  }
+
+  void _escape() {
+    if (_isSaving) return;
+    if (!_isAskingToDiscard) return _cancel();
+    setState(() => _isAskingToDiscard = false);
+  }
+
   void _cancel() {
     if (_hasChanges) {
       setState(() => _isAskingToDiscard = true);
@@ -144,6 +172,7 @@ class _ContentEditorState extends State<ContentEditor> {
   Future<void> _save() async {
     setState(() {
       _isSaving = true;
+      _isAskingToDiscard = false;
       _error = null;
     });
     final error = await widget.onSave();

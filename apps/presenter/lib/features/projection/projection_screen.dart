@@ -1,18 +1,27 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/command_activators.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/announcements/announcement_editor.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/bible/widgets/verse_shortcuts.dart';
 import 'package:presenter/features/bible/widgets/version_shortcuts.dart';
+import 'package:presenter/features/help/keyboard_help.dart';
 import 'package:presenter/features/library/library_section.dart';
+import 'package:presenter/features/marking/mark_notifier.dart';
+import 'package:presenter/features/marking/mark_shortcuts.dart';
 import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
 import 'package:presenter/features/projection/widgets/screen_shortcuts.dart';
 import 'package:presenter/features/service_plan/choose_passage.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/service_step_notifier.dart';
+import 'package:presenter/features/songs/song_editor.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
 import 'package:presenter/features/workspace/widgets/section_panel.dart';
 import 'package:presenter/features/workspace/widgets/section_shortcuts.dart';
@@ -49,34 +58,40 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     );
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _search,
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _search,
-        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): _openBooks,
-        const SingleActivator(LogicalKeyboardKey.keyL, control: true):
-            _openBooks,
+        for (final MapEntry(:key, value: action) in {
+          LogicalKeyboardKey.keyK: _search,
+          LogicalKeyboardKey.keyL: _openBooks,
+          LogicalKeyboardKey.keyN: _create,
+          LogicalKeyboardKey.keyP: _projectTo,
+        }.entries)
+          for (final activator in commandActivators(key)) activator: action,
+        const SingleActivator(LogicalKeyboardKey.f1, includeRepeats: false):
+            _showHelp,
       },
       child: SectionShortcuts(
         child: ScreenShortcuts(
           child: VersionShortcuts(
             child: VerseShortcuts(
-              child: Scaffold(
-                body: ProjectionShortcuts(
-                  child: Padding(
-                    padding: const EdgeInsets.all(Spacing.medium),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Spacing.medium,
-                      children: [
-                        const SectionTabs(),
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (_, constraints) =>
-                                constraints.maxWidth >= _minWidthSideBySide
-                                ? _sideBySide(constraints.maxWidth)
-                                : _stacked(constraints.maxHeight),
+              child: MarkShortcuts(
+                child: Scaffold(
+                  body: ProjectionShortcuts(
+                    child: Padding(
+                      padding: const EdgeInsets.all(Spacing.medium),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: Spacing.medium,
+                        children: [
+                          const SectionTabs(),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (_, constraints) =>
+                                  constraints.maxWidth >= _minWidthSideBySide
+                                  ? _sideBySide(constraints.maxWidth)
+                                  : _stacked(constraints.maxHeight),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -115,8 +130,16 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   void _search() {
     final workspace = ref.read(workspaceProvider);
     switch (workspace.section) {
-      case LibrarySection.service || LibrarySection.settings:
+      case LibrarySection.settings:
         return;
+      case LibrarySection.service:
+        if (workspace.content != null) {
+          ref.read(workspaceProvider.notifier).close();
+        }
+        if (ref.read(serviceStepProvider) == ServiceStep.reading) {
+          unawaited(_openBooks());
+          return;
+        }
       case LibrarySection.songs || LibrarySection.announcements:
         if (workspace.content != null) {
           ref.read(workspaceProvider.notifier).close();
@@ -126,6 +149,20 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     }
     _searchFocus.requestFocus();
   }
+
+  void _create() => switch (ref.read(workspaceProvider).section) {
+    LibrarySection.songs => unawaited(showSongEditor(context)),
+    LibrarySection.announcements => unawaited(showAnnouncementEditor(context)),
+    LibrarySection.bible ||
+    LibrarySection.service ||
+    LibrarySection.settings => null,
+  };
+
+  void _projectTo() =>
+      ref.read(markProvider.notifier).marked?.onProjectTo?.call();
+
+  void _showHelp() =>
+      unawaited(showKeyboardHelp(context, ref.read(workspaceProvider).section));
 
   Future<void> _openBooks() async {
     final workspace = ref.read(workspaceProvider);

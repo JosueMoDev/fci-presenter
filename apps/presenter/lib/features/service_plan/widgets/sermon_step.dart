@@ -5,7 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/marking/mark_frame.dart';
+import 'package:presenter/features/marking/markable.dart';
+import 'package:presenter/features/marking/markable_list.dart';
 import 'package:presenter/features/service_plan/choose_passage.dart';
+import 'package:presenter/features/service_plan/markable_items.dart';
+import 'package:presenter/features/service_plan/project_to.dart';
+import 'package:presenter/features/service_plan/service_item_actions.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/bible_search_button.dart';
 import 'package:presenter/features/service_plan/widgets/project_button.dart';
@@ -15,9 +21,12 @@ import 'package:presenter/features/service_plan/widgets/service_text_field.dart'
 import 'package:presenter/features/service_plan/widgets/side_by_side.dart';
 
 class SermonStep extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.firstFieldFocus, super.key});
+
+  final FocusNode firstFieldFocus;
 
   static const double _sampleWidth = 256;
+  static const _cardId = 'sermon-card';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,44 +34,58 @@ class SermonStep extends ConsumerWidget {
       servicePlanProvider.select((state) => state.plan.sermon),
     );
     final service = ref.read(servicePlanProvider.notifier);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: ServiceTextField(
-                label: 'Tema',
-                fieldKey: const ValueKey('sermon-topic'),
-                text: sermon.topic,
-                onChanged: (topic) => unawaited(
-                  service.writeSermon(_current(ref).copyWith(topic: topic)),
-                ),
-              ),
-            ),
-            Expanded(
-              child: ServiceTextField(
-                label: 'Predica',
-                fieldKey: const ValueKey('sermon-preacher'),
-                text: sermon.preacher,
-                onChanged: (preacher) => unawaited(
-                  service.writeSermon(
-                    _current(ref).copyWith(preacher: preacher),
+    return MarkableList(
+      items: [
+        if (!sermon.isEmpty)
+          Markable(
+            id: _cardId,
+            onProject: () =>
+                unawaited(projectItem(context, sermon.toProjectable())),
+            onProjectTo: () =>
+                unawaited(chooseAndProject(context, sermon.toProjectable())),
+          ),
+        ...markableItems(context, ref, ServiceSection.verses),
+      ],
+      builder: (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: ServiceTextField(
+                  label: 'Tema',
+                  fieldKey: const ValueKey('sermon-topic'),
+                  focusNode: firstFieldFocus,
+                  text: sermon.topic,
+                  onChanged: (topic) => unawaited(
+                    service.writeSermon(_current(ref).copyWith(topic: topic)),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-        SideBySide(
-          fixedWidth: _sampleWidth,
-          isFixedFirst: false,
-          fixedChild: _card(context, sermon),
-          child: _verses(context, service),
-        ),
-      ],
+              Expanded(
+                child: ServiceTextField(
+                  label: 'Predica',
+                  fieldKey: const ValueKey('sermon-preacher'),
+                  text: sermon.preacher,
+                  onChanged: (preacher) => unawaited(
+                    service.writeSermon(
+                      _current(ref).copyWith(preacher: preacher),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SideBySide(
+            fixedWidth: _sampleWidth,
+            isFixedFirst: false,
+            fixedChild: _card(context, sermon),
+            child: _verses(context, service),
+          ),
+        ],
+      ),
     );
   }
 
@@ -87,9 +110,12 @@ class SermonStep extends ConsumerWidget {
     spacing: Spacing.small,
     children: [
       _label(context, 'Tarjeta en pantalla'),
-      ProjectionSample(
-        key: const ValueKey('sermon-sample'),
-        content: sermon.toProjectable(),
+      MarkFrame(
+        id: _cardId,
+        child: ProjectionSample(
+          key: const ValueKey('sermon-sample'),
+          content: sermon.toProjectable(),
+        ),
       ),
       projectButton(
         context,

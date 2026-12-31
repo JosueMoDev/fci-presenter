@@ -9,6 +9,7 @@ class ServiceTextField extends StatefulWidget {
     required this.onChanged,
     required this.fieldKey,
     this.lines = 1,
+    this.focusNode,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class ServiceTextField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final Key fieldKey;
   final int lines;
+  final FocusNode? focusNode;
 
   @override
   State<ServiceTextField> createState() => _ServiceTextFieldState();
@@ -55,6 +57,7 @@ class _ServiceTextFieldState extends State<ServiceTextField> {
         child: TextField(
           key: widget.fieldKey,
           controller: _controller,
+          focusNode: widget.focusNode,
           onChanged: widget.onChanged,
           style: TallControls.fieldStyle,
           decoration: InputDecoration(fillColor: context.palette.raised),

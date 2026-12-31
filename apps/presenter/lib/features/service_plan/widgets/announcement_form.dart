@@ -12,7 +12,9 @@ import 'package:presenter/features/service_plan/add_announcement.dart';
 import 'package:presenter/features/service_plan/announcement_kind_style.dart';
 
 class AnnouncementForm extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({required this.focusNode, super.key});
+
+  final FocusNode focusNode;
 
   @override
   ConsumerState<AnnouncementForm> createState() => _AnnouncementFormState();
@@ -61,6 +63,7 @@ class _AnnouncementFormState extends ConsumerState<AnnouncementForm> {
             child: TextField(
               key: const ValueKey('announcement-text'),
               controller: _text,
+              focusNode: widget.focusNode,
               style: TallControls.fieldStyle,
               onChanged: (_) => setState(() => _problem = null),
               onSubmitted: (_) => unawaited(_add()),

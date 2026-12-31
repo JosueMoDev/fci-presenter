@@ -7,6 +7,7 @@ import 'package:presenter/features/bible/bible_failure_text.dart';
 import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/bible_providers.dart';
 import 'package:presenter/features/bible/load_passage.dart';
+import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
@@ -14,20 +15,58 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 
 Future<void> projectItem(
   BuildContext context,
+  ProjectableContent content, {
+  bool releasesApart = false,
+}) => _loadAndProject(
+  context,
+  content,
+  stateOf: (container) => container.read(projectionProvider),
+  project: (container, loaded, fragment) {
+    container.read(projectionProvider.notifier).project(loaded, fragment);
+    if (releasesApart) {
+      container.read(apartOutputsProvider.notifier).releaseAll();
+    }
+  },
+);
+
+Future<void> projectItemIn(
+  BuildContext context,
   ProjectableContent content,
-) async {
+  String outputId,
+) => _loadAndProject(
+  context,
+  content,
+  stateOf: (container) =>
+      container.read(apartOutputsProvider)[outputId]?.projection,
+  project: (container, loaded, fragment) => container
+      .read(apartOutputsProvider.notifier)
+      .project(outputId, loaded, fragment),
+);
+
+Future<void> _loadAndProject(
+  BuildContext context,
+  ProjectableContent content, {
+  required ProjectionState? Function(ProviderContainer container) stateOf,
+  required void Function(
+    ProviderContainer container,
+    ProjectableContent content,
+    Fragment fragment,
+  )
+  project,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
-  final passage = passageOf(content.origin);
-  if (passage == null) {
-    _projectFirst(container, content);
-    return;
+  void projectFirst(ProjectableContent loaded) {
+    final fragment = loaded.fragments.firstOrNull;
+    if (fragment != null) project(container, loaded, fragment);
   }
-  final before = container.read(projectionProvider);
+
+  final passage = passageOf(content.origin);
+  if (passage == null) return projectFirst(content);
+  final before = stateOf(container);
   switch (await loadPassage(container.read(bibleSourceProvider), passage)) {
     case Success(:final value):
-      if (container.read(projectionProvider) != before) return;
-      _projectFirst(container, value);
+      if (stateOf(container) == before) projectFirst(value);
     case Failure(:final reason):
       _explain(messenger, reason);
   }
@@ -53,12 +92,6 @@ void removeItem(WidgetRef ref, ServiceItem item, int index) {
   unawaited(
     ref.read(servicePlanProvider.notifier).removeAt(item.section, index),
   );
-}
-
-void _projectFirst(ProviderContainer container, ProjectableContent content) {
-  final fragment = content.fragments.firstOrNull;
-  if (fragment == null) return;
-  container.read(projectionProvider.notifier).project(content, fragment);
 }
 
 void _explain(ScaffoldMessengerState messenger, BibleFailure failure) =>

@@ -50,6 +50,7 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 
 ## Salidas
 
+- Una salida puede tener su propio contenido, aparte de lo general. Los comandos de siempre no la tocan. Vuelve a lo general cuando el operador lo pide o al apagarla, y no se guarda en la sesión (spec 029).
 - Cerrar la app con salidas abiertas pide confirmar. El botón de cerrar y `Cmd+Q` siguen el mismo camino. Minimizar o agrandar la ventana principal no cambia las salidas.
 - Solo dibujan `ProjectionState`, con el fondo y el tema elegidos. No consultan datos ni toman decisiones.
 - `ProjectionState` es serializable, para poder cambiar el plugin de ventanas por uno que use procesos o motores separados.

@@ -1,6 +1,6 @@
 # 028 - Listas y Mi servicio con el teclado
 
-Estado: **borrador. Se revisa al terminar la 027**
+Estado: **terminada el 2026-12-30**. Probada en la app real. Falta Intel, en la prueba general del MVP
 
 Etapas 3, 4 y 6 de `docs/accesibilidad.md`: listas, Mi servicio y ayuda.
 
@@ -145,6 +145,6 @@ Termina cuando se busca, abre, proyecta y agrega una canción, y se arma y se re
 
 Ninguno previsto. Si al implementar alguno choca, se consulta antes de tocarlo.
 
-## Por decidir
+## Decidido
 
-**`F1` para la ayuda.** En una laptop Mac puede pedir `fn`. Se evitó `⌘?` porque su lugar cambia según el teclado; el botón «?» siempre está.
+- La ayuda se abre con `F1` y con el botón «?». En una laptop Mac, `F1` puede pedir `fn`; por eso el botón siempre está. Se evitó `⌘?` porque su lugar cambia según el teclado.

@@ -22,7 +22,7 @@ Contenido de cada pestaña:
 
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
-- **Mi servicio:** un stepper de cinco pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso.
+- **Mi servicio:** un stepper de cinco pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:
@@ -31,12 +31,13 @@ Reglas:
 - Cada pestaña recuerda lo que tenía abierto. `Volver`, o un clic en la pestaña elegida, regresa a su lista.
 - Los números del teclado solo proyectan el contenido que está a la vista.
 - Cambiar de pestaña no cambia lo que está en vivo.
+- La marca del teclado es un borde del color del texto, distinto del morado y del verde de lo que está en vivo. Marcar nunca proyecta (spec 028).
 - En la pantalla del operador, el botón de proyectar dice «Ventana pequeña».
 - El capítulo de la Biblia se lee como un libro: letra con serifa, título grande y números pequeños. Las versiones están en una franja fija encima del capítulo y nunca tapan el texto.
 - El color de acento es morado.
 - Apariencia clara en tonos crema y oscura, o la del sistema, que es la opción por defecto. Nunca cambia lo que se proyecta.
 - En un grupo de opciones, la elegida lleva borde morado y fondo morado suave.
-- Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio, su buscador y las tarjetas de pantalla, de 44.
+- Los botones con texto miden 38 de alto en toda la app, también en las ventanas. Son más altos los de Letra y Grosor, en Ajustes, y los de Mi servicio, su buscador y las tarjetas de pantalla, de 44. Las flechas de una pantalla aparte son más discretas, de 30.
 - Superficies planas, esquinas redondeadas y un solo color de acento. El verde solo indica lo que se está proyectando: una pantalla, o una fila de Mi servicio. Los tipos de anuncio tienen un color propio en su ícono.
 - La letra de la interfaz es Inter.
 - Los widgets toman los colores de `context.palette`, nunca directamente de `AppColors`.

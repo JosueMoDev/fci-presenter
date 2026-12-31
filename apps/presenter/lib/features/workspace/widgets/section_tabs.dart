@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/help/keyboard_help.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/workspace/workspace_notifier.dart';
@@ -27,17 +30,37 @@ class SectionTabs extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (_, constraints) => Row(
           children: [
-            for (final section in LibrarySection.values)
-              Flexible(
-                child: _Tab(
-                  section: section,
-                  isSelected: section == current,
-                  hasIcon: constraints.maxWidth >= _minWidthWithIcons,
-                  count: section == LibrarySection.service ? serviceCount : 0,
-                  onTap: () =>
-                      _show(ref, section, isCurrent: section == current),
+            Expanded(
+              child: Row(
+                children: [
+                  for (final section in LibrarySection.values)
+                    Flexible(
+                      child: _Tab(
+                        section: section,
+                        isSelected: section == current,
+                        hasIcon: constraints.maxWidth >= _minWidthWithIcons,
+                        count: section == LibrarySection.service
+                            ? serviceCount
+                            : 0,
+                        onTap: () =>
+                            _show(ref, section, isCurrent: section == current),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Teclas',
+              onPressed: () => unawaited(showKeyboardHelp(context, current)),
+              icon: Text(
+                '?',
+                style: TextStyle(
+                  color: context.palette.mutedText,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
           ],
         ),
       ),

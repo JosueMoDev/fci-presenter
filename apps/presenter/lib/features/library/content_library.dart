@@ -4,9 +4,12 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/library/jumping_list.dart';
 import 'package:presenter/features/library/library_query_notifier.dart';
 import 'package:presenter/features/library/library_search_field.dart';
 import 'package:presenter/features/library/library_section.dart';
+import 'package:presenter/features/marking/markable.dart';
+import 'package:presenter/features/marking/markable_list.dart';
 
 class ContentLibrary extends ConsumerWidget {
   const new({
@@ -18,6 +21,7 @@ class ContentLibrary extends ConsumerWidget {
     required this.createLabel,
     required this.onCreate,
     required this.tiles,
+    required this.items,
     super.key,
   });
 
@@ -29,9 +33,23 @@ class ContentLibrary extends ConsumerWidget {
   final String createLabel;
   final VoidCallback onCreate;
   final AsyncValue<List<Widget>> tiles;
+  final List<Markable> items;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => MarkableList(
+    items: items,
+    query: ref.watch(libraryQueryProvider(section)),
+    searchFocus: searchFocus,
+    storageId: 'first-row-${section.name}',
+    builder: (scroll, firstRow) =>
+        _library(context, ref, _list(scroll, firstRow)),
+  );
+
+  Widget _library(
+    BuildContext context,
+    WidgetRef ref,
+    Widget Function(List<Widget> tiles) list,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
@@ -50,7 +68,7 @@ class ContentLibrary extends ConsumerWidget {
           style: TextStyle(color: context.palette.mutedText),
         ),
       ),
-      Expanded(child: _results(ref)),
+      Expanded(child: _results(ref, list)),
       Padding(
         padding: const EdgeInsets.all(Spacing.medium),
         child: OutlinedButton.icon(
@@ -62,7 +80,7 @@ class ContentLibrary extends ConsumerWidget {
     ],
   );
 
-  Widget _results(WidgetRef ref) {
+  Widget _results(WidgetRef ref, Widget Function(List<Widget> tiles) list) {
     final tiles = this.tiles.value;
     if (tiles == null) {
       return this.tiles.hasError
@@ -76,14 +94,19 @@ class ContentLibrary extends ConsumerWidget {
           .isNotEmpty;
       return _Message(isSearching ? 'Sin resultados' : emptyMessage);
     }
-    return ListView.builder(
-      key: PageStorageKey(section),
-      primary: false,
-      padding: const EdgeInsets.all(Spacing.small),
-      itemCount: tiles.length,
-      itemBuilder: (_, index) => tiles[index],
-    );
+    return list(tiles);
   }
+
+  Widget Function(List<Widget> tiles) _list(
+    ScrollController scroll,
+    int firstRow,
+  ) =>
+      (tiles) => JumpingList(
+        key: PageStorageKey(section),
+        controller: scroll,
+        firstRow: firstRow,
+        children: tiles,
+      );
 }
 
 class _Message extends StatelessWidget {

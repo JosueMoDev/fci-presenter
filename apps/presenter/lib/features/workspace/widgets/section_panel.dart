@@ -23,9 +23,9 @@ class SectionPanel extends ConsumerWidget {
     );
     final content = ref.watch(openContentProvider);
     if (section == LibrarySection.service && content == null) {
-      return const Align(
+      return Align(
         alignment: Alignment.topCenter,
-        child: PanelCard(child: ServicePlanPanel()),
+        child: PanelCard(child: ServicePlanPanel(searchFocus: searchFocus)),
       );
     }
     return PanelCard(
@@ -37,7 +37,9 @@ class SectionPanel extends ConsumerWidget {
               LibrarySection.announcements => AnnouncementLibrary(
                 searchFocus: searchFocus,
               ),
-              LibrarySection.service => const ServicePlanPanel(),
+              LibrarySection.service => ServicePlanPanel(
+                searchFocus: searchFocus,
+              ),
               LibrarySection.settings => const SettingsPanel(),
             },
     );

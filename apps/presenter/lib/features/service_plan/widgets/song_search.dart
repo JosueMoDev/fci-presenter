@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
@@ -8,12 +9,17 @@ import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/design_system/tall_controls.dart';
+import 'package:presenter/features/marking/mark_frame.dart';
+import 'package:presenter/features/marking/markable.dart';
+import 'package:presenter/features/marking/markable_list.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/song_result.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 
 class SongSearch extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({required this.focusNode, super.key});
+
+  final FocusNode focusNode;
 
   @override
   ConsumerState<SongSearch> createState() => _SongSearchState();
@@ -23,48 +29,72 @@ class _SongSearchState extends ConsumerState<SongSearch> {
   static const double _maxResultsHeight = 280;
 
   final _text = TextEditingController();
-  final _focus = FocusNode();
 
   @override
   void dispose() {
     _text.dispose();
-    _focus.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Spacing.small,
-    children: [
-      TextField(
-        key: const ValueKey('song-search'),
-        controller: _text,
-        focusNode: _focus,
-        style: TallControls.fieldStyle,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          fillColor: context.palette.raised,
-          prefixIcon: const LineIcon(LineIcons.search, size: 20),
-          hintText: 'Nombre, artista o parte de la letra',
-        ),
+  Widget build(BuildContext context) {
+    final found = _found();
+    return MarkableList(
+      items: [
+        for (final match in found ?? const <SongMatch>[])
+          Markable(id: _idOf(match), onOpen: () => _add(match.song)),
+      ],
+      query: _text.text,
+      searchFocus: widget.focusNode,
+      builder: (scroll, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Spacing.small,
+        children: [
+          CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): _leave,
+            },
+            child: TextField(
+              key: const ValueKey('song-search'),
+              controller: _text,
+              focusNode: widget.focusNode,
+              style: TallControls.fieldStyle,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                fillColor: context.palette.raised,
+                prefixIcon: const LineIcon(LineIcons.search, size: 20),
+                hintText: 'Nombre, artista o parte de la letra',
+              ),
+            ),
+          ),
+          if (found != null) _results(context, found, scroll),
+        ],
       ),
-      if (searchWords(_text.text).isNotEmpty) _results(context),
-    ],
-  );
+    );
+  }
 
-  Widget _results(BuildContext context) {
+  Object _idOf(SongMatch match) => ('song-result', match.song.id);
+
+  List<SongMatch>? _found() {
+    if (searchWords(_text.text).isEmpty) return null;
     final matches = ref.watch(songSearchProvider(_text.text)).value;
-    if (matches == null) return const SizedBox.shrink();
+    if (matches == null) return null;
     final plan = ref.watch(servicePlanProvider).plan;
     final added = {
       for (final item in plan.itemsIn(ServiceSection.music))
         item.content.origin.id,
     };
-    final found = [
+    return [
       for (final match in matches)
         if (!added.contains(match.song.id)) match,
     ];
+  }
+
+  Widget _results(
+    BuildContext context,
+    List<SongMatch> found,
+    ScrollController scroll,
+  ) {
     if (found.isEmpty) {
       return Text(
         'No hay canciones que coincidan.',
@@ -82,14 +112,18 @@ class _SongSearchState extends ConsumerState<SongSearch> {
         constraints: const BoxConstraints(maxHeight: _maxResultsHeight),
         child: ListView(
           shrinkWrap: true,
-          primary: false,
+          controller: scroll,
           children: [
             for (final match in found)
-              SongResult(
-                key: ValueKey('song-result-${match.song.id}'),
-                match: match,
-                query: _text.text,
-                onAdd: () => _add(match.song),
+              MarkFrame(
+                key: ValueKey('mark-${match.song.id}'),
+                id: _idOf(match),
+                child: SongResult(
+                  key: ValueKey('song-result-${match.song.id}'),
+                  match: match,
+                  query: _text.text,
+                  onAdd: () => _add(match.song),
+                ),
               ),
           ],
         ),
@@ -100,6 +134,11 @@ class _SongSearchState extends ConsumerState<SongSearch> {
   void _add(Song song) {
     unawaited(ref.read(servicePlanProvider.notifier).add(song.toProjectable()));
     setState(_text.clear);
-    _focus.requestFocus();
+    widget.focusNode.requestFocus();
+  }
+
+  void _leave() {
+    setState(_text.clear);
+    widget.focusNode.unfocus();
   }
 }

@@ -51,6 +51,7 @@ class ServiceItemTile extends ConsumerWidget {
         ServiceSection.announcements => 'Solo este culto',
         ServiceSection.reading || ServiceSection.verses => null,
       },
+      content: content,
       onProject: () => unawaited(projectItem(context, content)),
       onRemove: () => removeItem(ref, item, index),
       onOpen: () => unawaited(openItem(context, content)),

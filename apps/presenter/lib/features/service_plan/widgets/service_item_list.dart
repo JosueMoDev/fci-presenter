@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/marking/mark_frame.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/service_item_tile.dart';
 
@@ -28,10 +29,13 @@ class ServiceItemList extends ConsumerWidget {
             child: ReorderableDragStartListener(
               index: index,
               enabled: items.length > 1,
-              child: ServiceItemTile(
-                key: ValueKey('plan-${section.name}-$index'),
-                item: items[index],
-                index: index,
+              child: MarkFrame(
+                id: items[index].content.origin,
+                child: ServiceItemTile(
+                  key: ValueKey('plan-${section.name}-$index'),
+                  item: items[index],
+                  index: index,
+                ),
               ),
             ),
           ),

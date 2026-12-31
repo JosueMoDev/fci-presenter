@@ -24,7 +24,19 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `⌘⌫` | Limpia: quita lo que está en vivo. En un campo con texto, lo borra | Todo el panel |
 | `⌘←` `⌘→` | Pasa a la pestaña anterior o siguiente. En un campo con texto, mueve el cursor | Todo el panel |
 | `⌥←` `⌥→` | Pasa a la versión anterior o siguiente. En un campo con texto, salta de palabra | Biblia |
-| `⌘K` | Va al buscador | Música, Biblia, Anuncios y la ventana de libros |
+| `⌘K` | Va al buscador. En Mi servicio, al primer campo del paso | Todo el panel, menos Ajustes, y la ventana de libros |
+| `⌘↓` `⌘↑` | Marca la fila o el elemento siguiente o anterior, sin proyectar | Música, Anuncios, resultados de la Biblia y Mi servicio |
+| Enter | Abre lo marcado, igual que un clic | Listas y Mi servicio |
+| `⌥Enter` | Proyecta lo marcado, igual que su botón | Música, Anuncios y Mi servicio |
+| `⌘Enter` | Agrega lo marcado a Mi servicio | Música y Anuncios |
+| `⌫` | Borra o quita lo marcado. Pregunta antes de borrar, y de quitar algo que está en vivo | Música, Anuncios y Mi servicio |
+| `↓` `↑` | Pasa de un resultado a otro sin salir del buscador | Buscadores de las listas y de Alabanza |
+| `⌘P` | Elige en qué pantalla proyectar lo marcado, con dos o más proyectando | Mi servicio |
+| `⌘N` | Escribe una canción o un anuncio nuevo | Música y Anuncios |
+| `⌥→` `⌥←` | Pasa al paso siguiente o anterior | Mi servicio |
+| `⌥↓` `⌥↑` | Mueve la fila marcada dentro de su paso | Mi servicio |
+| `⌘S` | Guarda | Formularios de canción y anuncio |
+| `F1` | Abre la ayuda, que también está en el botón «?» | Todo el panel |
 | `⌘L` | Abre los libros de la Biblia. En Lectura inicial y Predicación, el buscador de Mi servicio | Todo el panel |
 | `⌘↓` `⌘↑` | Mueve el foco por los versículos, sin proyectar. Con un rango de Mi servicio, la primera vez solo lo suelta | Con un capítulo a la vista |
 | Enter | Proyecta el versículo con foco | Con un capítulo a la vista |
@@ -33,7 +45,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `⌥` y flechas | Se mueve por los capítulos | Ventana de libros |
 | Enter | Abre el capítulo marcado | Ventana de libros |
 | Flechas, Enter y `⌘Enter` | Recorren los versículos, eligen uno o un rango, y lo confirman | Versículos del buscador de Mi servicio |
-| Escape | Sale del buscador, cancela el número escrito, quita el foco o cierra la ventana | Según el caso |
+| Escape | Sale del campo, cancela el número escrito, quita la marca o el foco, vuelve a la lista o cierra la ventana. En un formulario con cambios, pregunta | Según el caso |
 
 ## Etapas
 
@@ -41,10 +53,10 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 |---|---|---|
 | 1. Pestañas | Cambiar de pestaña con `⌘←` y `⌘→` | Terminada, spec 017 |
 | 2. Biblia | Elegir libro y capítulo, recorrer los versículos, proyectarlos y agregarlos a Mi servicio | Terminada, specs 018 y 019 |
-| 3. Listas | Recorrer canciones, anuncios y resultados, abrirlos y volver | Pendiente |
-| 4. Mi servicio | Agregar, abrir, reordenar y quitar | Pendiente |
+| 3. Listas | Recorrer canciones, anuncios y resultados, abrirlos y volver | Terminada, spec 028 |
+| 4. Mi servicio | Agregar, abrir, reordenar y quitar | Terminada, spec 028 |
 | 5. Botones y formularios | Llegar a cada botón con Tab, ver siempre dónde se está y activarlo con Enter o Espacio | Pendiente |
-| 6. Ayuda | Una ventana con todos los comandos | Pendiente |
+| 6. Ayuda | Una ventana con todos los comandos | Terminada, spec 028 |
 | 7. Lector de pantalla y contraste | Nombres para VoiceOver y contraste suficiente en ambos temas | Pendiente |
 
 El orden puede cambiar. Cada etapa se define y se aprueba en su propia spec.

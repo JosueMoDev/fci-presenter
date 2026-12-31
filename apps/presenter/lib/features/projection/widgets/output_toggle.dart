@@ -11,15 +11,17 @@ import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 
 class OutputToggle extends ConsumerWidget {
-  const new({required this.output, super.key});
+  const new({required this.output, this.isCompact = false, super.key});
 
   static const double _iconSize = 18;
   static const _minSize = Size(0, Spacing.tallControlHeight);
   static const _padding = EdgeInsets.symmetric(horizontal: 12);
+  static const _compactPadding = EdgeInsets.symmetric(horizontal: 10);
   static const _labelStyle = TextStyle(fontWeight: FontWeight.w600);
   static const _smallWindow = 'Proyectar en ventana pequeña';
 
   final Output output;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,11 +34,13 @@ class OutputToggle extends ConsumerWidget {
       return OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
           minimumSize: _minSize,
-          padding: _padding,
+          padding: isCompact ? _compactPadding : _padding,
           side: BorderSide(color: context.palette.accent),
         ).withFocusBorder(context),
         onPressed: onPressed,
-        icon: const LineIcon(LineIcons.screenOff, size: _iconSize),
+        icon: isCompact
+            ? null
+            : const LineIcon(LineIcons.screenOff, size: _iconSize),
         label: const Text('Dejar de proyectar', style: _labelStyle),
       );
     }
