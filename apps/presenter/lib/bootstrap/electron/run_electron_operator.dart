@@ -12,6 +12,7 @@ import 'package:presenter/bootstrap/asset_bible_files.dart';
 import 'package:presenter/bootstrap/electron/bundle_files.dart';
 import 'package:presenter/bootstrap/electron/output_content.dart';
 import 'package:presenter/bootstrap/pdfrx_reader.dart';
+import 'package:presenter/bootstrap/player_clip.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
@@ -26,6 +27,8 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/startup/startup_screen.dart';
+import 'package:presenter/features/video/video_notifier.dart';
+import 'package:presenter/features/video/video_preview.dart';
 
 const _settingsTimeout = Duration(seconds: 1);
 const _previewSize = Size(1280, 720);
@@ -82,6 +85,11 @@ ProviderContainer _createContainer(Shell shell) {
       pickImagesProvider.overrideWithValue(() => _pick(shell, 'images.pick')),
       pickFilesProvider.overrideWithValue(() => _pick(shell, 'files.pick')),
       pdfReaderProvider.overrideWithValue(const PdfrxReader()),
+      openVideoProvider.overrideWithValue(PlayerClip.open),
+      videoConverterProvider.overrideWithValue(
+        ElectronVideoConverter(shell.request),
+      ),
+      canRepeatVideoProvider.overrideWithValue(false),
       pictureSizeProvider.overrideWithValue(_previewSize),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = ElectronDisplayGateway(

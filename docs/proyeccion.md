@@ -23,9 +23,10 @@ Song | BibleChapter | Announcement | ServiceFile
 | Capítulo de la Biblia | Un versículo |
 | Anuncio | Una línea, igual que en las canciones |
 | PDF o grupo de fotos | Una página o una imagen |
+| Video | El video completo |
 
 - `ProjectableContent`: origen, título y lista de fragmentos en su orden natural.
-- `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional. Si lleva `Picture` (archivo y página), se dibuja esa imagen y no el texto.
+- `Fragment`: identificador, texto, cita opcional (`Salmos 1:2`) y atribución opcional. Si lleva `Picture` (archivo y página), se dibuja esa imagen y no el texto. Si lleva `video`, se muestra ese archivo.
 - `ProjectionState`: fragmento en vivo, contenido al que pertenece, modo (`normal`, `black`, `textHidden`).
 - El contenido abierto en el panel no forma parte de `ProjectionState`. Se puede abrir otra canción mientras sigue en vivo una línea de la anterior.
 
@@ -61,6 +62,8 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Sobre una imagen, y solo mientras hay texto, va un degradado. Su valor inicial, 100 %, mantiene el contraste en 4,5 a 1 o más. El operador puede bajarlo en cada pantalla hasta el 25 %, y entonces el contraste depende de la imagen.
 - Fondo y texto son capas independientes. Cambiar de fragmento no redibuja el fondo.
 - Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
+- El video en vivo lo maneja `VideoNotifier`: empieza al proyectarse, se pausa con «Solo fondo» y se libera al cambiar lo que está en vivo. Al terminar limpia las salidas que lo mostraban. No se recupera con la sesión.
+- En Mac un solo reproductor alimenta todas las ventanas. En Electron, cada salida tiene el suyo, sin sonido, y sigue la posición que manda el panel (ADR 0004).
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
 - Si la ventana del operador se cierra, se cierran las salidas y la app termina. Al arrancar se cierra cualquier salida que haya quedado de antes, y ninguna se abre sola.
 - Abrir o cerrar una salida tiene un límite de 5 segundos. Una salida que no responde no bloquea a las demás.

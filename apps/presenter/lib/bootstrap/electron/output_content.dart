@@ -1,12 +1,14 @@
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/bootstrap/electron/video_beat_notifier.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
+import 'package:presenter/output/video_beat.dart';
 
 @immutable
 class OutputContent {
@@ -17,15 +19,19 @@ class OutputContent {
     this.theme = const ProjectionTheme(),
     this.textSize = OutputTextSize.normal,
     this.imageShade = ImageShade.full,
+    this.video,
   });
 
   factory of(ProviderContainer container, String outputId) {
     final settings = container.read(settingsProvider);
     final image = container.read(backgroundImageProvider);
+    final projection =
+        container.read(apartOutputsProvider)[outputId]?.projection ??
+        container.read<ProjectionState>(projectionProvider);
+    final beat = container.read(videoBeatProvider);
     return OutputContent(
-      projection:
-          container.read(apartOutputsProvider)[outputId]?.projection ??
-          container.read(projectionProvider),
+      projection: projection,
+      video: beat?.file == projection.liveFragment?.video ? beat : null,
       background: container.read(outputBackgroundProvider),
       imageName: image?.image == null ? null : image?.name,
       theme: settings.theme,
@@ -54,6 +60,7 @@ class OutputContent {
             OutputTextSize.normal,
         imageShade:
             ImageShade.tryFromPercent(json['imageShade']) ?? ImageShade.full,
+        video: VideoBeat.tryFromJson(json['video']),
       ),
     _ => throw const FormatException('Invalid output content'),
   };
@@ -64,6 +71,7 @@ class OutputContent {
   final ProjectionTheme theme;
   final OutputTextSize textSize;
   final ImageShade imageShade;
+  final VideoBeat? video;
 
   Map<String, Object?> toJson() => {
     'projection': projection.toJson(),
@@ -72,12 +80,14 @@ class OutputContent {
     'theme': theme.toJson(),
     'textSize': textSize.percent,
     'imageShade': imageShade.percent,
+    'video': ?video?.toJson(),
   };
 }
 
 void listenOutputContents(ProviderContainer container, VoidCallback onChange) {
   container
     ..listen(apartOutputsProvider, (_, _) => onChange())
+    ..listen(videoBeatProvider, (_, _) => onChange())
     ..listen(projectionProvider, (_, _) => onChange())
     ..listen(outputBackgroundProvider, (_, _) => onChange())
     ..listen(backgroundImageProvider, (_, _) => onChange())

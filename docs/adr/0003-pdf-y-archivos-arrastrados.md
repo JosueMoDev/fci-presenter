@@ -1,6 +1,6 @@
 # ADR 0003 - Leer PDF y recibir archivos arrastrados
 
-Estado: **aprobado el 2026-12-31**. El arrastre funciona en Electron 26; en Mac, falta confirmarlo con `OperatorRegistrar`.
+Estado: **aprobado el 2026-12-31**. El arrastre funciona en Electron 26 y en Mac, donde necesita `OperatorRegistrar`.
 
 ## Contexto
 

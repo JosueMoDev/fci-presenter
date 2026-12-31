@@ -66,6 +66,7 @@ El escritorio es el uso principal y define el diseño. No se sacrifica la experi
 | Selección de archivos | file_selector | 1.1.0 | Cubre todas las plataformas |
 | Lectura de PDF | pdfrx | 3.9.2 | Dibuja cada página con PDFium, sin internet (ADR 0003) |
 | Archivos arrastrados | desktop_drop | 0.8.4 | Última versión compatible con file_selector 1.1.0 (ADR 0003) |
+| Video | video_player | 2.14.1 | Reproduce con el sistema en Mac y con el navegador en Electron (ADR 0004) |
 | Análisis estático | very_good_analysis | 11.0.0 | Reglas estrictas ya definidas |
 | Tests sin Flutter | test | 1.34.0 | Para `core` e `infrastructure` |
 | Dobles de prueba | mocktail | 1.0.5 | Sin generación de código |

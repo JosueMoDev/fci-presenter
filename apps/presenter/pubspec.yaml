@@ -21,6 +21,7 @@ dependencies:
     path: ../../packages/infrastructure
   material_ui: 1.14.0
   pdfrx: 3.9.2
+  video_player: 2.14.1
 
 dev_dependencies:
   flutter_test:

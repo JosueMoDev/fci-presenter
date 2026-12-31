@@ -18,6 +18,8 @@ Tarjetas de pantalla (spec 027):
 - Van de 2 a 4 por fila, según el ancho. Si no alcanza el alto, se desplazan solo las tarjetas; los controles quedan siempre a la vista.
 - Apagada, su vista previa se oscurece. Sin pantallas conectadas, un recuadro explica cómo conectar una.
 
+Con un video en vivo, entre las tarjetas y los controles aparece el reproductor: el video, sus botones, el tiempo que lleva y el que falta. Sigue a la vista en todas las pestañas (spec 034).
+
 Contenido de cada pestaña:
 
 - **Música y Anuncios:** la lista con su buscador (`⌘K`). Al abrir un elemento, sus líneas numeradas ocupan el lugar de la lista.

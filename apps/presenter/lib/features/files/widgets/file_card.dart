@@ -8,6 +8,7 @@ import 'package:presenter/features/files/content_count_label.dart';
 import 'package:presenter/features/files/widgets/picture_thumbnail.dart';
 import 'package:presenter/features/service_plan/widgets/live_frame.dart';
 import 'package:presenter/features/service_plan/widgets/project_to_button.dart';
+import 'package:presenter/features/video/widgets/video_stand_in.dart';
 
 class FileCard extends StatelessWidget {
   const new({
@@ -18,6 +19,8 @@ class FileCard extends StatelessWidget {
     required this.onRemove,
     super.key,
   });
+
+  static const double _videoAspectRatio = 16 / 9;
 
   final ProjectableContent content;
   final bool isLive;
@@ -33,12 +36,12 @@ class FileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (content.fragments.firstOrNull?.picture case final picture?)
+        if (_preview() case final preview?)
           ClipRRect(
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(Spacing.controlRadius),
             ),
-            child: PictureThumbnail(picture: picture),
+            child: preview,
           ),
         Padding(
           padding: const EdgeInsets.all(12),
@@ -52,15 +55,26 @@ class FileCard extends StatelessWidget {
     ),
   );
 
+  Widget? _preview() => switch (content.fragments.firstOrNull) {
+    Fragment(:final picture?) => PictureThumbnail(picture: picture),
+    Fragment(video: _?) => const AspectRatio(
+      aspectRatio: _videoAspectRatio,
+      child: VideoStandIn(),
+    ),
+    _ => null,
+  };
+
+  LineIcons get _icon => ServiceFile.isVideo(content)
+      ? LineIcons.film
+      : ServiceFile.isPdf(content)
+      ? LineIcons.document
+      : LineIcons.image;
+
   Widget _title(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: Spacing.small,
     children: [
-      LineIcon(
-        ServiceFile.isPdf(content) ? LineIcons.document : LineIcons.image,
-        size: 20,
-        color: context.palette.accent,
-      ),
+      LineIcon(_icon, size: 20, color: context.palette.accent),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

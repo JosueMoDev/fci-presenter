@@ -11,6 +11,7 @@ import 'package:presenter/features/projection/widgets/live_summary.dart';
 import 'package:presenter/features/projection/widgets/no_outputs.dart';
 import 'package:presenter/features/projection/widgets/output_grid.dart';
 import 'package:presenter/features/projection/widgets/projection_controls.dart';
+import 'package:presenter/features/video/widgets/video_player_bar.dart';
 
 class LivePanel extends ConsumerWidget {
   const new({super.key});
@@ -53,6 +54,7 @@ class LivePanel extends ConsumerWidget {
             ),
             child: LiveSummary(),
           ),
+          const VideoPlayerBar(),
           const Divider(),
           const Padding(
             padding: EdgeInsets.all(Spacing.medium),

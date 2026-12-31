@@ -12,6 +12,8 @@ String pickedFileUrl(String id) => _urlOf(_pickedFolder, id);
 Future<Uint8List?> readStoredImage(String name) =>
     fetchBytes(_urlOf(_imagesFolder, name));
 
+Uri storedFileAddress(String name) => Uri.parse(_urlOf(_imagesFolder, name));
+
 Future<void> loadSerifFont() async {
   final loader = FontLoader(_serifFamily);
   for (final file in _serifFiles) {

@@ -23,6 +23,7 @@ class OutputView extends StatelessWidget {
     this.imageShade = ImageShade.full,
     this.isAnimated = true,
     this.pictures,
+    this.video,
     super.key,
   });
 
@@ -34,6 +35,7 @@ class OutputView extends StatelessWidget {
   final ImageShade imageShade;
   final bool isAnimated;
   final PictureCache? pictures;
+  final Widget? video;
 
   @override
   Widget build(BuildContext context) =>
@@ -49,6 +51,8 @@ class OutputView extends StatelessWidget {
           style: background,
           image: image,
         ),
+        ProjectionMode.normal when state.liveFragment?.video != null =>
+          video ?? OutputBackground(style: background, image: image),
         ProjectionMode.normal when picture != null => OutputPicture(
           picture: picture,
         ),

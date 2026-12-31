@@ -10,6 +10,7 @@ Map<String, Object?> fragmentToJson(Fragment fragment) => {
   'layout': fragment.layout.name,
   if (fragment.picture case final picture?)
     'picture': {'file': picture.file, 'page': picture.page},
+  'video': ?fragment.video,
 };
 
 Fragment fragmentFromJson(Object? json) => switch (json) {
@@ -28,6 +29,10 @@ Fragment fragmentFromJson(Object? json) => switch (json) {
           FragmentLayout.values.asNameMap()[json['layout']] ??
           FragmentLayout.full,
       picture: _pictureFromJson(json['picture']),
+      video: switch (json['video']) {
+        final String file => file,
+        _ => null,
+      },
     ),
   _ => throw const FormatException('Invalid fragment'),
 };

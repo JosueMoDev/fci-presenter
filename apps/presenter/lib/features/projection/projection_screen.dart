@@ -14,6 +14,7 @@ import 'package:presenter/features/bible/bible_notifier.dart';
 import 'package:presenter/features/bible/widgets/book_picker.dart';
 import 'package:presenter/features/bible/widgets/verse_shortcuts.dart';
 import 'package:presenter/features/bible/widgets/version_shortcuts.dart';
+import 'package:presenter/features/files/file_import_notifier.dart';
 import 'package:presenter/features/help/keyboard_help.dart';
 import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/marking/mark_notifier.dart';
@@ -26,6 +27,8 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/service_step_notifier.dart';
 import 'package:presenter/features/songs/song_editor.dart';
 import 'package:presenter/features/themes/widgets/background_picker.dart';
+import 'package:presenter/features/video/video_notifier.dart';
+import 'package:presenter/features/video/widgets/unplayable_video_dialog.dart';
 import 'package:presenter/features/workspace/widgets/section_panel.dart';
 import 'package:presenter/features/workspace/widgets/section_shortcuts.dart';
 import 'package:presenter/features/workspace/widgets/section_tabs.dart';
@@ -44,6 +47,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   static const double _minWidthSideBySide =
       _panelBase + _contentBase + Spacing.medium;
   static const double _stackedPanelShare = 0.5;
+  static const double _stackedVideoShare = 0.65;
 
   final _searchFocus = FocusNode();
   final Map<LibrarySection, FocusNode> _tabFocus = {
@@ -61,10 +65,17 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(
-      servicePlanProvider.select((service) => service.hasFailed),
-      (_, hasFailed) => _warnAboutService(hasFailed: hasFailed),
-    );
+    ref
+      ..listen(
+        servicePlanProvider.select((service) => service.hasFailed),
+        (_, hasFailed) => _warnAboutService(hasFailed: hasFailed),
+      )
+      ..listen(
+        fileImportProvider.select((files) => files.unplayable.firstOrNull),
+        (_, video) {
+          if (video != null) unawaited(askAboutVideo(context, ref, video));
+        },
+      );
     return CallbackShortcuts(
       bindings: {
         for (final MapEntry(:key, value: action) in {
@@ -139,12 +150,17 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     spacing: Spacing.medium,
     children: [
       ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: height * _stackedPanelShare),
+        constraints: BoxConstraints(maxHeight: height * _stackedShare),
         child: const _Preview(),
       ),
       Expanded(child: _content()),
     ],
   );
+
+  double get _stackedShare =>
+      ref.watch(videoProvider.select((video) => video.clip != null))
+      ? _stackedVideoShare
+      : _stackedPanelShare;
 
   Widget _content() =>
       ReadingPosition(2, child: SectionPanel(searchFocus: _searchFocus));

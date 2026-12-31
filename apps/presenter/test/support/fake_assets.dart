@@ -11,6 +11,7 @@ import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/themes/image_decoder.dart';
 
 import 'fake_pictures.dart';
+import 'fake_videos.dart';
 
 class FakeAssets implements AssetStore {
   static const defaultFolder = '/Users/iglesia/dev/fci/assets';
@@ -30,6 +31,7 @@ class FakeAssets implements AssetStore {
   final calls = <String>[];
   final saved = <String, Uint8List>{};
   final codec = FakeCodec();
+  final videos = FakeVideos();
   bool failsToSave = false;
   AssetLocation? nextLocation;
   List<XFile> nextFiles = [];
@@ -48,6 +50,7 @@ class FakeAssets implements AssetStore {
     pickFilesProvider.overrideWithValue(() async => nextFiles),
     pdfReaderProvider.overrideWithValue(const FakePdfReader()),
     pictureCodecProvider.overrideWithValue(codec),
+    ...videos.overrides,
     decodeImageProvider.overrideWithValue(
       (bytes) async => damaged.contains(String.fromCharCodes(bytes))
           ? null
@@ -154,6 +157,19 @@ class FakeAssets implements AssetStore {
   }
 
   @override
+  Future<Uri?> locate(String name) async =>
+      saved.containsKey(name) || videos.converted.contains(name)
+      ? Uri.file('/no/$name')
+      : null;
+
+  @override
+  Future<bool> saveParts(String name, Stream<Uint8List> parts) async =>
+      await save(
+        name,
+        Uint8List.fromList([await for (final part in parts) ...part]),
+      );
+
+  @override
   Future<bool> delete(String name) async =>
       saved.remove(name) != null || current.remove(name);
 }
@@ -168,6 +184,14 @@ class _PickedFile extends XFile {
 
   @override
   final String name;
+
+  @override
+  Future<int> length() async => _bytes.length;
+
+  @override
+  Stream<Uint8List> openRead([int? start, int? end]) async* {
+    yield Uint8List.fromList(_bytes.sublist(start ?? 0, end));
+  }
 
   @override
   Future<Uint8List> readAsBytes() async => Uint8List.fromList(_bytes);

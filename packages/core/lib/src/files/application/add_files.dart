@@ -6,7 +6,9 @@ import 'package:core/src/files/domain/file_failure.dart';
 import 'package:core/src/files/domain/incoming_file.dart';
 import 'package:core/src/files/domain/service_file.dart';
 import 'package:core/src/files/domain/service_file_name.dart';
+import 'package:core/src/files/domain/video_signature.dart';
 import 'package:core/src/files/ports/pdf_reader.dart';
+import 'package:core/src/files/ports/video_converter.dart';
 import 'package:core/src/projection/domain/projectable_content.dart';
 import 'package:core/src/shared/new_id.dart';
 import 'package:core/src/shared/result.dart';
@@ -29,13 +31,41 @@ enum _FileType {
       signature.indexed.every((it) => bytes[it.$1] == it.$2);
 }
 
-typedef _Saved = ({_FileType type, String file, int pageCount});
+sealed class _Saved {
+  const new(this.file);
+
+  final String file;
+}
+
+class _SavedPdf extends _Saved {
+  const new(super.file, this.pageCount);
+
+  final int pageCount;
+}
+
+class _SavedImage extends _Saved {
+  const new(super.file);
+}
+
+class _SavedVideo extends _Saved {
+  const new(super.file);
+}
+
+class _SavedUnplayable extends _Saved {
+  const new(super.file, {required this.canConvert});
+
+  final bool canConvert;
+}
+
+typedef CanOpenVideo = Future<bool> Function(String file);
 
 class AddFiles {
   const new({
     required this._store,
     required this._reader,
     required this._canOpenImage,
+    this._canOpenVideo,
+    this._converter,
   });
 
   static final _digits = RegExp(r'\d+');
@@ -44,18 +74,19 @@ class AddFiles {
   final AssetStore _store;
   final PdfReader _reader;
   final Future<bool> Function(Uint8List bytes) _canOpenImage;
+  final CanOpenVideo? _canOpenVideo;
+  final VideoConverter? _converter;
 
   Future<AddedFiles> call(List<IncomingFile> files) async {
     final contents = <ProjectableContent>[];
     final images = <({String name, String file})>[];
     final rejected = <RejectedFile>[];
+    final unplayable = <UnplayableVideo>[];
     for (final incoming in files) {
       switch (await _save(incoming)) {
         case Failure(:final reason):
           rejected.add(RejectedFile(name: incoming.name, reason: reason));
-        case Success(
-          value: (type: _FileType.pdf, :final file, :final pageCount),
-        ):
+        case Success(value: _SavedPdf(:final file, :final pageCount)):
           contents.add(
             ServiceFile.pdf(
               id: newId(),
@@ -64,8 +95,20 @@ class AddFiles {
               pageCount: pageCount,
             ),
           );
-        case Success(:final value):
-          images.add((name: incoming.name, file: value.file));
+        case Success(value: _SavedImage(:final file)):
+          images.add((name: incoming.name, file: file));
+        case Success(value: _SavedVideo(:final file)):
+          contents.add(
+            ServiceFile.video(id: newId(), name: incoming.name, file: file),
+          );
+        case Success(value: _SavedUnplayable(:final file, :final canConvert)):
+          unplayable.add(
+            UnplayableVideo(
+              name: incoming.name,
+              file: file,
+              canConvert: canConvert,
+            ),
+          );
       }
     }
     if (images.isNotEmpty) {
@@ -74,18 +117,39 @@ class AddFiles {
       );
       contents.add(ServiceFile.images(id: newId(), images: images));
     }
-    return AddedFiles(contents: contents, rejected: rejected);
+    return AddedFiles(
+      contents: contents,
+      rejected: rejected,
+      unplayable: unplayable,
+    );
   }
 
   Future<Result<_Saved, FileFailure>> _save(IncomingFile incoming) async {
-    final Uint8List bytes;
     try {
-      bytes = await incoming.read();
+      final head = await _headOf(incoming);
+      final videoExtension = videoExtensionOf(head);
+      if (videoExtension != null) {
+        return await _saveVideo(incoming, videoExtension);
+      }
+      final type = _FileType.of(head);
+      if (type == null) return const Failure(FileFailure.unsupported);
+      return await _saveDocument(await incoming.read(), type);
     } on Object {
       return const Failure(FileFailure.unreadable);
     }
-    final type = _FileType.of(bytes);
-    if (type == null) return const Failure(FileFailure.unsupported);
+  }
+
+  Future<Uint8List> _headOf(IncomingFile incoming) async {
+    await for (final part in incoming.parts()) {
+      return part;
+    }
+    return Uint8List(0);
+  }
+
+  Future<Result<_Saved, FileFailure>> _saveDocument(
+    Uint8List bytes,
+    _FileType type,
+  ) async {
     final pages = type == _FileType.pdf
         ? await _countPages(bytes)
         : await _canOpenImage(bytes)
@@ -96,9 +160,53 @@ class AddFiles {
         return Failure(reason);
       case Success(value: final pageCount):
         final file = newServiceFileName(type.extension);
-        return await _saves(file, bytes)
-            ? Success((type: type, file: file, pageCount: pageCount))
-            : const Failure(FileFailure.notSaved);
+        if (!await _saves(file, bytes)) {
+          return const Failure(FileFailure.notSaved);
+        }
+        return Success(
+          type == _FileType.pdf
+              ? _SavedPdf(file, pageCount)
+              : _SavedImage(file),
+        );
+    }
+  }
+
+  Future<Result<_Saved, FileFailure>> _saveVideo(
+    IncomingFile incoming,
+    String extension,
+  ) async {
+    final file = newServiceFileName(extension);
+    if (!await _savesParts(file, incoming)) {
+      return const Failure(FileFailure.notSaved);
+    }
+    return Success(
+      await _canPlay(file)
+          ? _SavedVideo(file)
+          : _SavedUnplayable(file, canConvert: await _canConvert(file)),
+    );
+  }
+
+  Future<bool> _savesParts(String file, IncomingFile incoming) async {
+    try {
+      return await _store.saveParts(file, incoming.parts());
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> _canPlay(String file) async {
+    try {
+      return await _canOpenVideo?.call(file) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> _canConvert(String file) async {
+    try {
+      return await _converter?.canConvert(file) ?? false;
+    } on Object {
+      return false;
     }
   }
 

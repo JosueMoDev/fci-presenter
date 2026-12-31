@@ -3,7 +3,8 @@ const path = require('node:path');
 
 const extensions = ['.jpg', '.jpeg', '.png'];
 const finderFile = '.DS_Store';
-const serviceFile = /^servicio-[0-9a-z-]+\.(pdf|jpg|png)$/;
+const comparedPart = 1024 * 1024;
+const serviceFile = /^servicio-[0-9a-z-]+\.(pdf|jpg|png|mp4|mov)$/;
 
 const isImage = (name) =>
   !name.startsWith('.') &&
@@ -43,11 +44,22 @@ function realPathOf(folder) {
 }
 
 async function hasSameContent(one, other) {
-  const [first, second] = await Promise.all([
-    fs.promises.readFile(one),
-    fs.promises.readFile(other),
-  ]);
-  return first.equals(second);
+  const [first, second] = await Promise.all([fs.promises.open(one), fs.promises.open(other)]);
+  try {
+    const parts = [Buffer.alloc(comparedPart), Buffer.alloc(comparedPart)];
+    for (;;) {
+      const [read, readOther] = await Promise.all([
+        first.read(parts[0], 0, comparedPart),
+        second.read(parts[1], 0, comparedPart),
+      ]);
+      const size = read.bytesRead;
+      if (size !== readOther.bytesRead) return false;
+      if (size === 0) return true;
+      if (!parts[0].subarray(0, size).equals(parts[1].subarray(0, size))) return false;
+    }
+  } finally {
+    await Promise.all([first.close(), second.close()]);
+  }
 }
 
 async function copyWithoutReplacing(source, folder, onCreated) {

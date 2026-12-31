@@ -12,6 +12,7 @@ import 'package:presenter/features/files/content_count_label.dart';
 import 'package:presenter/features/files/widgets/picture_grid.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/fragment_list.dart';
+import 'package:presenter/features/video/widgets/video_summary.dart';
 
 class ContentPanel extends ConsumerWidget {
   const new({required this.content, super.key});
@@ -45,7 +46,9 @@ class ContentPanel extends ConsumerWidget {
         ),
         const Divider(),
         Expanded(
-          child: isFile
+          child: ServiceFile.isVideo(content)
+              ? VideoSummary(content: content)
+              : isFile
               ? PictureGrid(key: ValueKey(content.origin), content: content)
               : chapter == null
               ? SingleChildScrollView(

@@ -43,12 +43,28 @@ abstract final class ServiceFile {
     );
   }
 
+  static ProjectableContent video({
+    required String id,
+    required String name,
+    required String file,
+  }) => ProjectableContent(
+    origin: ContentOrigin(module: module, id: id),
+    title: name,
+    fragments: [Fragment(id: file, text: name, video: file)],
+  );
+
+  static bool isVideo(ProjectableContent content) =>
+      content.fragments.firstOrNull?.video != null;
+
   static bool isPdf(ProjectableContent content) =>
       content.fragments.firstOrNull?.picture?.page != null;
 
   static Set<String> namesIn(Iterable<ProjectableContent> contents) => {
     for (final content in contents)
-      for (final fragment in content.fragments) ?fragment.picture?.file,
+      for (final fragment in content.fragments) ...[
+        ?fragment.picture?.file,
+        ?fragment.video,
+      ],
   };
 
   static ProjectableContent moveImage(

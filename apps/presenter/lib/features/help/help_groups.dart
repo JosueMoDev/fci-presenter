@@ -9,6 +9,8 @@ const HelpGroup _general = (
   keys: [
     (keys: '↓ →', action: 'Proyecta la línea o el versículo siguiente'),
     (keys: '↑ ←', action: 'Proyecta el anterior'),
+    (keys: 'Espacio', action: 'Con un video en vivo, lo pausa o sigue'),
+    (keys: '← →', action: 'Con un video en vivo, 10 segundos atrás o adelante'),
     (keys: '1 2 3… Enter', action: 'Proyecta esa línea o ese versículo'),
     (keys: '⌥ ⌫', action: 'Quita o devuelve el texto y deja el fondo'),
     (keys: '⌘ ⌫', action: 'Limpia lo que está en vivo'),

@@ -7,6 +7,7 @@ import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
+import 'package:presenter/features/video/video_preview.dart';
 import 'package:presenter/output/output_view.dart';
 
 class OutputStage extends StatelessWidget {
@@ -52,6 +53,7 @@ class _Preview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => OutputView(
     isAnimated: !MediaQuery.disableAnimationsOf(context),
     state: watchOutput(ref, outputId),
+    video: watchVideo(ref),
     pictures: ref.watch(pictureCacheProvider),
     background: ref.watch(outputBackgroundProvider),
     image: ref.watch(backgroundImageProvider)?.image,

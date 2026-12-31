@@ -13,5 +13,6 @@ abstract class Fragment with _$Fragment {
     String? attribution,
     @Default(FragmentLayout.full) FragmentLayout layout,
     Picture? picture,
+    String? video,
   }) = _Fragment;
 }

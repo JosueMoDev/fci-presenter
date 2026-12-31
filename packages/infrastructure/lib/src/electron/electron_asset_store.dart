@@ -17,6 +17,7 @@ class ElectronAssetStore implements AssetStore {
   });
 
   static const int _partSize = 3 * 1024 * 1024;
+  static const _imagesPath = '__images';
 
   final ShellRequest _request;
   final LocationAccess _access;
@@ -75,6 +76,10 @@ class ElectronAssetStore implements AssetStore {
   Future<Uint8List?> read(String name) => _readImage(name);
 
   @override
+  Future<Uri?> locate(String name) async =>
+      Uri.base.resolve('/$_imagesPath/${Uri.encodeComponent(name)}');
+
+  @override
   Future<String?> add(String path) async =>
       switch (await _request('images.add', path.split('/').last)) {
         final String name => name,
@@ -82,17 +87,30 @@ class ElectronAssetStore implements AssetStore {
       };
 
   @override
-  Future<bool> save(String name, Uint8List bytes) async {
-    for (var start = 0; start < bytes.length; start += _partSize) {
-      final end = min(start + _partSize, bytes.length);
-      final isSaved = await _request('images.append', {
-        'name': name,
-        'data': base64Encode(Uint8List.sublistView(bytes, start, end)),
-        'isFirst': start == 0,
-      });
-      if (isSaved != true) return false;
+  Future<bool> save(String name, Uint8List bytes) =>
+      saveParts(name, Stream.value(bytes));
+
+  @override
+  Future<bool> saveParts(String name, Stream<Uint8List> parts) async {
+    var isFirst = true;
+    try {
+      await for (final part in parts) {
+        for (var start = 0; start < part.length; start += _partSize) {
+          final end = min(start + _partSize, part.length);
+          final isSaved = await _request('images.append', {
+            'name': name,
+            'data': base64Encode(Uint8List.sublistView(part, start, end)),
+            'isFirst': isFirst,
+          });
+          if (isSaved != true) return false;
+          isFirst = false;
+        }
+      }
+      return !isFirst;
+    } on Object {
+      if (!isFirst) await delete(name);
+      return false;
     }
-    return bytes.isNotEmpty;
   }
 
   @override

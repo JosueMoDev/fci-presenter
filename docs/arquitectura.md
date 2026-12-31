@@ -36,7 +36,8 @@ apps/presenter/lib/
     bible/
     service_plan/
     important_dates/
-    files/                 PDF y fotos del servicio: agregarlos, miniaturas y grupos
+    files/                 Archivos del servicio: agregarlos, miniaturas y grupos
+    video/                 El video en vivo, sus controles y la ventana para convertir
     startup/               Carga inicial y pantalla de la llama
     workspace/             Pestañas y contenido abierto en cada una
     assets/                Carpeta de imágenes y modal para elegirlas
@@ -109,6 +110,7 @@ Son los contratos entre el back y el exterior. `core` los define y nadie más lo
 | `LocationAccess` | Elegir una ubicación y recordar su permiso | Código nativo, en `display` |
 | `AssetStore` | Guardar, borrar y mover las imágenes para proyectar | Archivos, en `infrastructure` |
 | `PdfReader` | Abrir un PDF y dibujar sus páginas | `pdfrx`, en `bootstrap` |
+| `VideoConverter` | Convertir un video que no se puede abrir | `avconvert`, solo en Electron |
 | `BibleProvider` | Versiones, libros, capítulos y búsqueda | Archivos JSON locales |
 | `MediaStore` | Importar imágenes y entregar su copia ajustada | Sistema de archivos |
 | `SessionStore` | Guardar y recuperar lo que estaba en vivo | Drift |

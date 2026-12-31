@@ -16,7 +16,7 @@
 | `ProjectionTheme` | Letra, grosor, tamaño máximo, color, alineación y sombra. El fondo va en la sesión: el nombre de un color o el de una imagen, sin su ruta |
 
 - Los nombres de artistas, géneros y temas se guardan con cada canción, en una sola tabla.
-- Los archivos del servicio se copian en la carpeta de imágenes como `servicio-<id>.pdf`, `.jpg` o `.png`. No aparecen entre los fondos.
+- Los archivos del servicio se copian en la carpeta de imágenes como `servicio-<id>.pdf`, `.jpg`, `.png`, `.mp4` o `.mov`. No aparecen entre los fondos.
 - La base está en la carpeta de datos de la app de cada sistema, en `FCI Presenter/library.sqlite`.
 - Los libros se identifican con códigos USFM (`JHN`, `1CO`).
 - Identificadores UUID, para poder importar y exportar sin choques.

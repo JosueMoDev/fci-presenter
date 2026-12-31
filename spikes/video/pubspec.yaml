@@ -1,0 +1,21 @@
+name: video_spike
+description: Prototipo desechable de la spec 034.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+  multiview_desktop: 2.1.0
+  video_player: 2.14.1
+  web: 1.1.1
+
+dev_dependencies:
+  very_good_analysis: 11.0.0
+
+flutter:
+  uses-material-design: true

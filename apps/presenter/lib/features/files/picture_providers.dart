@@ -30,12 +30,15 @@ final Provider<PickImages> pickFilesProvider = Provider(
       () => openFiles(
         acceptedTypeGroups: const [
           XTypeGroup(
-            label: 'PDF e imágenes',
-            extensions: ['pdf', 'jpg', 'jpeg', 'png'],
+            label: 'PDF, imágenes y video',
+            extensions: ['pdf', 'jpg', 'jpeg', 'png', 'mp4', 'mov', 'm4v'],
             uniformTypeIdentifiers: [
               'com.adobe.pdf',
               'public.jpeg',
               'public.png',
+              'public.mpeg-4',
+              'com.apple.quicktime-movie',
+              'com.apple.m4v-video',
             ],
           ),
         ],

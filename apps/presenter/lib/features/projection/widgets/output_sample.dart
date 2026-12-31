@@ -8,6 +8,7 @@ import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/settings/widgets/theme_sample.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
+import 'package:presenter/features/video/video_preview.dart';
 import 'package:presenter/output/output_view.dart';
 
 class OutputSample extends ConsumerWidget {
@@ -36,6 +37,7 @@ class OutputSample extends ConsumerWidget {
               state: live.liveFragment == null
                   ? ThemeSample.verse
                   : live.copyWith(mode: ProjectionMode.normal),
+              video: watchVideo(ref),
               pictures: ref.watch(pictureCacheProvider),
               background: ref.watch(outputBackgroundProvider),
               image: ref.watch(backgroundImageProvider)?.image,

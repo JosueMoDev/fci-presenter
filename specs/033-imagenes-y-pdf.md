@@ -1,6 +1,6 @@
 # 033 - Proyectar imágenes y PDF
 
-Estado: **implementada**, aprobada el 2026-12-31. Falta la prueba en ventanas reales, en Mac y en la versión para High Sierra (CA-05, CA-06, CA-08 y CA-11).
+Estado: **terminada**. Aprobada el 2026-12-31 y probada por el equipo en Mac el 2026-12-31. En la iMac con High Sierra (CA-11), y con un PDF pesado (CA-08), se revisa en el ensayo de la spec 030.
 
 Primera parte de «proyectar archivos». La segunda es el video, en la spec 034.
 
@@ -56,6 +56,6 @@ Termina cuando un PDF o unas fotos se proyectan durante el culto sin salir de la
 
 ## Decisiones técnicas
 
-- Cada página o imagen es un `Fragment`, así que el motor y sus teclas no cambian. Falta que un fragmento pueda llevar una imagen en vez de texto.
+- Cada página o imagen es un `Fragment`, así que el motor y sus teclas no cambian. Un fragmento puede llevar una imagen en vez de texto.
 - `pdfrx` lee los PDF y `desktop_drop` recibe los archivos arrastrados (ADR 0003).
-- Guardar los archivos del servicio requiere una migración de la base de datos.
+- Los archivos del servicio se guardan con la migración 6 de la base de datos.

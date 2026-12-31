@@ -24,7 +24,7 @@ extension ServiceStepText on ServiceStep {
     ServiceStep.announcements =>
       'Los que siempre van y los que son solo de este culto.',
     ServiceStep.files =>
-      'Presentaciones en PDF y fotos de este servicio. '
+      'PDF, fotos y videos de este servicio. '
           'Agregarlos no los proyecta.',
   };
 }

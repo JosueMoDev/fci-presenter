@@ -51,6 +51,8 @@ class ApartOutputsNotifier extends Notifier<Map<String, ApartOutput>> {
 
   void previous(String outputId) => _apply(outputId, const Previous());
 
+  void clear(String outputId) => _apply(outputId, const Clear());
+
   void release(String outputId) => state = {...state}..remove(outputId);
 
   void releaseAll() => state = const {};

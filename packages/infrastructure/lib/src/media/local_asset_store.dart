@@ -156,6 +156,12 @@ class LocalAssetStore implements AssetStore {
   }
 
   @override
+  Future<Uri?> locate(String name) async {
+    final file = _fileNamed(name);
+    return file == null || !file.existsSync() ? null : file.absolute.uri;
+  }
+
+  @override
   Future<String?> add(String path) async {
     final folder = _folder;
     if (folder == null || !_isImage(nameOf(path))) return null;
@@ -175,7 +181,11 @@ class LocalAssetStore implements AssetStore {
   }
 
   @override
-  Future<bool> save(String name, Uint8List bytes) async {
+  Future<bool> save(String name, Uint8List bytes) =>
+      saveParts(name, Stream.value(bytes));
+
+  @override
+  Future<bool> saveParts(String name, Stream<Uint8List> parts) async {
     final file = isServiceFileName(name) ? _fileNamed(name) : null;
     if (file == null) return false;
     try {
@@ -184,9 +194,15 @@ class LocalAssetStore implements AssetStore {
       return false;
     }
     try {
-      await file.writeAsBytes(bytes, flush: true);
+      final writer = file.openWrite();
+      try {
+        await writer.addStream(parts);
+        await writer.flush();
+      } finally {
+        await writer.close();
+      }
       return true;
-    } on FileSystemException {
+    } on Object {
       await _discard([file.path], const []);
       return false;
     }

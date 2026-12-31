@@ -98,12 +98,14 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 
 ### Archivos
 
-- En el paso Archivos se arrastran un PDF o fotos a cualquier parte de la ventana, o se eligen con «Agregar archivo». Agregarlos no los proyecta (spec 033).
+- En el paso Archivos se arrastran un PDF, fotos o videos a cualquier parte de la ventana, o se eligen con «Agregar archivo». Agregarlos no los proyecta (spec 033).
 - Las fotos agregadas juntas forman un grupo, ordenado por nombre. Se pueden mover y quitar, menos la que está en vivo.
 - Reproducir pone en vivo la primera página y abre el archivo. Después se avanza como en una canción.
 - La página se ve completa, sobre negro, sin texto ni degradado.
 - La app guarda su propia copia. La borra cuando ningún servicio la usa, tampoco el último finalizado.
-- Solo PDF, JPG y PNG. PowerPoint y Keynote se exportan antes a PDF.
+- Un video se controla desde el panel: pausa, adelantar, atrasar, ir a un punto y volumen. Suena una sola vez y al terminar queda solo el fondo. Solo hay uno en vivo a la vez (spec 034).
+- Un video que no se puede abrir no se agrega. En la versión para High Sierra se puede convertir, si no está dañado.
+- Solo PDF, JPG, PNG, MP4 y MOV. PowerPoint y Keynote se exportan antes a PDF.
 
 ## Fechas importantes
 

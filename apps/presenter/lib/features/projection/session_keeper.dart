@@ -51,7 +51,9 @@ Future<void> _restore(ProviderContainer container, SessionStore store) async {
   try {
     final session = await store.load();
     if (session == null) return;
-    container.read(projectionProvider.notifier).restore(session.projection);
+    if (session.projection.liveFragment?.video == null) {
+      container.read(projectionProvider.notifier).restore(session.projection);
+    }
     if (session.background.startsWith(_imagePrefix)) {
       container
           .read(backgroundImageProvider.notifier)

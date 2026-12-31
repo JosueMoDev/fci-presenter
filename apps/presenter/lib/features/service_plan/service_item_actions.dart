@@ -13,6 +13,7 @@ import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/video/video_notifier.dart';
 
 Future<void> projectItem(
   BuildContext context,
@@ -32,7 +33,10 @@ Future<void> projectItem(
 
 Future<void> playItem(BuildContext context, ProjectableContent content) async {
   await projectItem(context, content);
-  if (content.origin.module != ServiceFile.module || !context.mounted) return;
+  final opens =
+      content.origin.module == ServiceFile.module &&
+      !ServiceFile.isVideo(content);
+  if (!opens || !context.mounted) return;
   await openItem(context, content);
 }
 
@@ -75,6 +79,17 @@ Future<void> _loadAndProject(
       return _show(messenger, 'No se encuentra ${content.title}.');
     }
     if (stateOf(container) == before) projectFirst(content);
+    return;
+  }
+  if (content.fragments.firstOrNull?.video case final file?) {
+    final videos = container.read(videoProvider.notifier);
+    if (!await videos.prepare(file)) {
+      return _show(messenger, 'No se puede abrir ${content.title}.');
+    }
+    if (stateOf(container) != before) return videos.forget();
+    final wasLive = container.read(videoProvider).file == file;
+    projectFirst(content);
+    if (wasLive) videos.restart();
     return;
   }
   final passage = passageOf(content.origin);

@@ -9,6 +9,7 @@ import 'package:presenter/bootstrap/asset_bible_files.dart';
 import 'package:presenter/bootstrap/library_path.dart';
 import 'package:presenter/bootstrap/live_output.dart';
 import 'package:presenter/bootstrap/pdfrx_reader.dart';
+import 'package:presenter/bootstrap/player_clip.dart';
 import 'package:presenter/bootstrap/presenter_app.dart';
 import 'package:presenter/features/announcements/announcement_providers.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
@@ -23,6 +24,7 @@ import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/startup/startup_screen.dart';
+import 'package:presenter/features/video/video_notifier.dart';
 
 const _settingsTimeout = Duration(seconds: 1);
 
@@ -49,6 +51,7 @@ ProviderContainer createPresenterContainer({LibraryStorage? storage}) {
         LocalAssetStore(const NativeLocationAccess()),
       ),
       pdfReaderProvider.overrideWithValue(const PdfrxReader()),
+      openVideoProvider.overrideWithValue(PlayerClip.open),
       sessionStoreProvider.overrideWithValue(library.session),
       displayGatewayProvider.overrideWith((ref) {
         final gateway = WindowDisplayGateway(
@@ -69,7 +72,9 @@ Future<void> runPresenter(ProviderContainer container) async {
       .read(settingsProvider.notifier)
       .ready
       .timeout(_settingsTimeout, onTimeout: () {});
-  container.read(assetFolderProvider);
+  container
+    ..read(assetFolderProvider)
+    ..listen(videoProvider, (_, _) {});
   final closeGuard = CloseGuard(container);
   runOperatorApp(
     title: PresenterApp.title,

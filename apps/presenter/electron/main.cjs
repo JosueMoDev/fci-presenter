@@ -17,6 +17,7 @@ const { describeDisplays, placeOutput } = require('./displays.cjs');
 const { createFileServer } = require('./files.cjs');
 const { ImageFolder } = require('./image_folder.cjs');
 const { OutputWindows } = require('./output_windows.cjs');
+const { VideoConverter } = require('./video_converter.cjs');
 
 const closeAnswerTime = 5000;
 const development = app.isPackaged ? {} : process.env;
@@ -26,6 +27,8 @@ const dataFolder =
 const home = development.FCI_HOME ?? os.homedir();
 
 app.setPath('userData', path.join(dataFolder, 'electron'));
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport');
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -35,6 +38,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 const imageFolder = new ImageFolder();
+const videoConverter = new VideoConverter((name) => imageFolder.fileNamed(name));
 const pickedFiles = new Map();
 let database = null;
 let operatorWindow = null;
@@ -121,8 +125,8 @@ async function pickFiles(filter) {
 
 const imageFilter = { name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png'] };
 const serviceFilter = {
-  name: 'PDF e imágenes',
-  extensions: ['pdf', ...imageFilter.extensions],
+  name: 'PDF, imágenes y video',
+  extensions: ['pdf', ...imageFilter.extensions, 'mp4', 'mov', 'm4v'],
 };
 
 const requests = {
@@ -152,6 +156,9 @@ const requests = {
   'images.append': (part) => imageFolder.append(part),
   'images.pick': () => pickFiles(imageFilter),
   'files.pick': () => pickFiles(serviceFilter),
+  'videos.canConvert': (name) => videoConverter.canConvert(name),
+  'videos.convert': (names) => videoConverter.convert(names),
+  'videos.cancel': () => videoConverter.cancel(),
   'window.appearance': (appearance) => {
     nativeTheme.themeSource = appearance;
   },
@@ -275,7 +282,10 @@ function start() {
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => operatorWindow?.show());
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => database?.close());
+  app.on('will-quit', () => {
+    videoConverter.stop();
+    database?.close();
+  });
   app.whenReady().then(start).catch((error) => {
     dialog.showErrorBox('FCI Presenter no pudo abrir', String(error.message));
     app.exit(1);

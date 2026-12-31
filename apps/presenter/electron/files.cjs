@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { respondWithVideo } = require('./video_ranges.cjs');
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -14,6 +15,8 @@ const types = {
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
 };
+
+const videos = ['.mp4', '.mov'];
 
 const fontFolders = ['/Library/Fonts', '/System/Library/Fonts/Supplemental'];
 const systemFonts = ['Georgia.ttf', 'Georgia Bold.ttf'];
@@ -46,7 +49,10 @@ function createFileServer({ webRoot, imageFolder, pickedFiles }) {
     if (area === '__fonts') return respondWithFont(name);
     if (area === '__images' || area === '__picked') {
       const file = area === '__images' ? imageFolder.fileNamed(name) : pickedFiles.get(name);
-      return file ? respondWith(file) : new Response(null, { status: 404 });
+      if (!file) return new Response(null, { status: 404 });
+      return area === '__images' && videos.includes(path.extname(file))
+        ? respondWithVideo(file, request.headers.get('range'))
+        : respondWith(file);
     }
     const file = path.join(webRoot, requested === '/' ? 'index.html' : requested);
     return file.startsWith(webRoot + path.sep)

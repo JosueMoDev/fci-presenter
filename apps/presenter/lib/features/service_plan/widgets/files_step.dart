@@ -43,6 +43,8 @@ class FilesStep extends ConsumerWidget {
           children: [
             _dropBox(context, ref, isOver: isOver, isBusy: files.isBusy),
             if (files.isBusy) const LinearProgressIndicator(),
+            if (files.converting.firstOrNull case final video?)
+              _converting(ref, video),
             if (files.rejected.isNotEmpty) _rejected(ref, files.rejected),
             _cards(context, ref),
           ],
@@ -72,7 +74,7 @@ class FilesStep extends ConsumerWidget {
             Text(
               isOver
                   ? 'Suelta aquí los archivos'
-                  : 'Arrastra aquí un PDF o tus fotos',
+                  : 'Arrastra aquí un PDF, fotos o videos',
             ),
             FilledButton.icon(
               key: const ValueKey('add-files'),
@@ -85,6 +87,27 @@ class FilesStep extends ConsumerWidget {
         ),
       ),
     ),
+  );
+
+  Widget _converting(WidgetRef ref, UnplayableVideo video) => Row(
+    spacing: Spacing.medium,
+    children: [
+      const SizedBox.square(
+        dimension: 18,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      Expanded(
+        child: Semantics(
+          liveRegion: true,
+          child: Text('Convirtiendo ${video.name}…'),
+        ),
+      ),
+      OutlinedButton(
+        onPressed: () =>
+            unawaited(ref.read(fileImportProvider.notifier).cancelConversion()),
+        child: const Text('Cancelar'),
+      ),
+    ],
   );
 
   Widget _rejected(WidgetRef ref, List<RejectedFile> rejected) => Row(

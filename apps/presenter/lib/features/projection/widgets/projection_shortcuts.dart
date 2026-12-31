@@ -6,6 +6,8 @@ import 'package:presenter/design_system/keyboard_state.dart';
 import 'package:presenter/features/bible/ready_verse_provider.dart';
 import 'package:presenter/features/projection/line_number_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/video/video_notifier.dart';
+import 'package:presenter/features/video/widgets/video_player_bar.dart';
 
 class ProjectionShortcuts extends ConsumerWidget {
   const new({required this.child, super.key});
@@ -60,7 +62,18 @@ class ProjectionShortcuts extends ConsumerWidget {
     if (KeyboardState.hasOnlyShift && _arrows.contains(event.logicalKey)) {
       return null;
     }
+    final video = ref.read(videoProvider.notifier);
+    final hasVideo = ref.read(videoProvider).clip != null;
+    final isVideoGeneral =
+        hasVideo && ref.read(projectionProvider).liveFragment?.video != null;
     return switch (event.logicalKey) {
+      LogicalKeyboardKey.space
+          when hasVideo && !KeyboardState.isButtonFocused =>
+        video.toggle,
+      LogicalKeyboardKey.arrowRight when isVideoGeneral && !isVerseReady =>
+        discardingNumber(() => video.seekBy(videoStep)),
+      LogicalKeyboardKey.arrowLeft when isVideoGeneral && !isVerseReady =>
+        discardingNumber(() => video.seekBy(-videoStep)),
       LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowRight
           when !isVerseReady =>
         discardingNumber(projection.next),

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:presenter/bootstrap/electron/bundle_files.dart';
 import 'package:presenter/bootstrap/electron/electron_output.dart';
 import 'package:presenter/bootstrap/pdfrx_reader.dart';
+import 'package:presenter/bootstrap/player_clip.dart';
 import 'package:presenter/output/picture_cache.dart';
 import 'package:presenter/output/picture_loader.dart';
 
@@ -27,6 +28,7 @@ Future<void> runElectronOutput(Shell shell) async {
         shell: shell,
         loadImage: readStoredImage,
         pictures: pictures,
+        openVideo: (file) => PlayerClip.open(storedFileAddress(file)),
       ),
     ),
   );

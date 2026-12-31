@@ -6,8 +6,11 @@ import 'package:display/electron.dart';
 import 'package:flutter/widgets.dart';
 import 'package:presenter/bootstrap/electron/output_content.dart';
 import 'package:presenter/features/themes/image_decoder.dart';
+import 'package:presenter/output/output_video.dart';
 import 'package:presenter/output/output_view.dart';
 import 'package:presenter/output/picture_cache.dart';
+import 'package:presenter/output/video_clip.dart';
+import 'package:presenter/output/video_follower.dart';
 
 typedef LoadOutputImage = Future<Uint8List?> Function(String name);
 
@@ -17,6 +20,7 @@ class ElectronOutput extends StatefulWidget {
     required this.loadImage,
     this.decodeImage = decodeForOutputs,
     this.pictures,
+    this.openVideo = _openNothing,
     super.key,
   });
 
@@ -24,6 +28,9 @@ class ElectronOutput extends StatefulWidget {
   final LoadOutputImage loadImage;
   final DecodeImage decodeImage;
   final PictureCache? pictures;
+  final Future<VideoClip?> Function(String file) openVideo;
+
+  static Future<VideoClip?> _openNothing(String file) async => null;
 
   @override
   State<ElectronOutput> createState() => _ElectronOutputState();
@@ -31,6 +38,7 @@ class ElectronOutput extends StatefulWidget {
 
 class _ElectronOutputState extends State<ElectronOutput> {
   late final StreamSubscription<ShellMessage> _messages;
+  late final _video = VideoFollower(open: widget.openVideo);
   OutputContent? _content;
   String? _imageName;
   String? _requestedImage;
@@ -49,6 +57,7 @@ class _ElectronOutputState extends State<ElectronOutput> {
   @override
   void dispose() {
     unawaited(_messages.cancel());
+    _video.dispose();
     _image?.dispose();
     super.dispose();
   }
@@ -56,6 +65,7 @@ class _ElectronOutputState extends State<ElectronOutput> {
   void _receive(Object? json) {
     final content = OutputContent.fromJson(json);
     setState(() => _content = content);
+    unawaited(_video.follow(content.video));
     unawaited(_changeImage(content.imageName));
   }
 
@@ -95,14 +105,18 @@ class _ElectronOutputState extends State<ElectronOutput> {
   @override
   Widget build(BuildContext context) => switch (_content) {
     null => const ColoredBox(color: Color(0xFF000000)),
-    final content => OutputView(
-      state: content.projection,
-      pictures: widget.pictures,
-      background: content.background,
-      image: _image,
-      theme: content.theme,
-      textSize: content.textSize,
-      imageShade: content.imageShade,
+    final content => ValueListenableBuilder(
+      valueListenable: _video.clip,
+      builder: (_, clip, _) => OutputView(
+        state: content.projection,
+        video: clip == null ? null : OutputVideo(clip: clip),
+        pictures: widget.pictures,
+        background: content.background,
+        image: _image,
+        theme: content.theme,
+        textSize: content.textSize,
+        imageShade: content.imageShade,
+      ),
     ),
   };
 }
