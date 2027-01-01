@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/bootstrap/run_presenter.dart';
 
-void main() {
-  runApp(const ProviderScope(child: SizedBox.shrink()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await runPresenter(createPresenterContainer());
 }

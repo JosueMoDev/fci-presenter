@@ -16,8 +16,9 @@ Leer el que corresponda antes de empezar la tarea. No hace falta leerlos todos.
 | `docs/arquitectura.md` | Crear o mover código, casos de uso, puertos o tests |
 | `docs/proyeccion.md` | Tocar el motor, las salidas, los fondos o el rendimiento |
 | `docs/datos.md` | Tocar tablas, migraciones o búsqueda |
-| `docs/biblia.md` | Tocar YouVersion, versiones o descargas |
+| `docs/biblia.md` | Tocar la Biblia, sus versiones o sus archivos |
 | `docs/interfaz.md` | Crear o cambiar pantallas |
+| `docs/accesibilidad.md` | Agregar o cambiar teclas y comandos, o crear controles |
 
 Cada regla vive en un solo documento. Si cambia una decisión, se actualiza ahí.
 
@@ -33,7 +34,7 @@ Cuando dos entren en conflicto, gana el de arriba.
 
 ## Alcance
 
-Proyección, cancionero, anuncios, Biblia, fondos, orden del culto y fechas importantes. Lo que no esté en `docs/producto.md` no se implementa sin una spec aprobada.
+Proyección, cancionero, anuncios, Biblia, fondos, orden del culto, temporizador y cronómetro, y fechas importantes. Lo que no esté en `docs/producto.md` no se implementa sin una spec aprobada.
 
 ## Tecnología
 
@@ -41,7 +42,8 @@ Una sola base de código para todas las plataformas, en este orden:
 
 | Etapa | Plataformas | Compromiso |
 |---|---|---|
-| MVP | macOS en Intel y en Apple Silicon | Funciona igual en ambas. Un cambio no está terminado si no se probó en las dos |
+| MVP | macOS en Intel y en Apple Silicon | Funciona igual en ambas. Cada spec se prueba en Apple Silicon; antes de entregar el MVP se prueba todo en Intel, con el mismo ejecutable release copiado a esa Mac, sin instalar Flutter ni Xcode |
+| High Sierra | macOS 10.13 en Intel | La misma app, compilada para web dentro de Electron (spec 030, ADR 0002) |
 | Siguiente | Windows y Linux | El código no usa nada exclusivo de macOS fuera de `packages/display` |
 | Después | Android e iOS | `core` e `infrastructure` se reutilizan; se adapta la interfaz |
 
@@ -58,9 +60,13 @@ El escritorio es el uso principal y define el diseño. No se sacrifica la experi
 | Modelos inmutables | freezed, con freezed_annotation 3.1.0 | 4.0.3 | Igualdad por valor y tipos sellados |
 | Generación de código | build_runner | 2.17.2 | Ejecuta los generadores de freezed y drift |
 | Generador de drift | drift_dev | 2.35.3 | Genera las consultas tipadas |
-| HTTP | dio | 5.11.1 | Cancelación, tiempos límite e interceptores |
 | Ventanas de salida | multiview_desktop | 2.1.0 | Todas las ventanas comparten un motor y un estado |
+| Versión para High Sierra | Electron | 26.6.10 | Última serie que admite macOS 10.13 |
+| SQLite para High Sierra | better-sqlite3 | 11.10.0 | Compilado para Electron 26 en Intel |
 | Selección de archivos | file_selector | 1.1.0 | Cubre todas las plataformas |
+| Lectura de PDF | pdfrx | 3.9.2 | Dibuja cada página con PDFium, sin internet (ADR 0003) |
+| Archivos arrastrados | desktop_drop | 0.8.4 | Última versión compatible con file_selector 1.1.0 (ADR 0003) |
+| Video | video_player | 2.14.1 | Reproduce con el sistema en Mac y con el navegador en Electron (ADR 0004) |
 | Análisis estático | very_good_analysis | 11.0.0 | Reglas estrictas ya definidas |
 | Tests sin Flutter | test | 1.34.0 | Para `core` e `infrastructure` |
 | Dobles de prueba | mocktail | 1.0.5 | Sin generación de código |
@@ -78,21 +84,21 @@ Es una sola app, sin servidor. El front es `apps/presenter`; el back son los paq
 
 | Paquete | Puede importar | No puede importar |
 |---|---|---|
-| `core` | Dart y freezed | Flutter, Drift, dio, plugins |
-| `infrastructure` | `core`, drift, dio | `display`, `presenter` |
+| `core` | Dart y freezed | Flutter, Drift, plugins |
+| `infrastructure` | `core`, drift | `display`, `presenter` |
 | `display` | `core`, Flutter, plugin de ventanas | `infrastructure`, `presenter` |
-| `presenter` | `core`; los demás solo en `bootstrap/` | Drift, dio o el plugin de ventanas, directamente |
+| `presenter` | `core`; los demás solo en `bootstrap/` | Drift o el plugin de ventanas, directamente |
 
 Son paquetes separados para que una dependencia indebida no compile, en lugar de depender de la disciplina.
 
 ## Ciclo por feature
 
-1. **Spec** en `specs/NNN-nombre.md`: problema, comportamiento, criterios numerados y fuera de alcance.
+1. **Spec** en `specs/NNN-nombre.md`: problema, comportamiento, criterios numerados, límite y fuera de alcance. El límite dice dónde termina la feature.
 2. **Aprobación** humana de la spec.
 3. **Tests que fallan**, con el id del criterio en el nombre: `CA-03 ...`.
 4. **Revisión** humana de los tests.
 5. **Implementación** mínima, desde `core` hacia afuera.
-6. **Verificación:** formato, análisis sin advertencias y todos los tests en verde.
+6. **Verificación:** formato, análisis sin advertencias y en verde los tests relacionados con lo que toca la spec. Si alguno falla, se corrige y se corren todos. Antes de crear un instalador se corren todos, y solo se crea si pasan.
 7. **Revisión** humana y autorización del commit.
 
 ## Límites del agente

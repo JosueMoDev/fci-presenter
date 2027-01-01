@@ -1,0 +1,1 @@
+enum CommandOrigin { operator }

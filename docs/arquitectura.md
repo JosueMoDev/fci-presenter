@@ -19,7 +19,7 @@ BACK    packages/core
           +------------+-------------+
           |                          |
 packages/infrastructure       packages/display
-SQLite, YouVersion,           Ventanas y pantallas
+SQLite, Biblias locales,      Ventanas y pantallas
 archivos                      del sistema
 ```
 
@@ -36,11 +36,18 @@ apps/presenter/lib/
     bible/
     service_plan/
     important_dates/
-    themes/
+    files/                 Archivos del servicio: agregarlos, miniaturas y grupos
+    video/                 El video en vivo, sus controles y la ventana para convertir
+    startup/               Carga inicial y pantalla de la llama
+    workspace/             Pestañas y contenido abierto en cada una
+    assets/                Carpeta de imágenes y modal para elegirlas
+    settings/              Versión por defecto y tema de proyección
+    themes/                Fondo de proyección
       <feature>_screen.dart
       <feature>_notifier.dart
       widgets/
   output/                  Lo que se dibuja en las pantallas de salida
+apps/presenter/electron/   Ventanas, archivos y SQLite de la versión para High Sierra
 
 packages/core/lib/src/
   projection/
@@ -48,8 +55,10 @@ packages/core/lib/src/
   announcements/
   bible/
   service_plan/
+  files/
   important_dates/
-  themes/
+  assets/
+  settings/
     domain/                Entidades, valores y reglas
     application/           Casos de uso
     ports/                 Interfaces
@@ -59,7 +68,6 @@ packages/infrastructure/lib/src/
   database/                Tablas, DAOs, migraciones, índices FTS5
   repositories/            Implementaciones de los puertos de datos
   bible_providers/
-    youversion/
     local/
   media/                   Importación y ajuste de imágenes
 
@@ -76,7 +84,7 @@ Flujo en una sola dirección:
 `Widget → Notifier → Caso de uso → Puerto`, y el estado regresa como un objeto inmutable.
 
 - Un widget dibuja y emite intenciones. No contiene reglas de negocio.
-- Un notifier coordina la pantalla. No conoce SQL, HTTP ni ventanas.
+- Un notifier coordina la pantalla. No conoce SQL, archivos ni ventanas.
 - El estado de una pantalla es un tipo sellado: cargando, listo, vacío o error.
 - Colores, espacios y tipografías salen de `design_system`, nunca escritos a mano.
 - Los tamaños se deciden por el espacio disponible, no por el tipo de dispositivo.
@@ -98,11 +106,14 @@ Son los contratos entre el back y el exterior. `core` los define y nadie más lo
 | `AnnouncementRepository` | Guardar y listar anuncios | Drift |
 | `ServicePlanRepository` | Guardar y listar órdenes de culto | Drift |
 | `ImportantDateRepository` | Guardar fechas y obtener las próximas | Drift |
-| `ThemeRepository` | Guardar temas y fondos | Drift |
-| `BibleProvider` | Versiones, capítulos y búsqueda | YouVersion y local |
+| `SettingsStore` | Guardar los ajustes: versión por defecto, tema y carpeta | Drift |
+| `LocationAccess` | Elegir una ubicación y recordar su permiso | Código nativo, en `display` |
+| `AssetStore` | Guardar, borrar y mover las imágenes para proyectar | Archivos, en `infrastructure` |
+| `PdfReader` | Abrir un PDF y dibujar sus páginas | `pdfrx`, en `bootstrap` |
+| `VideoConverter` | Convertir un video que no se puede abrir | `avconvert`, solo en Electron |
+| `BibleProvider` | Versiones, libros, capítulos y búsqueda | Archivos JSON locales |
 | `MediaStore` | Importar imágenes y entregar su copia ajustada | Sistema de archivos |
 | `SessionStore` | Guardar y recuperar lo que estaba en vivo | Drift |
-| `SecretStore` | Leer la App Key | Almacenamiento seguro del sistema |
 | `DisplayGateway` | Listar pantallas, abrir y cerrar salidas, avisar cambios | Plugin de ventanas |
 
 `bootstrap/` es el único lugar donde se elige qué implementación usa cada puerto. Los tests los sustituyen ahí mismo.
@@ -125,8 +136,22 @@ Toda acción nueva sigue este mismo recorrido.
 | Capa | Tipo | Qué se comprueba |
 |---|---|---|
 | `core` | Unitarios | Reglas, casos de uso y motor de proyección |
-| `infrastructure` | Integración con SQLite en memoria y HTTP simulado | Consultas, migraciones, proveedores |
+| `infrastructure` | Integración con SQLite en memoria y archivos de Biblia | Consultas, migraciones, proveedores |
 | `presenter` | Widgets y capturas de referencia | Estados, teclado y tamaños de pantalla |
 | App completa | `integration_test` | Buscar, abrir y proyectar un fragmento |
+
+`tool/check.sh` ejecuta formato, análisis, tests y cobertura de los cuatro paquetes. Se usa antes de cada commit.
+
+`tool/check_outputs.sh` abre la app y comprueba las salidas en las pantallas externas conectadas. Desconectar el cable y revisar cómo se ve se hace a mano.
+
+`tool/make_buzzer.cjs` genera el sonido de la chicharra, `apps/presenter/assets/sounds/buzzer.wav`.
+
+`tool/build_high_sierra.sh` prueba la parte de Electron y crea el instalador para macOS 10.13 (ADR 0002). `tool/check_high_sierra.sh` abre esa versión, con datos temporales, y comprueba la base y una salida.
+
+`tool/add_sample_songs.sh` guarda nueve canciones de prueba en la biblioteca, con letras inventadas, y abre la app. Las que ya están no se repiten ni se cambian.
+
+`tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y las once animaciones, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.
+
+`tool/check_app.sh` abre la app y la recorre sola, despacio, con clics reales: las cuatro pestañas, los seis pasos, fondos, animaciones y temporizador. Repite tres ciclos, o los que se pidan (`tool/check_app.sh 5`), y revisa errores y memoria. Usa datos en memoria. El mismo recorrido, `AppTour`, corre en los tests.
 
 Las salidas se prueban como mínimo en 1024×768, 1280×720, 1920×1080, 2560×1080 y 3840×2160.

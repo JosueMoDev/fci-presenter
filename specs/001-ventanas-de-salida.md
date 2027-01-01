@@ -81,11 +81,23 @@ Mediciones automáticas en la Mac con M1, sin pantalla externa, en modo release,
 | CA-04 | 100 de 100 cambios en menos de 100 ms. Mediana 15,9 ms, máximo 18,2 ms. Se mide hasta que la app termina de dibujar; no incluye el retraso del monitor o proyector |
 | CA-09 | 132, 138, 138, 136, 140 y 137 MB, medidos cada 10 ciclos |
 
-Falta toda la lista de pasos con pantalla externa, en la M1 y en la Intel.
+En la Mac con M1 y un monitor externo PA278QV de 2560×1440, en modo release, el 2026-12-29:
+
+| Criterio | Resultado |
+|---|---|
+| CA-01 | Cumple. Lista ambas pantallas con nombre y resolución |
+| CA-02 | La ventana mide 2560×1440, igual que el monitor, y está por encima de la barra de menú. Prueba manual correcta |
+| CA-04 | Cumple. 100 de 100 cambios en menos de 100 ms. Mediana 6,1 ms, máximo 12,7 ms |
+| CA-05, CA-06 | Prueba manual correcta con una salida |
+| CA-07 | Falló en la primera prueba manual y se corrigió. Con teclas simuladas en una compilación de depuración, el 5 y las flechas responden al abrir y al cerrar la salida. Prueba manual correcta |
+| CA-09 | Cumple. 145, 146, 148, 120, 133 y 130 MB, medidos cada 10 ciclos |
+
+Falta toda la lista de pasos en la Intel, incluidas las dos salidas a la vez. Se hará en la prueba general del MVP.
 
 Limitaciones de `multiview_desktop` 2.1.0 en macOS, resueltas en el prototipo con código nativo (`OutputPlacer.swift`):
 
 - Al mostrar una ventana le da el foco del teclado.
+- Al abrir una ventana, el foco interno de Flutter salta a ella aunque macOS deje el teclado en el operador. Las flechas y los números dejan de responder. El prototipo guarda el foco del operador y se lo devuelve (`spike_controller.dart`).
 - Su opción "siempre encima" no cubre la barra de menú.
 - No cierra ventanas sin botón de cierre: `closeWindow` queda esperando.
 - Solo avisa cuando cambia la cantidad de pantallas, no cuando cambia su resolución.

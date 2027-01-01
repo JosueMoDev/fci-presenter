@@ -12,6 +12,7 @@ dependencies:
     path: ../core
   flutter:
     sdk: flutter
+  multiview_desktop: 2.1.0
 
 dev_dependencies:
   flutter_test:

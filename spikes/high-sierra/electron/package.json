@@ -1,0 +1,8 @@
+{
+  "name": "high-sierra-spike",
+  "productName": "Prueba High Sierra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo desechable: Flutter Web dentro de Electron 26 en macOS 10.13",
+  "main": "main.cjs"
+}

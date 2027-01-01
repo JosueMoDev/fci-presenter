@@ -9,7 +9,6 @@ environment:
 dependencies:
   core:
     path: ../core
-  dio: 5.11.1
   drift: 2.35.3
 
 dev_dependencies:

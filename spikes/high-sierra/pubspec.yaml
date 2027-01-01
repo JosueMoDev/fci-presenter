@@ -1,0 +1,26 @@
+name: high_sierra_spike
+description: Prototipo desechable para comprobar la app en macOS 10.13.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+
+dev_dependencies:
+  very_good_analysis: 11.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/Inter-Regular.ttf
+        - asset: assets/Inter-Bold.ttf
+          weight: 700

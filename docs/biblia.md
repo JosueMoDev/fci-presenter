@@ -1,18 +1,13 @@
-# Biblia y YouVersion
+# Biblia
 
-Todas las fuentes implementan el puerto `BibleProvider`. La interfaz no sabe de cuál viene un pasaje.
+La Biblia funciona sin internet. `LocalBibleProvider` implementa el puerto `BibleProvider` y lee los archivos JSON de `apps/presenter/assets/bibles/`. La interfaz no sabe de dónde viene un pasaje.
 
-| Proveedor | Uso |
-|---|---|
-| `YouVersionProvider` | Principal: catálogo, pasajes y búsqueda |
-| `LocalBibleProvider` | Versiones guardadas en el dispositivo, incluidas las de dominio público |
-
-- No hay SDK oficial para Flutter. Se consume la API REST con dio, solo dentro de `bible_providers/youversion/`.
-- La búsqueda de YouVersion devuelve referencias, no texto. El texto se pide después, solo para lo que se va a mostrar.
-- Los permisos son por versión: `canProject`, `canStoreOffline`. Mientras no se confirmen en su licencia, valen `false`.
-- Una versión sin `canProject` no se ofrece para proyectar, y una sin `canStoreOffline` no se guarda.
-- Se respeta `Cache-Control` y el límite de peticiones. Los reintentos esperan cada vez más.
-- La atribución de la versión acompaña siempre al texto.
+- Cada archivo se registra en `local_bibles.dart` con su nombre, editorial y derechos. Solo se ofrecen las que tienen su archivo presente.
+- La Reina-Valera 1909 es de dominio público y viene en el repositorio.
+- La app siempre empieza en Génesis 1, en la versión por defecto de los Ajustes. Mientras no se elija ninguna es la RVR1960. Si no está o no se puede leer, usa la siguiente que funcione.
+- En pantalla, cada versículo lleva su cita y la versión corta: `Juan 3:16 · RVR1960`. Los derechos de la versión se muestran al final del capítulo, en el panel.
+- Cambiar de versión actualiza el versículo en vivo solo si es del capítulo abierto.
 - El texto bíblico nunca se altera, resume ni corrige.
-- Sin conexión, la app lo indica y ofrece las versiones guardadas. Nunca bloquea la interfaz.
-- La App Key no se escribe en el código ni se sube al repositorio. Se obtiene mediante el puerto `SecretStore`.
+- Si un archivo no se puede leer, la app lo indica y lo que está en vivo no cambia.
+- Mi servicio guarda solo la referencia. Los versículos seguidos forman una sola: `RVR1960/GEN.1.1-5`.
+- Un test revisa que cada archivo presente tenga 66 libros, 1189 capítulos y ningún versículo vacío.
