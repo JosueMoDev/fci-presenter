@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/projection/widgets/output_sample.dart';
 import 'package:presenter/features/projection/widgets/output_slider_dialog.dart';
 
@@ -24,6 +25,7 @@ class TextSizeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutputSliderDialog(
+    icon: LineIcons.textSize,
     title: 'Tamaño del texto',
     output: output,
     percents: [for (final size in OutputTextSize.values) size.percent],

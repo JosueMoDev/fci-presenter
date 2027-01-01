@@ -4,11 +4,11 @@
 
 | Entidad | Relaciones |
 |---|---|
-| `Song` | Título, letra, artistas, géneros y temas |
+| `Song` | Título, letra, artistas, géneros y temas. Su fondo, si tiene uno, va en una tabla aparte: una animación con su ritmo, o imágenes por nombre de archivo. Se borra con la canción (spec 050) |
 | `SongLine` | Número y texto. Se obtiene de la letra; no se edita por separado |
 | `Artist`, `Genre`, `Topic` | Muchos a muchos con `Song` |
 | `Announcement` | Texto, y un título que sale de su primera línea. Las columnas de tipo y vigencia siguen en la tabla, sin uso, para no migrar (spec 041) |
-| `ServicePlan` | Texto de bienvenida, tema y quién predica, y elementos ordenados, que apuntan a una canción, uno o varios versículos seguidos, o un anuncio. La lectura inicial es uno de ellos. Un archivo guarda ahí su título y sus páginas |
+| `ServicePlan` | Texto de bienvenida, tema, quién predica los puntos de la predicación, el mensaje y los nombres de las visitas y si pasan solos, y elementos ordenados, que apuntan a una canción, uno o varios versículos seguidos, o un anuncio. La lectura inicial es uno de ellos. Un archivo guarda ahí su título y sus páginas |
 | `ImportantDate` | Nombre, fecha, tipo y repetición |
 | `BibleVersion` | Viene de los archivos JSON de la app. No está en la base |
 | `BibleChapter` | Versión, libro, número y bloques de títulos y versículos. Tampoco está en la base |
@@ -31,3 +31,28 @@
 - Las canciones relacionadas se comparan en memoria, de 20 en 20 para no detener la proyección, y sin tablas propias. Una frase en común son cuatro palabras seguidas o más, y lo que pocas canciones comparten pesa más (spec 035).
 - Orden de relevancia: título, artista, letra.
 - Cada búsqueda nueva cancela la anterior.
+
+## Archivo de canciones
+
+Es el que abre **Importar canciones** (spec 044). Texto JSON en UTF-8:
+
+```json
+{
+  "format": "fci-songs",
+  "version": 1,
+  "songs": [
+    {
+      "id": "anterior-001",
+      "title": "Título",
+      "lyrics": "Primera línea\ncontinúa\n\nSegunda línea",
+      "artists": ["Autor"],
+      "genres": ["Himno"],
+      "topics": ["Adoración"]
+    }
+  ]
+}
+```
+
+- `id`, `title` y `lyrics` son obligatorios. El `id` es fijo: evita repetir la canción al importar otra vez.
+- Una línea en blanco separa lo que se proyecta de una vez, igual que al escribir una canción.
+- Una canción se considera repetida si coincide el `id`, o el título y la letra, sin contar tildes, mayúsculas ni signos. Lo que ya está no se cambia.

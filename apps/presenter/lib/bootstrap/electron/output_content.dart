@@ -7,6 +7,8 @@ import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
+import 'package:presenter/features/themes/background_group_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/video_beat.dart';
@@ -17,6 +19,8 @@ class OutputContent {
     required this.projection,
     this.background = OutputBackgroundStyle.purple,
     this.imageName,
+    this.fadesImage = false,
+    this.motion,
     this.theme = const ProjectionTheme(),
     this.textSize = OutputTextSize.normal,
     this.imageShade = ImageShade.full,
@@ -26,17 +30,19 @@ class OutputContent {
 
   factory of(ProviderContainer container, String outputId) {
     final settings = container.read(settingsProvider);
-    final image = container.read(backgroundImageProvider);
     final apart = container.read(apartOutputsProvider)[outputId]?.projection;
     final projection =
         apart ?? container.read<ProjectionState>(projectionProvider);
+    final shown = container.read(backgroundOf(projection));
     final beat = container.read(videoBeatProvider);
     return OutputContent(
       projection: projection,
       video: beat?.file == projection.liveFragment?.video ? beat : null,
       animation: apart == null ? container.read(liveAnimationProvider) : null,
       background: container.read(outputBackgroundProvider),
-      imageName: image?.image == null ? null : image?.name,
+      imageName: shown.imageName,
+      fadesImage: shown.fades,
+      motion: shown.motion,
       theme: settings.theme,
       textSize: settings.textSizeOf(outputId),
       imageShade: settings.imageShadeOf(outputId),
@@ -57,6 +63,8 @@ class OutputContent {
           final String name => name,
           _ => null,
         },
+        fadesImage: json['fadesImage'] == true,
+        motion: MotionBackground.tryFromJson(json['motion']),
         theme: ProjectionTheme.fromJson(theme),
         textSize:
             OutputTextSize.tryFromPercent(json['textSize']) ??
@@ -72,6 +80,8 @@ class OutputContent {
   final ProjectionState projection;
   final OutputBackgroundStyle background;
   final String? imageName;
+  final bool fadesImage;
+  final MotionBackground? motion;
   final ProjectionTheme theme;
   final OutputTextSize textSize;
   final ImageShade imageShade;
@@ -82,6 +92,8 @@ class OutputContent {
     'projection': projection.toJson(),
     'background': background.name,
     'imageName': imageName,
+    'fadesImage': fadesImage,
+    'motion': ?motion?.toJson(),
     'theme': theme.toJson(),
     'textSize': textSize.percent,
     'imageShade': imageShade.percent,
@@ -97,6 +109,8 @@ void listenOutputContents(ProviderContainer container, VoidCallback onChange) {
     ..listen(videoBeatProvider, (_, _) => onChange())
     ..listen(projectionProvider, (_, _) => onChange())
     ..listen(outputBackgroundProvider, (_, _) => onChange())
+    ..listen(backgroundGroupProvider, (_, _) => onChange())
     ..listen(backgroundImageProvider, (_, _) => onChange())
+    ..listen(liveSongBackgroundsProvider, (_, _) => onChange())
     ..listen(settingsProvider, (_, _) => onChange());
 }

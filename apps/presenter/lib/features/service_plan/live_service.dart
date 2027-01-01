@@ -34,8 +34,21 @@ bool isLiveIn(ProjectionState state, ContentOrigin origin) {
       passage.covers(verse);
 }
 
-bool isShownIn(ProjectionState state, ProjectableContent content) =>
+bool isRowLive(
+  ProjectionState state,
+  ProjectableContent content,
+  Fragment? fragment,
+) =>
     isLiveIn(state, content.origin) &&
+    (fragment == null || fragment.id == state.liveFragment?.id);
+
+bool isShownIn(
+  ProjectionState state,
+  ProjectableContent content, [
+  Fragment? fragment,
+]) =>
+    isLiveIn(state, content.origin) &&
+    (fragment == null || fragment == state.liveFragment) &&
     (passageOf(content.origin) != null ||
         content.fragments.contains(state.liveFragment));
 

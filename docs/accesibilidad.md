@@ -22,7 +22,7 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | `↑` `←` | Proyecta el anterior | Todo el panel |
 | `←` y `→` | Cambian los minutos del temporizador, con el foco en su regla | Todo el panel |
 | Flechas y números | `↓` y `↑` giran la rueda con foco, `←` y `→` pasan a otra, y un número la pone en ese valor | Ventana Tiempo exacto |
-| Espacio | Pausa o sigue el video en vivo, o las imágenes que pasan solas, si ningún botón tiene el foco | Todo el panel |
+| Espacio | Pausa o sigue el video en vivo, o las imágenes y los nombres de las visitas que pasan solos, si ningún botón tiene el foco | Todo el panel |
 | `←` `→` | Con un video en vivo, atrasa o adelanta 10 segundos | Todo el panel |
 | Números y Enter | Proyecta esa línea, ese versículo o esa página | Con un contenido abierto a la vista |
 | `⌥⌫` | Quita o devuelve el texto y deja el fondo | Todo el panel |

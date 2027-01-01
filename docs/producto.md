@@ -87,6 +87,7 @@ Es el núcleo. Los demás módulos le entregan contenido y no saben cómo se pro
 - Imágenes propias del usuario.
 - Un solo tema para toda la proyección: letra, grosor, tamaño máximo, color, alineación y sombra. Se prueba en Ajustes y se proyecta al aplicarlo.
 - En cada pantalla se puede ajustar el tamaño del texto, del 70 al 130 %, sin cambiar las demás ni cortarlo.
+- Cada canción puede tener su propio fondo: una animación al ritmo que marca el operador, una imagen o varias que cambian. Si no tiene, usa el general, que vuelve al terminar (spec 050).
 - Si el fondo es una imagen, en cada pantalla se puede bajar su degradado al 75, 50 o 25 %, para que la imagen se vea más.
 - Más adelante, temas distintos por módulo o por elemento.
 

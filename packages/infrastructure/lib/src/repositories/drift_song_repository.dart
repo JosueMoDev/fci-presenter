@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:infrastructure/src/database/library_database.dart';
 
 class DriftSongRepository implements SongRepository {
   const new(this._database);
+
+  static const _batchSize = 100;
 
   final LibraryDatabase _database;
 
@@ -39,14 +43,39 @@ class DriftSongRepository implements SongRepository {
     await (_database.delete(
       _database.songLabelRows,
     )..where((table) => table.songId.equals(song.id))).go();
-    await _database.batch(
-      (batch) => batch.insertAll(_database.songLabelRows, [
-        ..._labels(song.id, SongLabelKind.artist, song.artists),
-        ..._labels(song.id, SongLabelKind.genre, song.genres),
-        ..._labels(song.id, SongLabelKind.topic, song.topics),
-      ]),
+    await _database.customStatement(
+      'DELETE FROM song_search WHERE song_id = ?',
+      [song.id],
     );
-    await _index(song);
+    await _database.batch((batch) => _addDetails(batch, song));
+  });
+
+  @override
+  Future<List<Song>> all() async => await _songsFrom(await _allRows().get());
+
+  @override
+  Future<void> addAll(List<Song> songs) => _database.transaction(() async {
+    final ids = _database.songRows.id;
+    final known =
+        await (_database.selectOnly(_database.songRows)..addColumns([ids]))
+            .map((row) => row.read(ids))
+            .get()
+            .then((ids) => ids.toSet());
+    final added = {
+      for (final song in songs)
+        if (!known.contains(song.id)) song.id: song,
+    }.values.toList();
+    for (var start = 0; start < added.length; start += _batchSize) {
+      await _database.batch((batch) {
+        for (final song in added.skip(start).take(_batchSize)) {
+          batch.insert(
+            _database.songRows,
+            SongRow(id: song.id, title: song.title, lyrics: song.lyrics),
+          );
+          _addDetails(batch, song);
+        }
+      });
+    }
   });
 
   @override
@@ -62,6 +91,44 @@ class DriftSongRepository implements SongRepository {
       ContentOrigin(module: Song.module, id: id),
     );
   });
+
+  @override
+  Future<Map<String, SongBackground>> backgrounds() async {
+    final rows = await _database.select(_database.songBackgroundRows).get();
+    return {
+      for (final row in rows) row.songId: ?_backgroundFrom(row.background),
+    };
+  }
+
+  @override
+  Future<void> saveBackgrounds(Map<String, SongBackground?> backgrounds) =>
+      _database.transaction(() async {
+        for (final MapEntry(key: id, value: background)
+            in backgrounds.entries) {
+          if (background == null) {
+            await (_database.delete(
+              _database.songBackgroundRows,
+            )..where((table) => table.songId.equals(id))).go();
+          } else {
+            await _database
+                .into(_database.songBackgroundRows)
+                .insertOnConflictUpdate(
+                  SongBackgroundRow(
+                    songId: id,
+                    background: jsonEncode(background.toJson()),
+                  ),
+                );
+          }
+        }
+      });
+
+  SongBackground? _backgroundFrom(String written) {
+    try {
+      return SongBackground.tryFromJson(jsonDecode(written));
+    } on FormatException {
+      return null;
+    }
+  }
 
   Selectable<SongRow> _allRows() => _database
       .customSelect(
@@ -141,12 +208,13 @@ class DriftSongRepository implements SongRepository {
     ),
   );
 
-  Future<void> _index(Song song) async {
-    await _database.customStatement(
-      'DELETE FROM song_search WHERE song_id = ?',
-      [song.id],
-    );
-    await _database.customStatement(
+  void _addDetails(Batch batch, Song song) => batch
+    ..insertAll(_database.songLabelRows, [
+      ..._labels(song.id, SongLabelKind.artist, song.artists),
+      ..._labels(song.id, SongLabelKind.genre, song.genres),
+      ..._labels(song.id, SongLabelKind.topic, song.topics),
+    ])
+    ..customStatement(
       'INSERT INTO song_search (song_id, title, artists, labels, lyrics) '
       'VALUES (?, ?, ?, ?, ?)',
       [
@@ -157,5 +225,4 @@ class DriftSongRepository implements SongRepository {
         song.lyrics,
       ],
     );
-  }
 }

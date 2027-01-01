@@ -2,9 +2,9 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/keyboard_state.dart';
-import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/animations/widgets/animation_option.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
@@ -37,25 +37,14 @@ class _AnimationsDialogState extends State<AnimationsDialog> {
   late OccasionAnimation _chosen = widget.initial;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: context.palette.panel,
-    title: const Text('Animaciones'),
-    content: SizedBox(
-      width: _width,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Spacing.medium,
-        children: [
-          Text(
-            'Se mueven sobre el fondo y detrás del texto, hasta que las '
-            'quites.',
-            style: TextStyle(color: context.palette.mutedText),
-          ),
-          Flexible(child: LayoutBuilder(builder: _options)),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => QuestionDialog(
+    icon: LineIcons.party,
+    title: 'Animaciones',
+    detail:
+        'Se mueven sobre el fondo y detrás del texto, hasta que las '
+        'quites.',
+    width: _width,
+    content: LayoutBuilder(builder: _options),
     actions: [
       OutlinedButton(
         onPressed: () => Navigator.of(context).pop(),
@@ -74,22 +63,20 @@ class _AnimationsDialogState extends State<AnimationsDialog> {
     return FocusScope(
       autofocus: true,
       onKeyEvent: (_, event) => _onKeyEvent(event, columns),
-      child: SingleChildScrollView(
-        child: Wrap(
-          spacing: _gap,
-          runSpacing: _gap,
-          children: [
-            for (final animation in OccasionAnimation.values)
-              SizedBox(
-                width: width,
-                child: AnimationOption(
-                  animation: animation,
-                  isChosen: animation == _chosen,
-                  onChoose: () => setState(() => _chosen = animation),
-                ),
+      child: Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final animation in OccasionAnimation.values)
+            SizedBox(
+              width: width,
+              child: AnimationOption(
+                animation: animation,
+                isChosen: animation == _chosen,
+                onChoose: () => setState(() => _chosen = animation),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

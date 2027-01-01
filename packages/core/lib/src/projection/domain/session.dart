@@ -1,3 +1,4 @@
+import 'package:core/src/projection/domain/background_group.dart';
 import 'package:core/src/projection/domain/projection_state.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -8,6 +9,7 @@ abstract class Session with _$Session {
   const factory({
     required ProjectionState projection,
     required String background,
+    BackgroundGroup? backgroundGroup,
   }) = _Session;
 
   const new _();
@@ -20,6 +22,7 @@ abstract class Session with _$Session {
       Session(
         projection: ProjectionState.fromJson(projection),
         background: background,
+        backgroundGroup: BackgroundGroup.tryFromJson(json['backgroundGroup']),
       ),
     _ => throw const FormatException('Invalid session'),
   };
@@ -27,5 +30,6 @@ abstract class Session with _$Session {
   Map<String, Object?> toJson() => {
     'projection': projection.toJson(),
     'background': background,
+    'backgroundGroup': ?backgroundGroup?.toJson(),
   };
 }

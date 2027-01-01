@@ -20,10 +20,12 @@ import 'package:presenter/features/video/video_notifier.dart';
 Future<bool> projectItem(
   BuildContext context,
   ProjectableContent content, {
+  Fragment? fragment,
   bool releasesApart = false,
 }) => _loadAndProject(
   context,
   content,
+  wanted: fragment,
   stateOf: (container) => container.read(projectionProvider),
   project: (container, loaded, fragment) {
     container.read(projectionProvider.notifier).project(loaded, fragment);
@@ -36,10 +38,12 @@ Future<bool> projectItem(
 Future<bool> projectItemIn(
   BuildContext context,
   ProjectableContent content,
-  String outputId,
-) => _loadAndProject(
+  String outputId, {
+  Fragment? fragment,
+}) => _loadAndProject(
   context,
   content,
+  wanted: fragment,
   slideshow: outputId,
   stateOf: (container) =>
       container.read(apartOutputsProvider)[outputId]?.projection,
@@ -58,12 +62,13 @@ Future<bool> _loadAndProject(
     Fragment fragment,
   )
   project,
+  Fragment? wanted,
   String slideshow = generalSlideshow,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
   bool projectFirst(ProjectableContent loaded) {
-    final fragment = loaded.fragments.firstOrNull;
+    final fragment = wanted ?? loaded.fragments.firstOrNull;
     if (fragment == null) return false;
     project(container, loaded, fragment);
     return true;

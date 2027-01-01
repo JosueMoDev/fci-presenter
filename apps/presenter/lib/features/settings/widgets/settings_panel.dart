@@ -93,9 +93,9 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             vertical: _footerPadding,
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
             spacing: Spacing.small,
             children: [
+              const Spacer(),
               TextButton(
                 onPressed: _isSame(_draft, const AppSettings())
                     ? null

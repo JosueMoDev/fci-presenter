@@ -12,6 +12,8 @@ final Provider<OccasionAnimation?> liveAnimationProvider = Provider(
       : null,
 );
 
+final Provider<bool> movesPreviewsProvider = Provider((_) => true);
+
 OccasionAnimation? watchAnimation(WidgetRef ref, String outputId) =>
     ref.watch(
       apartOutputsProvider.select((apart) => apart.containsKey(outputId)),

@@ -57,6 +57,9 @@ class ProjectionControls extends ConsumerWidget {
         if (slideshow != null)
           SlideshowButton(
             isRunning: slideshow,
+            origin: ref.watch(
+              projectionProvider.select((state) => state.liveContent?.origin),
+            ),
             onPressed: ref.read(slideshowProvider.notifier).toggle,
           ),
         if (pendingNumber != null)

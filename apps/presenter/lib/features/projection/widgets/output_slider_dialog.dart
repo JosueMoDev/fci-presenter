@@ -1,11 +1,14 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/design_system/stepped_slider.dart';
 
 class OutputSliderDialog extends StatefulWidget {
   const new({
+    required this.icon,
     required this.title,
     required this.output,
     required this.percents,
@@ -18,6 +21,7 @@ class OutputSliderDialog extends StatefulWidget {
     super.key,
   });
 
+  final LineIcons icon;
   final String title;
   final Output output;
   final List<int> percents;
@@ -35,65 +39,38 @@ class OutputSliderDialog extends StatefulWidget {
 class _OutputSliderDialogState extends State<OutputSliderDialog> {
   static const double _width = 560;
   static const double _exampleGap = 18;
-  static const double _radius = 20;
-  static const double _footerPadding = 15;
-  static const double _sliderGap = Spacing.large - Spacing.medium;
   static const double _noteHeight = 20;
 
   late int _chosen = widget.current;
 
   @override
-  Widget build(BuildContext context) => Dialog(
-    backgroundColor: context.palette.panel,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: context.palette.border),
-      borderRadius: BorderRadius.circular(_radius),
+  Widget build(BuildContext context) => QuestionDialog(
+    icon: widget.icon,
+    title: widget.title,
+    detail: widget.output.name,
+    width: _width,
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.medium,
+      children: [
+        widget.sampleOf(_chosen),
+        _slider(),
+        if (widget.noteOf case final noteOf?) _note(context, noteOf(_chosen)),
+      ],
     ),
-    child: SizedBox(
-      width: _width,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Spacing.large),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Spacing.medium,
-                children: [
-                  _header(context),
-                  widget.sampleOf(_chosen),
-                  Padding(
-                    padding: const EdgeInsets.only(top: _sliderGap),
-                    child: _slider(),
-                  ),
-                  if (widget.noteOf case final noteOf?)
-                    _note(context, noteOf(_chosen)),
-                ],
-              ),
-            ),
-            const Divider(),
-            _footer(context),
-          ],
-        ),
-      ),
+    sideAction: TextButton(
+      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+      onPressed: () => _choose(widget.initial),
+      child: const Text('Restablecer'),
     ),
-  );
-
-  Widget _header(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        widget.title,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+    actions: [
+      OutlinedButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancelar'),
       ),
-      Text(
-        widget.output.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: context.palette.mutedText, fontSize: 14),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_chosen),
+        child: const Text('Guardar'),
       ),
     ],
   );
@@ -136,33 +113,4 @@ class _OutputSliderDialogState extends State<OutputSliderDialog> {
   );
 
   void _choose(int index) => setState(() => _chosen = index);
-
-  Widget _footer(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: Spacing.large,
-      vertical: _footerPadding,
-    ),
-    child: Row(
-      spacing: Spacing.small,
-      children: [
-        TextButton(
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.zero,
-            foregroundColor: context.palette.accent,
-          ),
-          onPressed: () => _choose(widget.initial),
-          child: const Text('Restablecer'),
-        ),
-        const Spacer(),
-        OutlinedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_chosen),
-          child: const Text('Guardar'),
-        ),
-      ],
-    ),
-  );
 }

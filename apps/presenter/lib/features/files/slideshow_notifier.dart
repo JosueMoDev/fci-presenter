@@ -116,21 +116,24 @@ class SlideshowNotifier extends Notifier<Slideshows> {
     var next = _after(outputId, shown);
     while (next != null) {
       final picture = next.picture;
-      final image = picture == null
-          ? null
-          : await ref
-                .read(pictureCacheProvider)
-                .load(picture, isWanted: isWanted);
-      image?.dispose();
+      final isReady = picture == null || await _canOpen(picture, isWanted);
       if (!isWanted()) return;
       final content = _projectionOf(outputId)?.liveContent;
-      if (image != null && content != null) {
+      if (isReady && content != null) {
         return _project(outputId, content, next);
       }
       next = _after(outputId, next);
     }
     _paused.add(outputId);
     _restart(outputId);
+  }
+
+  Future<bool> _canOpen(Picture picture, bool Function() isWanted) async {
+    final image = await ref
+        .read(pictureCacheProvider)
+        .load(picture, isWanted: isWanted);
+    image?.dispose();
+    return image != null;
   }
 
   Fragment? _after(String outputId, Fragment? fragment) {
@@ -155,10 +158,6 @@ class SlideshowNotifier extends Notifier<Slideshows> {
       ? ref.read(projectionProvider)
       : ref.read(apartOutputsProvider)[outputId]?.projection;
 
-  bool _isSlideshow(ProjectionState? projection) {
-    final content = projection?.liveContent;
-    return content != null &&
-        content.interval != null &&
-        ServiceFile.isGroup(content);
-  }
+  bool _isSlideshow(ProjectionState? projection) =>
+      projection?.liveContent?.passesAlone ?? false;
 }

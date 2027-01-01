@@ -68,6 +68,11 @@ class ServicePlanNotifier extends Notifier<ServicePlanState> {
     () => _repository.saveSermon(sermon),
   );
 
+  Future<void> writeVisitors(Visitors visitors) => _save(
+    state.plan.copyWith(visitors: visitors),
+    () => _repository.saveVisitors(visitors),
+  );
+
   void refresh(ProjectableContent content) =>
       _show(state.plan.refresh(content));
 

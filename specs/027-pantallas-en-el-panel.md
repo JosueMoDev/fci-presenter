@@ -26,6 +26,7 @@ Cinco imágenes de Jonás: dos pantallas con una apagada, las dos encendidas, un
 
 - Conservan sus datos y acciones: nombre, estado, resolución, conexión, Proyectar o Dejar de proyectar, «Aa» y, si el fondo es una imagen, el degradado.
 - La vista previa va de borde a borde y muestra lo que tiene esa pantalla. Su espacio es 16:9 en todas. Una pantalla con otra proporción se ve completa y centrada, con franjas negras.
+- La vista previa se achica cuando falta alto, para que la tarjeta quepa entera con sus botones. Una tarjeta de 480 de ancho o más la lleva a la izquierda, con los datos y los botones a la derecha.
 - No hay dibujo del dispositivo. Un ícono junto al nombre indica si es TV, monitor o tableta: TV si la conexión es AirPlay, tableta si es Sidecar y monitor en lo demás. No se adivina por la marca.
 - El nombre se lee completo, con el estado debajo. La marca, si se conoce, sale al pasar el ratón por el nombre.
 - La conexión lleva ícono y texto: «Cable», «AirPlay» o «Sidecar». macOS no informa si el cable es HDMI. Sin dato, no aparece.
@@ -37,13 +38,13 @@ Cinco imágenes de Jonás: dos pantallas con una apagada, las dos encendidas, un
 
 - Caben tantas tarjetas por fila como permita un ancho mínimo de 260 con 12 de separación, nunca menos de 2 ni más de 4. Deben salir 2 en ventanas de 1280 y 1440, 3 en 1920 y 4 en 2560.
 - Si hay menos pantallas que columnas, se reparten todo el ancho. Una sola lo ocupa completo.
-- Si no alcanza el alto, se desplazan solo las tarjetas; los controles quedan siempre visibles.
+- Si varias filas no caben, se desplazan solo las tarjetas, con la barra de desplazamiento siempre a la vista y sin tapar los botones. Los controles quedan siempre visibles.
 - No hay un límite de pantallas.
 
 ### RF-4. Ancho del panel
 
 - Lado a lado, la base es 560 para el panel y 620 para el contenido. Lo que sobra se reparte en partes iguales.
-- Si la base no cabe, en ventanas de menos de unos 1230, el panel va arriba y el contenido abajo.
+- Si la base no cabe, en ventanas de menos de unos 1230, el panel va arriba y el contenido abajo. Desde 1000, el fondo y el reloj van al lado de las tarjetas para dejarles más alto.
 
 ### RF-5. Proyectar
 
@@ -93,7 +94,7 @@ Los colores son los del tema de la app, en claro y en oscuro.
 
 - CA-01: no existe la pestaña Pantallas, y `⌘←` y `⌘→` recorren las otras cinco.
 - CA-02: las tarjetas se ven en todas las pestañas, sin ningún texto ni botón encima.
-- CA-03: la vista previa llena el ancho de la tarjeta en 16:9 y no hay dibujo del dispositivo.
+- CA-03: con alto suficiente, la vista previa llena el ancho de la tarjeta en 16:9. No hay dibujo del dispositivo.
 - CA-04: una pantalla que no es 16:9 se ve completa y centrada, con franjas negras.
 - CA-05: encendida y apagada se distinguen por el borde, el estado y la vista previa oscurecida.
 - CA-06: «Samsung 6 Series (55)» se lee sin cortes, con el estado debajo.
@@ -115,6 +116,9 @@ Los colores son los del tema de la app, en claro y en oscuro.
 - CA-22: el panel y el contenido se reparten el ancho según RF-4, y en 800 × 700 nada se sale de su lugar.
 - CA-23: en claro y en oscuro, el estado tiene un contraste mínimo de 4,5 a 1.
 - CA-24: en la app real, con dos pantallas a la vez, la proyección es tan fluida como antes, en Apple Silicon y en la iMac Intel.
+- CA-25: con una o dos pantallas, en ventanas de 1000 × 700 en adelante, la tarjeta y el botón Proyectar se ven enteros sin desplazar.
+- CA-26: si hay más tarjetas de las que caben, la barra de desplazamiento se ve siempre y no tapa los botones.
+- CA-27: la salida cubre toda la pantalla, también las cuatro esquinas.
 
 ## Límite
 

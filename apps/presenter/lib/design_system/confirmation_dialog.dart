@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 
 Future<bool> askConfirmation(
   BuildContext context, {
+  required LineIcons icon,
   required String title,
   required String message,
   required String confirmLabel,
 }) async {
   final isConfirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: context.palette.panel,
-      title: Text(title),
-      content: Text(message),
+    builder: (context) => QuestionDialog.message(
+      icon: icon,
+      title: title,
+      message: message,
       actions: [
         OutlinedButton(
           autofocus: true,

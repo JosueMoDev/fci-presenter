@@ -19,6 +19,13 @@ class ProjectionNotifier extends Notifier<ProjectionState> {
   void replace(ProjectableContent content, String fragmentId) =>
       _apply(Replace(content: content, fragmentId: fragmentId));
 
+  void refresh(ProjectableContent content) {
+    final shown = state.liveFragment;
+    if (shown == null || state.liveContent?.origin != content.origin) return;
+    final refreshed = content.keeping(shown);
+    if (refreshed != state.liveContent) replace(refreshed, shown.id);
+  }
+
   void next() => _apply(const Next());
 
   void previous() => _apply(const Previous());

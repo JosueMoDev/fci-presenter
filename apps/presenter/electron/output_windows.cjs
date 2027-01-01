@@ -42,6 +42,10 @@ class OutputWindows {
     output?.window.destroy();
   }
 
+  windows() {
+    return [...this.#outputs.values()].map(({ window }) => window);
+  }
+
   closeAll() {
     for (const id of [...this.#outputs.keys()]) this.close(id);
   }

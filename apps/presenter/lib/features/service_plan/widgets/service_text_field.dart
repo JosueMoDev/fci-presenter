@@ -10,6 +10,8 @@ class ServiceTextField extends StatefulWidget {
     required this.fieldKey,
     this.lines = 1,
     this.focusNode,
+    this.onSubmitted,
+    this.autofocus = false,
     super.key,
   });
 
@@ -19,6 +21,8 @@ class ServiceTextField extends StatefulWidget {
   final Key fieldKey;
   final int lines;
   final FocusNode? focusNode;
+  final VoidCallback? onSubmitted;
+  final bool autofocus;
 
   @override
   State<ServiceTextField> createState() => _ServiceTextFieldState();
@@ -26,6 +30,18 @@ class ServiceTextField extends StatefulWidget {
 
 class _ServiceTextFieldState extends State<ServiceTextField> {
   late final _controller = TextEditingController(text: widget.text);
+  final _ownFocus = FocusNode();
+
+  FocusNode get _focus => widget.focusNode ?? _ownFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.autofocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
 
   @override
   void didUpdateWidget(ServiceTextField old) {
@@ -38,6 +54,7 @@ class _ServiceTextFieldState extends State<ServiceTextField> {
   @override
   void dispose() {
     _controller.dispose();
+    _ownFocus.dispose();
     super.dispose();
   }
 
@@ -57,8 +74,9 @@ class _ServiceTextFieldState extends State<ServiceTextField> {
         child: TextField(
           key: widget.fieldKey,
           controller: _controller,
-          focusNode: widget.focusNode,
+          focusNode: _focus,
           onChanged: widget.onChanged,
+          onSubmitted: (_) => widget.onSubmitted?.call(),
           style: TallControls.fieldStyle,
           decoration: InputDecoration(fillColor: context.palette.raised),
           minLines: widget.lines,

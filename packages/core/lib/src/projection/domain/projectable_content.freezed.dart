@@ -223,8 +223,8 @@ return $default(_that.origin,_that.title,_that.fragments,_that.interval);case _:
 /// @nodoc
 
 
-class _ProjectableContent implements ProjectableContent {
-  const _ProjectableContent({required this.origin, required this.title, required  List<Fragment> fragments, this.interval}): _fragments = fragments;
+class _ProjectableContent extends ProjectableContent {
+  const _ProjectableContent({required this.origin, required this.title, required  List<Fragment> fragments, this.interval}): _fragments = fragments,super._();
   
 
 @override final  ContentOrigin origin;

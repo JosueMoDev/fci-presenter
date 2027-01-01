@@ -15,10 +15,14 @@ class PlayControl extends ConsumerStatefulWidget {
     required this.content,
     required this.label,
     required this.builder,
+    this.fragment,
+    this.stopsWhenLive = false,
     super.key,
   });
 
   final ProjectableContent content;
+  final Fragment? fragment;
+  final bool stopsWhenLive;
   final String label;
   final Widget Function(BuildContext context, PlayAction action) builder;
 
@@ -43,7 +47,13 @@ class _PlayControlState extends ConsumerState<PlayControl> {
     final outputs = ref.watch(outputsProvider);
     final isStoppable = ref.watch(
       projectionProvider.select(
-        (projection) => canStop(projection, outputs, widget.content),
+        (projection) => canStop(
+          projection,
+          outputs,
+          widget.content,
+          fragment: widget.fragment,
+          stopsWhenLive: widget.stopsWhenLive,
+        ),
       ),
     );
     if (isStoppable && !_isStoppable) {
@@ -60,6 +70,13 @@ class _PlayControlState extends ConsumerState<PlayControl> {
 
   void _press() {
     if (_isStoppable && (_justStarted?.isActive ?? false)) return;
-    unawaited(playOrStop(context, widget.content));
+    unawaited(
+      playOrStop(
+        context,
+        widget.content,
+        fragment: widget.fragment,
+        stopsWhenLive: widget.stopsWhenLive,
+      ),
+    );
   }
 }

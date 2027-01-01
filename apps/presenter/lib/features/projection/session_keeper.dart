@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/output_backgrounds.dart';
 import 'package:presenter/features/files/slideshow_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
+import 'package:presenter/features/themes/background_group_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 
@@ -28,6 +30,8 @@ Future<void> keepSession(ProviderContainer container) async {
   container
     ..listen(projectionProvider.select(_lasting), (_, _) => save())
     ..listen(outputBackgroundProvider, (_, _) => save())
+    ..listen(backgroundGroupProvider, (_, _) => save())
+    ..listen(liveSongBackgroundsProvider, (_, _) {})
     ..listen(backgroundImageProvider, (_, _) => save());
 }
 
@@ -39,6 +43,7 @@ Future<void> saveSession(ProviderContainer container) async {
           Session(
             projection: _lasting(container.read(projectionProvider)),
             background: _backgroundOf(container),
+            backgroundGroup: container.read(backgroundGroupProvider),
           ),
         );
   } on Exception {
@@ -62,9 +67,15 @@ Future<void> _restore(ProviderContainer container, SessionStore store) async {
       container.read(slideshowProvider.notifier).hold();
     }
     if (session.background.startsWith(_imagePrefix)) {
-      container
-          .read(backgroundImageProvider.notifier)
-          .restore(session.background.substring(_imagePrefix.length));
+      final name = session.background.substring(_imagePrefix.length);
+      final group = session.backgroundGroup;
+      unawaited(
+        group == null
+            ? container.read(backgroundImageProvider.notifier).restore(name)
+            : container
+                  .read(backgroundGroupProvider.notifier)
+                  .restore(group, name),
+      );
     }
     final background = OutputBackgroundStyle.values
         .asNameMap()[session.background];

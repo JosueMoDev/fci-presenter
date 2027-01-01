@@ -6,7 +6,7 @@ import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/projection/widgets/output_sample.dart';
 import 'package:presenter/features/projection/widgets/output_slider_dialog.dart';
-import 'package:presenter/features/themes/background_image_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
 
 Future<ImageShade?> askImageShade(
   BuildContext context, {
@@ -30,14 +30,12 @@ class ImageShadeDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(
-      backgroundImageProvider.select((chosen) => chosen?.image != null),
-      (_, hasImage) {
-        if (hasImage || ModalRoute.of(context)?.isCurrent != true) return;
-        Navigator.of(context).pop();
-      },
-    );
+    ref.listen(hasBackgroundImageProvider, (_, hasImage) {
+      if (hasImage || ModalRoute.of(context)?.isCurrent != true) return;
+      Navigator.of(context).pop();
+    });
     return OutputSliderDialog(
+      icon: LineIcons.translucent,
       title: 'Degradado de la imagen',
       output: output,
       percents: [for (final shade in ImageShade.values) shade.percent],

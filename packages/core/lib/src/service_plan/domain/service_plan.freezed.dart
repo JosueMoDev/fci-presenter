@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ServicePlan {
 
- List<ServiceItem> get items; String get welcome; Sermon get sermon; bool get canRecover;
+ List<ServiceItem> get items; String get welcome; Sermon get sermon; Visitors get visitors; bool get canRecover;
 /// Create a copy of ServicePlan
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ServicePlanCopyWith<ServicePlan> get copyWith => _$ServicePlanCopyWithImpl<Serv
 @override
 bool operator ==(Object other) {
   final _this = this as ServicePlan;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServicePlan&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.welcome, _this.welcome) || other.welcome == _this.welcome)&&(identical(other.sermon, _this.sermon) || other.sermon == _this.sermon)&&(identical(other.canRecover, _this.canRecover) || other.canRecover == _this.canRecover));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServicePlan&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.welcome, _this.welcome) || other.welcome == _this.welcome)&&(identical(other.sermon, _this.sermon) || other.sermon == _this.sermon)&&(identical(other.visitors, _this.visitors) || other.visitors == _this.visitors)&&(identical(other.canRecover, _this.canRecover) || other.canRecover == _this.canRecover));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ServicePlan;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.welcome,_this.sermon,_this.canRecover);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.welcome,_this.sermon,_this.visitors,_this.canRecover);
 }
 
 @override
 String toString() {
   final _this = this as ServicePlan;
-  return 'ServicePlan(items: ${_this.items}, welcome: ${_this.welcome}, sermon: ${_this.sermon}, canRecover: ${_this.canRecover})';
+  return 'ServicePlan(items: ${_this.items}, welcome: ${_this.welcome}, sermon: ${_this.sermon}, visitors: ${_this.visitors}, canRecover: ${_this.canRecover})';
 }
 
 
@@ -51,11 +51,11 @@ abstract mixin class $ServicePlanCopyWith<$Res>  {
   factory $ServicePlanCopyWith(ServicePlan value, $Res Function(ServicePlan) _then) = _$ServicePlanCopyWithImpl;
 @useResult
 $Res call({
- List<ServiceItem> items, String welcome, Sermon sermon, bool canRecover
+ List<ServiceItem> items, String welcome, Sermon sermon, Visitors visitors, bool canRecover
 });
 
 
-$SermonCopyWith<$Res> get sermon;
+$SermonCopyWith<$Res> get sermon;$VisitorsCopyWith<$Res> get visitors;
 
 }
 /// @nodoc
@@ -68,12 +68,13 @@ class _$ServicePlanCopyWithImpl<$Res>
 
 /// Create a copy of ServicePlan
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? welcome = null,Object? sermon = null,Object? canRecover = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? welcome = null,Object? sermon = null,Object? visitors = null,Object? canRecover = null,}) {
   return _then(ServicePlan(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ServiceItem>,welcome: null == welcome ? _self.welcome : welcome // ignore: cast_nullable_to_non_nullable
 as String,sermon: null == sermon ? _self.sermon : sermon // ignore: cast_nullable_to_non_nullable
-as Sermon,canRecover: null == canRecover ? _self.canRecover : canRecover // ignore: cast_nullable_to_non_nullable
+as Sermon,visitors: null == visitors ? _self.visitors : visitors // ignore: cast_nullable_to_non_nullable
+as Visitors,canRecover: null == canRecover ? _self.canRecover : canRecover // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -85,6 +86,15 @@ $SermonCopyWith<$Res> get sermon {
   
   return $SermonCopyWith<$Res>(_self.sermon, (value) {
     return _then(_self.copyWith(sermon: value));
+  });
+}/// Create a copy of ServicePlan
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VisitorsCopyWith<$Res> get visitors {
+  
+  return $VisitorsCopyWith<$Res>(_self.visitors, (value) {
+    return _then(_self.copyWith(visitors: value));
   });
 }
 }
@@ -168,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  bool canRecover)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  Visitors visitors,  bool canRecover)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServicePlan() when $default != null:
-return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
+return $default(_that.items,_that.welcome,_that.sermon,_that.visitors,_that.canRecover);case _:
   return orElse();
 
 }
@@ -189,10 +199,10 @@ return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  bool canRecover)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  Visitors visitors,  bool canRecover)  $default,) {final _that = this;
 switch (_that) {
 case _ServicePlan():
-return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
+return $default(_that.items,_that.welcome,_that.sermon,_that.visitors,_that.canRecover);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +219,10 @@ return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  bool canRecover)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ServiceItem> items,  String welcome,  Sermon sermon,  Visitors visitors,  bool canRecover)?  $default,) {final _that = this;
 switch (_that) {
 case _ServicePlan() when $default != null:
-return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
+return $default(_that.items,_that.welcome,_that.sermon,_that.visitors,_that.canRecover);case _:
   return null;
 
 }
@@ -224,7 +234,7 @@ return $default(_that.items,_that.welcome,_that.sermon,_that.canRecover);case _:
 
 
 class _ServicePlan extends ServicePlan {
-  const _ServicePlan({ List<ServiceItem> items = const <ServiceItem>[], this.welcome = defaultWelcome, this.sermon = const Sermon(), this.canRecover = false}): _items = items,super._();
+  const _ServicePlan({ List<ServiceItem> items = const <ServiceItem>[], this.welcome = defaultWelcome, this.sermon = const Sermon(), this.visitors = const Visitors(), this.canRecover = false}): _items = items,super._();
   
 
  final  List<ServiceItem> _items;
@@ -236,6 +246,7 @@ class _ServicePlan extends ServicePlan {
 
 @override@JsonKey() final  String welcome;
 @override@JsonKey() final  Sermon sermon;
+@override@JsonKey() final  Visitors visitors;
 @override@JsonKey() final  bool canRecover;
 
 /// Create a copy of ServicePlan
@@ -248,18 +259,18 @@ _$ServicePlanCopyWith<_ServicePlan> get copyWith => __$ServicePlanCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServicePlan&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.welcome, welcome) || other.welcome == welcome)&&(identical(other.sermon, sermon) || other.sermon == sermon)&&(identical(other.canRecover, canRecover) || other.canRecover == canRecover));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServicePlan&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.welcome, welcome) || other.welcome == welcome)&&(identical(other.sermon, sermon) || other.sermon == sermon)&&(identical(other.visitors, visitors) || other.visitors == visitors)&&(identical(other.canRecover, canRecover) || other.canRecover == canRecover));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),welcome,sermon,canRecover);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),welcome,sermon,visitors,canRecover);
 }
 
 @override
 String toString() {
-    return 'ServicePlan(items: $items, welcome: $welcome, sermon: $sermon, canRecover: $canRecover)';
+    return 'ServicePlan(items: $items, welcome: $welcome, sermon: $sermon, visitors: $visitors, canRecover: $canRecover)';
 }
 
 
@@ -270,11 +281,11 @@ abstract mixin class _$ServicePlanCopyWith<$Res> implements $ServicePlanCopyWith
   factory _$ServicePlanCopyWith(_ServicePlan value, $Res Function(_ServicePlan) _then) = __$ServicePlanCopyWithImpl;
 @override @useResult
 $Res call({
- List<ServiceItem> items, String welcome, Sermon sermon, bool canRecover
+ List<ServiceItem> items, String welcome, Sermon sermon, Visitors visitors, bool canRecover
 });
 
 
-@override $SermonCopyWith<$Res> get sermon;
+@override $SermonCopyWith<$Res> get sermon;@override $VisitorsCopyWith<$Res> get visitors;
 
 }
 /// @nodoc
@@ -287,12 +298,13 @@ class __$ServicePlanCopyWithImpl<$Res>
 
 /// Create a copy of ServicePlan
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? welcome = null,Object? sermon = null,Object? canRecover = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? welcome = null,Object? sermon = null,Object? visitors = null,Object? canRecover = null,}) {
   return _then(_ServicePlan(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<ServiceItem>,welcome: null == welcome ? _self.welcome : welcome // ignore: cast_nullable_to_non_nullable
 as String,sermon: null == sermon ? _self.sermon : sermon // ignore: cast_nullable_to_non_nullable
-as Sermon,canRecover: null == canRecover ? _self.canRecover : canRecover // ignore: cast_nullable_to_non_nullable
+as Sermon,visitors: null == visitors ? _self.visitors : visitors // ignore: cast_nullable_to_non_nullable
+as Visitors,canRecover: null == canRecover ? _self.canRecover : canRecover // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -305,6 +317,15 @@ $SermonCopyWith<$Res> get sermon {
   
   return $SermonCopyWith<$Res>(_self.sermon, (value) {
     return _then(_self.copyWith(sermon: value));
+  });
+}/// Create a copy of ServicePlan
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VisitorsCopyWith<$Res> get visitors {
+  
+  return $VisitorsCopyWith<$Res>(_self.visitors, (value) {
+    return _then(_self.copyWith(visitors: value));
   });
 }
 }

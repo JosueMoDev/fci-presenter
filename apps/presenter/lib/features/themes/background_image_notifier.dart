@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -22,9 +21,9 @@ class BackgroundImageNotifier extends Notifier<BackgroundImage?> {
     return null;
   }
 
-  void restore(String name) {
+  Future<void> restore(String name) {
     state = (name: name, image: null, isMissing: false);
-    unawaited(retry());
+    return retry();
   }
 
   Future<void> retry() async {

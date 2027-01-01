@@ -11,6 +11,7 @@ Map<String, Object?> fragmentToJson(Fragment fragment) => {
   if (fragment.picture case final picture?)
     'picture': {'file': picture.file, 'page': picture.page},
   'video': ?fragment.video,
+  if (fragment.names.isNotEmpty) 'names': fragment.names,
 };
 
 Fragment fragmentFromJson(Object? json) => switch (json) {
@@ -32,6 +33,10 @@ Fragment fragmentFromJson(Object? json) => switch (json) {
       video: switch (json['video']) {
         final String file => file,
         _ => null,
+      },
+      names: switch (json['names']) {
+        final List<Object?> names => names.whereType<String>().toList(),
+        _ => const [],
       },
     ),
   _ => throw const FormatException('Invalid fragment'),

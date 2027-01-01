@@ -12,6 +12,7 @@ class OutputTextSizes {
     required String reference,
     required Size area,
     required double screenHeight,
+    String heading = '',
     ProjectionTheme theme = const ProjectionTheme(),
     OutputTextSize textSize = OutputTextSize.normal,
   }) {
@@ -25,17 +26,19 @@ class OutputTextSizes {
       ),
     );
 
-    final gap = reference.isEmpty
-        ? 0.0
-        : screenHeight * OutputStyle.referenceGapFactor;
+    final smaller = [heading, reference].where((text) => text.isNotEmpty);
+    final gaps = smaller.length * screenHeight * OutputStyle.referenceGapFactor;
 
     bool fits(OutputTextSizes sizes) {
-      final textBlock = _measure(text, sizes.text, area.width, theme);
-      final referenceBlock = reference.isEmpty
-          ? Size.zero
-          : _measure(reference, sizes.reference, area.width, theme);
-      return max(textBlock.width, referenceBlock.width) <= area.width &&
-          textBlock.height + gap + referenceBlock.height <= area.height;
+      final textBlock = measure(text, sizes.text, area.width, theme);
+      final blocks = [
+        textBlock,
+        for (final text in smaller)
+          measure(text, sizes.reference, area.width, theme),
+      ];
+      final height = blocks.fold(gaps, (sum, block) => sum + block.height);
+      return blocks.every((block) => block.width <= area.width) &&
+          height <= area.height;
     }
 
     final largest = sizesFor(
@@ -94,7 +97,7 @@ class OutputTextSizes {
     return fitting;
   }
 
-  static Size _measure(
+  static Size measure(
     String text,
     double fontSize,
     double maxWidth,

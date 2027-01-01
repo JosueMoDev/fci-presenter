@@ -7,6 +7,7 @@ import 'package:presenter/features/library/library_section.dart';
 import 'package:presenter/features/library/library_tile.dart';
 import 'package:presenter/features/songs/song_editor.dart';
 import 'package:presenter/features/songs/song_providers.dart';
+import 'package:presenter/features/songs/widgets/import_songs_button.dart';
 
 class SongLibrary extends ConsumerWidget {
   const new({required this.searchFocus, super.key});
@@ -28,6 +29,7 @@ class SongLibrary extends ConsumerWidget {
       emptyMessage: 'Aún no hay canciones. Agrega la primera.',
       createLabel: 'Nueva canción',
       onCreate: () => showSongEditor(context),
+      extraAction: const ImportSongsButton(),
       items: [
         for (final (match, content) in contents)
           markableContent(

@@ -101,7 +101,7 @@ void main() {
       for (var time = 0; time < _maxItems; time++) {
         await markNext(tester);
         await project(tester);
-        texts.add(app.liveText);
+        if (app.liveText case final text?) texts.add(text);
       }
     }
 

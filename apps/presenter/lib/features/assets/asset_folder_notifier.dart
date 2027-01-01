@@ -2,6 +2,9 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
+import 'package:presenter/features/song_backgrounds/song_backgrounds_notifier.dart';
+import 'package:presenter/features/song_backgrounds/song_rotation_notifier.dart';
+import 'package:presenter/features/themes/background_group_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 
 enum MoveOutcome { moved, keptPrevious, failed }
@@ -26,6 +29,7 @@ class AssetFolderNotifier extends Notifier<AssetFolderStatus?> {
     final isSaved = await ref.read(settingsProvider.notifier).apply(next);
     await _open(next.assetLocation);
     await ref.read(backgroundImageProvider.notifier).retry();
+    ref.invalidate(songRotationProvider);
     return isSaved;
   }
 
@@ -49,6 +53,8 @@ class AssetFolderNotifier extends Notifier<AssetFolderStatus?> {
     }
     await _open(next.assetLocation);
     ref.read(backgroundImageProvider.notifier).rename(copy.newNames);
+    ref.read(backgroundGroupProvider.notifier).rename(copy.newNames);
+    await ref.read(songBackgroundsProvider.notifier).rename(copy.newNames);
     return await _store.removeOriginals(copy)
         ? MoveOutcome.moved
         : MoveOutcome.keptPrevious;

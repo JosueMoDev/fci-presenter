@@ -23,6 +23,8 @@ Song | BibleChapter | Announcement | ServiceFile
 | Capítulo de la Biblia | Un versículo |
 | Anuncio | Una línea, igual que en las canciones |
 | PDF o grupo de fotos | Una página o una imagen |
+| Puntos de la predicación | Un punto, con su número y su explicación |
+| Bienvenidas y listas | El mensaje y los nombres en grande, de uno en uno o hasta tres; al final, solo el mensaje. Pasan solos cada 3 segundos, o a mano |
 | Video | El video completo |
 
 - `ProjectableContent`: origen, título y lista de fragmentos en su orden natural.
@@ -65,7 +67,11 @@ El seguimiento automático de la letra será otro emisor de `Project`. No necesi
 - Cada animación vive en su propio archivo, en `output/animations/`, y se registra en `animation_style.dart`.
 - Una página o imagen se dibuja al tamaño de la pantalla más grande, con límite 4K. Si todavía no está lista, o no se puede abrir, la salida se queda con lo que mostraba.
 - `SlideshowNotifier` pasa solas las imágenes de un grupo con tiempo elegido. Prepara la siguiente antes de proyectarla, y al recuperar la sesión empieza en pausa.
+- `LastPointNotifier` recuerda el último punto proyectado. Al corregir la lista, lo que está en vivo no cambia, pero Siguiente y Anterior siguen la lista nueva (spec 046).
+- `BackgroundGroupNotifier` cambia solo el fondo entre varias imágenes, por tiempo o con cada canción. Espera mientras un archivo cubre la pantalla, y prepara la imagen antes de mostrarla. En las salidas el cambio es un fundido; en el panel, inmediato. El grupo se guarda en la sesión, por nombre de archivo (spec 043).
+- `SongBackgroundsNotifier` tiene el fondo de cada canción, y `songRotationProvider` cambia sus imágenes, una rotación por canción y solo mientras está en vivo. `shownBackgroundProvider` decide qué fondo lleva cada salida: el de la canción que muestra, o el general (spec 050).
 - `ServiceClockNotifier` lleva el temporizador y el cronómetro. Cada segundo cambia el texto con `Replace`, solo donde ya está en vivo. La cuenta sale de la hora de la computadora. No se guarda en la sesión.
+- Las animaciones de las canciones se dibujan con código, detrás del texto, con una sombra suave solo alrededor de la letra que mantiene el contraste de 4,5 a 1. El compás es un `Tempo` con hora de inicio: cada salida calcula su posición con el reloj de la computadora, y por eso todas van juntas. Se detienen cuando algo cubre la pantalla o si el sistema pide reducir el movimiento. Cada una es un `MotionScene` en su propio archivo (specs 045 y 050).
 - El video en vivo lo maneja `VideoNotifier`: empieza al proyectarse, se pausa con «Solo fondo» y se libera al cambiar lo que está en vivo. Al terminar limpia las salidas que lo mostraban. No se recupera con la sesión.
 - En Mac un solo reproductor alimenta todas las ventanas. En Electron, cada salida tiene el suyo, sin sonido, y sigue la posición que manda el panel (ADR 0004).
 - Si se desconecta una pantalla, las demás continúan. Si regresa, recupera lo que está en vivo.
@@ -83,9 +89,10 @@ Son requisitos con prueba, no recomendaciones.
 | Resultados de búsqueda local | Menos de 150 ms con 5 000 canciones |
 | Memoria en una sesión de 3 horas | Se estabiliza; no crece de forma continua |
 
+- En Electron, cada cuadro redibuja la ventana entera. Por eso las animaciones se mueven en la salida y se ven quietas en el panel. **Ventana > Diagnóstico de gráficos** dice si la tarjeta gráfica está en uso y a cuántos cuadros por segundo va cada salida.
 - Los degradados se dibujan por código. No se guardan como imagen.
 - Se guarda la imagen original y se carga en memoria reducida al tamaño de una pantalla 4K. Se prepara antes de mostrarse.
-- Solo permanecen en memoria el fondo actual y el siguiente, hasta seis páginas de archivos y tres PDF abiertos. La página siguiente y la anterior se preparan antes de pedirlas.
+- Solo permanecen en memoria el fondo actual y el siguiente, la imagen de las canciones si se eligió, hasta seis páginas de archivos y tres PDF abiertos. La página siguiente y la anterior se preparan antes de pedirlas.
 - Importar, leer Biblias, indexar y migrar se hace fuera del hilo de la interfaz.
 - Todo controlador, suscripción, timer, imagen o ventana se libera al cerrarse.
 - Una imagen dañada o una falla de red no cambia lo que está en vivo.

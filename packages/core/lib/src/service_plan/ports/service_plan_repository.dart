@@ -1,6 +1,7 @@
 import 'package:core/src/service_plan/domain/sermon.dart';
 import 'package:core/src/service_plan/domain/service_item.dart';
 import 'package:core/src/service_plan/domain/service_plan.dart';
+import 'package:core/src/service_plan/domain/visitors.dart';
 
 abstract interface class ServicePlanRepository {
   Future<ServicePlan> load();
@@ -12,6 +13,8 @@ abstract interface class ServicePlanRepository {
   Future<void> saveWelcome(String text);
 
   Future<void> saveSermon(Sermon sermon);
+
+  Future<void> saveVisitors(Visitors visitors);
 
   Future<void> finish();
 

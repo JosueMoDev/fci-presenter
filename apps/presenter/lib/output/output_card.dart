@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:presenter/design_system/app_theme.dart';
+import 'package:presenter/design_system/output_style.dart';
 import 'package:presenter/output/output_card_sizes.dart';
 
 class OutputCard extends StatelessWidget {
@@ -20,7 +21,6 @@ class OutputCard extends StatelessWidget {
   static const double _lineHeightFactor = 0.0085;
   static const double _riseFactor = 0.04;
   static const _riseDuration = Duration(milliseconds: 600);
-  static const _lineColor = Color(0xFFFFB457);
   static const _shade = LinearGradient(
     begin: Alignment.bottomCenter,
     end: Alignment.topCenter,
@@ -108,7 +108,7 @@ class OutputCard extends StatelessWidget {
               height: lineHeight,
               margin: EdgeInsets.symmetric(vertical: gap),
               decoration: BoxDecoration(
-                color: _lineColor,
+                color: OutputStyle.warmLine,
                 borderRadius: BorderRadius.circular(lineHeight / 2),
               ),
             ),

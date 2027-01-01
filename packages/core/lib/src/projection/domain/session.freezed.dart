@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Session {
 
- ProjectionState get projection; String get background;
+ ProjectionState get projection; String get background; BackgroundGroup? get backgroundGroup;
 /// Create a copy of Session
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SessionCopyWith<Session> get copyWith => _$SessionCopyWithImpl<Session>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Session;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Session&&(identical(other.projection, _this.projection) || other.projection == _this.projection)&&(identical(other.background, _this.background) || other.background == _this.background));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Session&&(identical(other.projection, _this.projection) || other.projection == _this.projection)&&(identical(other.background, _this.background) || other.background == _this.background)&&(identical(other.backgroundGroup, _this.backgroundGroup) || other.backgroundGroup == _this.backgroundGroup));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Session;
-  return Object.hash(runtimeType,_this.projection,_this.background);
+  return Object.hash(runtimeType,_this.projection,_this.background,_this.backgroundGroup);
 }
 
 @override
 String toString() {
   final _this = this as Session;
-  return 'Session(projection: ${_this.projection}, background: ${_this.background})';
+  return 'Session(projection: ${_this.projection}, background: ${_this.background}, backgroundGroup: ${_this.backgroundGroup})';
 }
 
 
@@ -51,11 +51,11 @@ abstract mixin class $SessionCopyWith<$Res>  {
   factory $SessionCopyWith(Session value, $Res Function(Session) _then) = _$SessionCopyWithImpl;
 @useResult
 $Res call({
- ProjectionState projection, String background
+ ProjectionState projection, String background, BackgroundGroup? backgroundGroup
 });
 
 
-$ProjectionStateCopyWith<$Res> get projection;
+$ProjectionStateCopyWith<$Res> get projection;$BackgroundGroupCopyWith<$Res>? get backgroundGroup;
 
 }
 /// @nodoc
@@ -68,11 +68,12 @@ class _$SessionCopyWithImpl<$Res>
 
 /// Create a copy of Session
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? projection = null,Object? background = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? projection = null,Object? background = null,Object? backgroundGroup = freezed,}) {
   return _then(Session(
 projection: null == projection ? _self.projection : projection // ignore: cast_nullable_to_non_nullable
 as ProjectionState,background: null == background ? _self.background : background // ignore: cast_nullable_to_non_nullable
-as String,
+as String,backgroundGroup: freezed == backgroundGroup ? _self.backgroundGroup : backgroundGroup // ignore: cast_nullable_to_non_nullable
+as BackgroundGroup?,
   ));
 }
 /// Create a copy of Session
@@ -83,6 +84,18 @@ $ProjectionStateCopyWith<$Res> get projection {
   
   return $ProjectionStateCopyWith<$Res>(_self.projection, (value) {
     return _then(_self.copyWith(projection: value));
+  });
+}/// Create a copy of Session
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BackgroundGroupCopyWith<$Res>? get backgroundGroup {
+    if (_self.backgroundGroup == null) {
+    return null;
+  }
+
+  return $BackgroundGroupCopyWith<$Res>(_self.backgroundGroup!, (value) {
+    return _then(_self.copyWith(backgroundGroup: value));
   });
 }
 }
@@ -166,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProjectionState projection,  String background)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProjectionState projection,  String background,  BackgroundGroup? backgroundGroup)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Session() when $default != null:
-return $default(_that.projection,_that.background);case _:
+return $default(_that.projection,_that.background,_that.backgroundGroup);case _:
   return orElse();
 
 }
@@ -187,10 +200,10 @@ return $default(_that.projection,_that.background);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProjectionState projection,  String background)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProjectionState projection,  String background,  BackgroundGroup? backgroundGroup)  $default,) {final _that = this;
 switch (_that) {
 case _Session():
-return $default(_that.projection,_that.background);case _:
+return $default(_that.projection,_that.background,_that.backgroundGroup);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +220,10 @@ return $default(_that.projection,_that.background);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProjectionState projection,  String background)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProjectionState projection,  String background,  BackgroundGroup? backgroundGroup)?  $default,) {final _that = this;
 switch (_that) {
 case _Session() when $default != null:
-return $default(_that.projection,_that.background);case _:
+return $default(_that.projection,_that.background,_that.backgroundGroup);case _:
   return null;
 
 }
@@ -222,11 +235,12 @@ return $default(_that.projection,_that.background);case _:
 
 
 class _Session extends Session {
-  const _Session({required this.projection, required this.background}): super._();
+  const _Session({required this.projection, required this.background, this.backgroundGroup}): super._();
   
 
 @override final  ProjectionState projection;
 @override final  String background;
+@override final  BackgroundGroup? backgroundGroup;
 
 /// Create a copy of Session
 /// with the given fields replaced by the non-null parameter values.
@@ -238,18 +252,18 @@ _$SessionCopyWith<_Session> get copyWith => __$SessionCopyWithImpl<_Session>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Session&&(identical(other.projection, projection) || other.projection == projection)&&(identical(other.background, background) || other.background == background));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Session&&(identical(other.projection, projection) || other.projection == projection)&&(identical(other.background, background) || other.background == background)&&(identical(other.backgroundGroup, backgroundGroup) || other.backgroundGroup == backgroundGroup));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,projection,background);
+    return Object.hash(runtimeType,projection,background,backgroundGroup);
 }
 
 @override
 String toString() {
-    return 'Session(projection: $projection, background: $background)';
+    return 'Session(projection: $projection, background: $background, backgroundGroup: $backgroundGroup)';
 }
 
 
@@ -260,11 +274,11 @@ abstract mixin class _$SessionCopyWith<$Res> implements $SessionCopyWith<$Res> {
   factory _$SessionCopyWith(_Session value, $Res Function(_Session) _then) = __$SessionCopyWithImpl;
 @override @useResult
 $Res call({
- ProjectionState projection, String background
+ ProjectionState projection, String background, BackgroundGroup? backgroundGroup
 });
 
 
-@override $ProjectionStateCopyWith<$Res> get projection;
+@override $ProjectionStateCopyWith<$Res> get projection;@override $BackgroundGroupCopyWith<$Res>? get backgroundGroup;
 
 }
 /// @nodoc
@@ -277,11 +291,12 @@ class __$SessionCopyWithImpl<$Res>
 
 /// Create a copy of Session
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? projection = null,Object? background = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? projection = null,Object? background = null,Object? backgroundGroup = freezed,}) {
   return _then(_Session(
 projection: null == projection ? _self.projection : projection // ignore: cast_nullable_to_non_nullable
 as ProjectionState,background: null == background ? _self.background : background // ignore: cast_nullable_to_non_nullable
-as String,
+as String,backgroundGroup: freezed == backgroundGroup ? _self.backgroundGroup : backgroundGroup // ignore: cast_nullable_to_non_nullable
+as BackgroundGroup?,
   ));
 }
 
@@ -293,6 +308,18 @@ $ProjectionStateCopyWith<$Res> get projection {
   
   return $ProjectionStateCopyWith<$Res>(_self.projection, (value) {
     return _then(_self.copyWith(projection: value));
+  });
+}/// Create a copy of Session
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BackgroundGroupCopyWith<$Res>? get backgroundGroup {
+    if (_self.backgroundGroup == null) {
+    return null;
+  }
+
+  return $BackgroundGroupCopyWith<$Res>(_self.backgroundGroup!, (value) {
+    return _then(_self.copyWith(backgroundGroup: value));
   });
 }
 }

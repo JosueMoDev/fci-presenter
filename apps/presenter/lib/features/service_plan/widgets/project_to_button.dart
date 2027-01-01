@@ -11,11 +11,12 @@ import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
 
 class ProjectToButton extends ConsumerWidget {
-  const new({required this.content, super.key});
+  const new({required this.content, this.fragment, super.key});
 
   static const double _side = 36;
 
   final ProjectableContent? content;
+  final Fragment? fragment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +37,8 @@ class ProjectToButton extends ConsumerWidget {
           foregroundColor: context.palette.mutedText,
         ),
         icon: const LineIcon(LineIcons.screenPlay, size: 20),
-        onPressed: () => unawaited(chooseAndProject(context, content)),
+        onPressed: () =>
+            unawaited(chooseAndProject(context, content, fragment: fragment)),
       ),
     );
   }

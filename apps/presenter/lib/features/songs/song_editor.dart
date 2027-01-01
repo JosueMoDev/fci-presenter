@@ -4,18 +4,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/editor/content_editor.dart';
 import 'package:presenter/features/editor/saved_content.dart';
+import 'package:presenter/features/song_backgrounds/widgets/song_background_dialog.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 
-Future<void> showSongEditor(BuildContext context, {Song? song}) => showDialog(
-  context: context,
-  barrierDismissible: false,
-  builder: (_) => SongEditor(song: song),
-);
+Future<void> showSongEditor(BuildContext context, {Song? song}) async {
+  Song? created;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) =>
+        SongEditor(song: song, onCreated: (saved) => created = saved),
+  );
+  if (created case final created? when context.mounted) {
+    await showSongBackground(context, songId: created.id, title: created.title);
+  }
+}
 
 class SongEditor extends ConsumerStatefulWidget {
-  const new({this.song, super.key});
+  const new({required this.onCreated, this.song, super.key});
 
   final Song? song;
+  final ValueChanged<Song> onCreated;
 
   @override
   ConsumerState<SongEditor> createState() => _SongEditorState();
@@ -106,6 +115,7 @@ class _SongEditorState extends ConsumerState<SongEditor> {
         if (mounted) {
           ref.invalidate(songProvider(value.id));
           openSavedContent(ref, value.toProjectable());
+          if (widget.song == null) widget.onCreated(value);
         }
         return null;
       case Failure(:final reason):

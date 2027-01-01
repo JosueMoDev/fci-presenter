@@ -29,6 +29,7 @@ class ThemeSample extends ConsumerWidget {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(Spacing.small),
       child: OutputView(
+        isAnimated: false,
         state: verse,
         background: ref.watch(outputBackgroundProvider),
         image: ref.watch(backgroundImageProvider)?.image,

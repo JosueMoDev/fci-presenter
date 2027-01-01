@@ -15,7 +15,7 @@ El panel parte de 560 de ancho y el contenido de 620; lo que sobra se reparte en
 Tarjetas de pantalla (spec 027):
 
 - Muestran lo que proyecta la pantalla, su nombre, estado, resolución y conexión, y sus botones de proyectar, tamaño del texto y, si el fondo es una imagen, degradado.
-- Van de 2 a 4 por fila, según el ancho. Si no alcanza el alto, se desplazan solo las tarjetas; los controles quedan siempre a la vista.
+- Van de 2 a 4 por fila, según el ancho. La vista previa se achica para que la tarjeta quepa con sus botones, y si hay una sola va a su izquierda. Si no caben todas, se desplazan solo las tarjetas, con la barra a la vista; los controles quedan siempre a la vista.
 - Apagada, su vista previa se oscurece. Sin pantallas conectadas, un recuadro explica cómo conectar una.
 
 Con un video en vivo, entre las tarjetas y los controles aparece el reproductor: el video, sus botones, el tiempo que lleva y el que falta. Sigue a la vista en todas las pestañas (spec 034).
@@ -26,7 +26,13 @@ Contenido de cada pestaña:
 - **Biblia:** el buscador (`⌘K`), los libros (`⌘L`, desde cualquier pestaña) y el capítulo como texto corrido. Al buscar palabras, los resultados ocupan el lugar del capítulo.
 - **Buscador de Mi servicio:** encuentra libros, citas y palabras con las mismas reglas que Biblia, y tiene sus propias versiones. Los resultados ocupan el lugar de los capítulos (spec 040).
 - **Mi servicio:** un stepper de seis pasos, con el título del servicio, finalizar y recuperar arriba, y Atrás y Siguiente abajo. Solo se desplaza el contenido del paso. Con dos o más pantallas proyectando, cada elemento tiene también «Proyectar en…»; la tarjeta de una pantalla con algo aparte lo dice y permite volver a lo general (spec 029).
+- **Puntos de la predicación:** en el paso Predicación. Enter suma un punto, y pegar varios renglones suma uno por renglón. Un clic en la fila lo corrige; proyectar es su botón. «Último proyectado» marca por dónde se iba (spec 046).
+- **Bienvenidas y listas:** fila fija del paso Anuncios, debajo de las ofrendas. Un clic la abre para escribir el mensaje y los textos, como los nombres de las visitas, y elegir si pasan en Automático o Manual. Sin textos no se puede proyectar (spec 047).
 - **Animaciones:** es una ventana, no una pestaña. El botón tiene dos partes: el nombre pone o quita la animación, y la flecha abre la ventana, con una muestra en movimiento de cada una. Elegir no proyecta; Poner sí. Encendido, el botón es morado (spec 042).
+- **Imágenes de fondo:** es una ventana. Un clic usa una imagen. Con «Elegir varias» se marcan dos o más y se elige cuándo cambian: por tiempo o con cada canción. El panel dice cuántas son (spec 043).
+- **Fondo de la canción:** es una ventana. La abre el botón Fondos, junto a Editar en una canción abierta, y también se abre al guardar una canción nueva. Un selector elige Animación, Media o Ninguno, y cada opción muestra solo lo suyo: Barras, Onda, Círculo y Espejo con Ritmo y Tranquilo, las imágenes de la carpeta, o el fondo general. Nada cambia hasta Guardar (spec 050).
+- **Importar canciones:** botón de la pestaña Música, junto a Nueva canción. Abre un archivo y muestra un resumen antes de guardar (spec 044).
+- **Ventanas de confirmar y de elegir:** todas usan `QuestionDialog`: el mismo ancho, un icono con el título, el contenido y los botones abajo, separados por una línea. Solo son más anchas las que llevan muestras: Animaciones, y el tamaño del texto y el degradado, con las medidas de la spec 023. Al confirmar, el mensaje va en un recuadro, y Cancelar va primero y tiene el foco.
 - **Ajustes:** el tema de proyección, con un ejemplo, la versión de la Biblia por defecto, la apariencia del panel y la carpeta de recursos, en dos columnas y sin desplazarse. En ventanas angostas, en una. Cada opción lleva una muestra de cómo se ve. Nada cambia ni se guarda hasta pulsar Aplicar. Mover la carpeta pide confirmar y bloquea el panel con la llama.
 
 Reglas:

@@ -4,7 +4,7 @@ import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
-import 'package:presenter/features/themes/background_image_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/features/video/video_preview.dart';
 import 'package:presenter/output/output_view.dart';
@@ -15,19 +15,25 @@ class LiveOutput extends ConsumerWidget {
   final String outputId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => OutputView(
-    state: watchOutput(ref, outputId),
-    video: watchVideo(ref),
-    pictures: ref.watch(pictureCacheProvider),
-    animation: watchAnimation(ref, outputId),
-    background: ref.watch(outputBackgroundProvider),
-    image: ref.watch(backgroundImageProvider)?.image,
-    theme: ref.watch(settingsProvider.select((settings) => settings.theme)),
-    textSize: ref.watch(
-      settingsProvider.select((settings) => settings.textSizeOf(outputId)),
-    ),
-    imageShade: ref.watch(
-      settingsProvider.select((settings) => settings.imageShadeOf(outputId)),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = watchOutput(ref, outputId);
+    final shown = ref.watch(backgroundOf(state));
+    return OutputView(
+      state: state,
+      video: watchVideo(ref),
+      pictures: ref.watch(pictureCacheProvider),
+      animation: watchAnimation(ref, outputId),
+      background: ref.watch(outputBackgroundProvider),
+      motion: shown.motion,
+      image: shown.image,
+      fadesImage: shown.fades,
+      theme: ref.watch(settingsProvider.select((settings) => settings.theme)),
+      textSize: ref.watch(
+        settingsProvider.select((settings) => settings.textSizeOf(outputId)),
+      ),
+      imageShade: ref.watch(
+        settingsProvider.select((settings) => settings.imageShadeOf(outputId)),
+      ),
+    );
+  }
 }

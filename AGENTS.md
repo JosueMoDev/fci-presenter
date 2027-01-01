@@ -98,7 +98,7 @@ Son paquetes separados para que una dependencia indebida no compile, en lugar de
 3. **Tests que fallan**, con el id del criterio en el nombre: `CA-03 ...`.
 4. **Revisión** humana de los tests.
 5. **Implementación** mínima, desde `core` hacia afuera.
-6. **Verificación:** formato, análisis sin advertencias y todos los tests en verde.
+6. **Verificación:** formato, análisis sin advertencias y en verde los tests relacionados con lo que toca la spec. Si alguno falla, se corrige y se corren todos. Antes de crear un instalador se corren todos, y solo se crea si pasan.
 7. **Revisión** humana y autorización del commit.
 
 ## Límites del agente

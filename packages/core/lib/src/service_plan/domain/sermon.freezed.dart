@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Sermon {
 
- String get topic; String get preacher;
+ String get topic; String get preacher; List<SermonPoint> get points;
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SermonCopyWith<Sermon> get copyWith => _$SermonCopyWithImpl<Sermon>(this as Ser
 @override
 bool operator ==(Object other) {
   final _this = this as Sermon;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sermon&&(identical(other.topic, _this.topic) || other.topic == _this.topic)&&(identical(other.preacher, _this.preacher) || other.preacher == _this.preacher));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sermon&&(identical(other.topic, _this.topic) || other.topic == _this.topic)&&(identical(other.preacher, _this.preacher) || other.preacher == _this.preacher)&&const DeepCollectionEquality().equals(other.points, _this.points));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Sermon;
-  return Object.hash(runtimeType,_this.topic,_this.preacher);
+  return Object.hash(runtimeType,_this.topic,_this.preacher,const DeepCollectionEquality().hash(_this.points));
 }
 
 @override
 String toString() {
   final _this = this as Sermon;
-  return 'Sermon(topic: ${_this.topic}, preacher: ${_this.preacher})';
+  return 'Sermon(topic: ${_this.topic}, preacher: ${_this.preacher}, points: ${_this.points})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SermonCopyWith<$Res>  {
   factory $SermonCopyWith(Sermon value, $Res Function(Sermon) _then) = _$SermonCopyWithImpl;
 @useResult
 $Res call({
- String topic, String preacher
+ String topic, String preacher, List<SermonPoint> points
 });
 
 
@@ -68,11 +68,12 @@ class _$SermonCopyWithImpl<$Res>
 
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? preacher = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? preacher = null,Object? points = null,}) {
   return _then(Sermon(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,preacher: null == preacher ? _self.preacher : preacher // ignore: cast_nullable_to_non_nullable
-as String,
+as String,points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
+as List<SermonPoint>,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  String preacher)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  String preacher,  List<SermonPoint> points)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Sermon() when $default != null:
-return $default(_that.topic,_that.preacher);case _:
+return $default(_that.topic,_that.preacher,_that.points);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.topic,_that.preacher);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  String preacher)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  String preacher,  List<SermonPoint> points)  $default,) {final _that = this;
 switch (_that) {
 case _Sermon():
-return $default(_that.topic,_that.preacher);case _:
+return $default(_that.topic,_that.preacher,_that.points);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.topic,_that.preacher);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  String preacher)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  String preacher,  List<SermonPoint> points)?  $default,) {final _that = this;
 switch (_that) {
 case _Sermon() when $default != null:
-return $default(_that.topic,_that.preacher);case _:
+return $default(_that.topic,_that.preacher,_that.points);case _:
   return null;
 
 }
@@ -213,11 +214,18 @@ return $default(_that.topic,_that.preacher);case _:
 
 
 class _Sermon extends Sermon {
-  const _Sermon({this.topic = '', this.preacher = ''}): super._();
+  const _Sermon({this.topic = '', this.preacher = '',  List<SermonPoint> points = const <SermonPoint>[]}): _points = points,super._();
   
 
 @override@JsonKey() final  String topic;
 @override@JsonKey() final  String preacher;
+ final  List<SermonPoint> _points;
+@override@JsonKey() List<SermonPoint> get points {
+  if (_points is EqualUnmodifiableListView) return _points;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_points);
+}
+
 
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
@@ -229,18 +237,18 @@ _$SermonCopyWith<_Sermon> get copyWith => __$SermonCopyWithImpl<_Sermon>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sermon&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.preacher, preacher) || other.preacher == preacher));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sermon&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.preacher, preacher) || other.preacher == preacher)&&const DeepCollectionEquality().equals(other.points, _points));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,topic,preacher);
+    return Object.hash(runtimeType,topic,preacher,const DeepCollectionEquality().hash(_points));
 }
 
 @override
 String toString() {
-    return 'Sermon(topic: $topic, preacher: $preacher)';
+    return 'Sermon(topic: $topic, preacher: $preacher, points: $points)';
 }
 
 
@@ -251,7 +259,7 @@ abstract mixin class _$SermonCopyWith<$Res> implements $SermonCopyWith<$Res> {
   factory _$SermonCopyWith(_Sermon value, $Res Function(_Sermon) _then) = __$SermonCopyWithImpl;
 @override @useResult
 $Res call({
- String topic, String preacher
+ String topic, String preacher, List<SermonPoint> points
 });
 
 
@@ -268,11 +276,12 @@ class __$SermonCopyWithImpl<$Res>
 
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? preacher = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? preacher = null,Object? points = null,}) {
   return _then(_Sermon(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,preacher: null == preacher ? _self.preacher : preacher // ignore: cast_nullable_to_non_nullable
-as String,
+as String,points: null == points ? _self._points : points // ignore: cast_nullable_to_non_nullable
+as List<SermonPoint>,
   ));
 }
 

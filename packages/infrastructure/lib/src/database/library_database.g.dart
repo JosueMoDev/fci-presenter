@@ -1018,8 +1018,18 @@ class $SermonRowsTable extends SermonRows
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pointsMeta = const VerificationMeta('points');
   @override
-  List<GeneratedColumn> get $columns => [isFinished, topic, preacher];
+  late final GeneratedColumn<String> points = GeneratedColumn<String>(
+    'points',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [isFinished, topic, preacher, points];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1056,6 +1066,12 @@ class $SermonRowsTable extends SermonRows
     } else if (isInserting) {
       context.missing(_preacherMeta);
     }
+    if (data.containsKey('points')) {
+      context.handle(
+        _pointsMeta,
+        points.isAcceptableOrUnknown(data['points']!, _pointsMeta),
+      );
+    }
     return context;
   }
 
@@ -1077,6 +1093,10 @@ class $SermonRowsTable extends SermonRows
         DriftSqlType.string,
         data['${effectivePrefix}preacher'],
       )!,
+      points: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}points'],
+      )!,
     );
   }
 
@@ -1090,10 +1110,12 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
   final bool isFinished;
   final String topic;
   final String preacher;
+  final String points;
   const SermonRow({
     required this.isFinished,
     required this.topic,
     required this.preacher,
+    required this.points,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1101,6 +1123,7 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
     map['is_finished'] = Variable<bool>(isFinished);
     map['topic'] = Variable<String>(topic);
     map['preacher'] = Variable<String>(preacher);
+    map['points'] = Variable<String>(points);
     return map;
   }
 
@@ -1109,6 +1132,7 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       isFinished: Value(isFinished),
       topic: Value(topic),
       preacher: Value(preacher),
+      points: Value(points),
     );
   }
 
@@ -1121,6 +1145,7 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       isFinished: serializer.fromJson<bool>(json['isFinished']),
       topic: serializer.fromJson<String>(json['topic']),
       preacher: serializer.fromJson<String>(json['preacher']),
+      points: serializer.fromJson<String>(json['points']),
     );
   }
   @override
@@ -1130,15 +1155,21 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       'isFinished': serializer.toJson<bool>(isFinished),
       'topic': serializer.toJson<String>(topic),
       'preacher': serializer.toJson<String>(preacher),
+      'points': serializer.toJson<String>(points),
     };
   }
 
-  SermonRow copyWith({bool? isFinished, String? topic, String? preacher}) =>
-      SermonRow(
-        isFinished: isFinished ?? this.isFinished,
-        topic: topic ?? this.topic,
-        preacher: preacher ?? this.preacher,
-      );
+  SermonRow copyWith({
+    bool? isFinished,
+    String? topic,
+    String? preacher,
+    String? points,
+  }) => SermonRow(
+    isFinished: isFinished ?? this.isFinished,
+    topic: topic ?? this.topic,
+    preacher: preacher ?? this.preacher,
+    points: points ?? this.points,
+  );
   SermonRow copyWithCompanion(SermonRowsCompanion data) {
     return SermonRow(
       isFinished: data.isFinished.present
@@ -1146,6 +1177,7 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
           : this.isFinished,
       topic: data.topic.present ? data.topic.value : this.topic,
       preacher: data.preacher.present ? data.preacher.value : this.preacher,
+      points: data.points.present ? data.points.value : this.points,
     );
   }
 
@@ -1154,37 +1186,42 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
     return (StringBuffer('SermonRow(')
           ..write('isFinished: $isFinished, ')
           ..write('topic: $topic, ')
-          ..write('preacher: $preacher')
+          ..write('preacher: $preacher, ')
+          ..write('points: $points')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(isFinished, topic, preacher);
+  int get hashCode => Object.hash(isFinished, topic, preacher, points);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SermonRow &&
           other.isFinished == this.isFinished &&
           other.topic == this.topic &&
-          other.preacher == this.preacher);
+          other.preacher == this.preacher &&
+          other.points == this.points);
 }
 
 class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
   final Value<bool> isFinished;
   final Value<String> topic;
   final Value<String> preacher;
+  final Value<String> points;
   final Value<int> rowid;
   const SermonRowsCompanion({
     this.isFinished = const Value.absent(),
     this.topic = const Value.absent(),
     this.preacher = const Value.absent(),
+    this.points = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SermonRowsCompanion.insert({
     required bool isFinished,
     required String topic,
     required String preacher,
+    this.points = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : isFinished = Value(isFinished),
        topic = Value(topic),
@@ -1193,12 +1230,14 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     Expression<bool>? isFinished,
     Expression<String>? topic,
     Expression<String>? preacher,
+    Expression<String>? points,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (isFinished != null) 'is_finished': isFinished,
       if (topic != null) 'topic': topic,
       if (preacher != null) 'preacher': preacher,
+      if (points != null) 'points': points,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1207,12 +1246,14 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     Value<bool>? isFinished,
     Value<String>? topic,
     Value<String>? preacher,
+    Value<String>? points,
     Value<int>? rowid,
   }) {
     return SermonRowsCompanion(
       isFinished: isFinished ?? this.isFinished,
       topic: topic ?? this.topic,
       preacher: preacher ?? this.preacher,
+      points: points ?? this.points,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1229,6 +1270,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     if (preacher.present) {
       map['preacher'] = Variable<String>(preacher.value);
     }
+    if (points.present) {
+      map['points'] = Variable<String>(points.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1241,6 +1285,449 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
           ..write('isFinished: $isFinished, ')
           ..write('topic: $topic, ')
           ..write('preacher: $preacher, ')
+          ..write('points: $points, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VisitorsRowsTable extends VisitorsRows
+    with TableInfo<$VisitorsRowsTable, VisitorsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VisitorsRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _isFinishedMeta = const VerificationMeta(
+    'isFinished',
+  );
+  @override
+  late final GeneratedColumn<bool> isFinished = GeneratedColumn<bool>(
+    'is_finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_finished" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _namesMeta = const VerificationMeta('names');
+  @override
+  late final GeneratedColumn<String> names = GeneratedColumn<String>(
+    'names',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [isFinished, names];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'visitors_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VisitorsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('is_finished')) {
+      context.handle(
+        _isFinishedMeta,
+        isFinished.isAcceptableOrUnknown(data['is_finished']!, _isFinishedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isFinishedMeta);
+    }
+    if (data.containsKey('names')) {
+      context.handle(
+        _namesMeta,
+        names.isAcceptableOrUnknown(data['names']!, _namesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {isFinished};
+  @override
+  VisitorsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VisitorsRow(
+      isFinished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_finished'],
+      )!,
+      names: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}names'],
+      )!,
+    );
+  }
+
+  @override
+  $VisitorsRowsTable createAlias(String alias) {
+    return $VisitorsRowsTable(attachedDatabase, alias);
+  }
+}
+
+class VisitorsRow extends DataClass implements Insertable<VisitorsRow> {
+  final bool isFinished;
+  final String names;
+  const VisitorsRow({required this.isFinished, required this.names});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['is_finished'] = Variable<bool>(isFinished);
+    map['names'] = Variable<String>(names);
+    return map;
+  }
+
+  VisitorsRowsCompanion toCompanion(bool nullToAbsent) {
+    return VisitorsRowsCompanion(
+      isFinished: Value(isFinished),
+      names: Value(names),
+    );
+  }
+
+  factory VisitorsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VisitorsRow(
+      isFinished: serializer.fromJson<bool>(json['isFinished']),
+      names: serializer.fromJson<String>(json['names']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'isFinished': serializer.toJson<bool>(isFinished),
+      'names': serializer.toJson<String>(names),
+    };
+  }
+
+  VisitorsRow copyWith({bool? isFinished, String? names}) => VisitorsRow(
+    isFinished: isFinished ?? this.isFinished,
+    names: names ?? this.names,
+  );
+  VisitorsRow copyWithCompanion(VisitorsRowsCompanion data) {
+    return VisitorsRow(
+      isFinished: data.isFinished.present
+          ? data.isFinished.value
+          : this.isFinished,
+      names: data.names.present ? data.names.value : this.names,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VisitorsRow(')
+          ..write('isFinished: $isFinished, ')
+          ..write('names: $names')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(isFinished, names);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VisitorsRow &&
+          other.isFinished == this.isFinished &&
+          other.names == this.names);
+}
+
+class VisitorsRowsCompanion extends UpdateCompanion<VisitorsRow> {
+  final Value<bool> isFinished;
+  final Value<String> names;
+  final Value<int> rowid;
+  const VisitorsRowsCompanion({
+    this.isFinished = const Value.absent(),
+    this.names = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VisitorsRowsCompanion.insert({
+    required bool isFinished,
+    required String names,
+    this.rowid = const Value.absent(),
+  }) : isFinished = Value(isFinished),
+       names = Value(names);
+  static Insertable<VisitorsRow> custom({
+    Expression<bool>? isFinished,
+    Expression<String>? names,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (isFinished != null) 'is_finished': isFinished,
+      if (names != null) 'names': names,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VisitorsRowsCompanion copyWith({
+    Value<bool>? isFinished,
+    Value<String>? names,
+    Value<int>? rowid,
+  }) {
+    return VisitorsRowsCompanion(
+      isFinished: isFinished ?? this.isFinished,
+      names: names ?? this.names,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (isFinished.present) {
+      map['is_finished'] = Variable<bool>(isFinished.value);
+    }
+    if (names.present) {
+      map['names'] = Variable<String>(names.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VisitorsRowsCompanion(')
+          ..write('isFinished: $isFinished, ')
+          ..write('names: $names, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SongBackgroundRowsTable extends SongBackgroundRows
+    with TableInfo<$SongBackgroundRowsTable, SongBackgroundRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongBackgroundRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
+  @override
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
+    'song_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES song_rows (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _backgroundMeta = const VerificationMeta(
+    'background',
+  );
+  @override
+  late final GeneratedColumn<String> background = GeneratedColumn<String>(
+    'background',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [songId, background];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_background_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongBackgroundRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('song_id')) {
+      context.handle(
+        _songIdMeta,
+        songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_songIdMeta);
+    }
+    if (data.containsKey('background')) {
+      context.handle(
+        _backgroundMeta,
+        background.isAcceptableOrUnknown(data['background']!, _backgroundMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_backgroundMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {songId};
+  @override
+  SongBackgroundRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongBackgroundRow(
+      songId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_id'],
+      )!,
+      background: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}background'],
+      )!,
+    );
+  }
+
+  @override
+  $SongBackgroundRowsTable createAlias(String alias) {
+    return $SongBackgroundRowsTable(attachedDatabase, alias);
+  }
+}
+
+class SongBackgroundRow extends DataClass
+    implements Insertable<SongBackgroundRow> {
+  final String songId;
+  final String background;
+  const SongBackgroundRow({required this.songId, required this.background});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['song_id'] = Variable<String>(songId);
+    map['background'] = Variable<String>(background);
+    return map;
+  }
+
+  SongBackgroundRowsCompanion toCompanion(bool nullToAbsent) {
+    return SongBackgroundRowsCompanion(
+      songId: Value(songId),
+      background: Value(background),
+    );
+  }
+
+  factory SongBackgroundRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongBackgroundRow(
+      songId: serializer.fromJson<String>(json['songId']),
+      background: serializer.fromJson<String>(json['background']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'songId': serializer.toJson<String>(songId),
+      'background': serializer.toJson<String>(background),
+    };
+  }
+
+  SongBackgroundRow copyWith({String? songId, String? background}) =>
+      SongBackgroundRow(
+        songId: songId ?? this.songId,
+        background: background ?? this.background,
+      );
+  SongBackgroundRow copyWithCompanion(SongBackgroundRowsCompanion data) {
+    return SongBackgroundRow(
+      songId: data.songId.present ? data.songId.value : this.songId,
+      background: data.background.present
+          ? data.background.value
+          : this.background,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongBackgroundRow(')
+          ..write('songId: $songId, ')
+          ..write('background: $background')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(songId, background);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongBackgroundRow &&
+          other.songId == this.songId &&
+          other.background == this.background);
+}
+
+class SongBackgroundRowsCompanion extends UpdateCompanion<SongBackgroundRow> {
+  final Value<String> songId;
+  final Value<String> background;
+  final Value<int> rowid;
+  const SongBackgroundRowsCompanion({
+    this.songId = const Value.absent(),
+    this.background = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongBackgroundRowsCompanion.insert({
+    required String songId,
+    required String background,
+    this.rowid = const Value.absent(),
+  }) : songId = Value(songId),
+       background = Value(background);
+  static Insertable<SongBackgroundRow> custom({
+    Expression<String>? songId,
+    Expression<String>? background,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (songId != null) 'song_id': songId,
+      if (background != null) 'background': background,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongBackgroundRowsCompanion copyWith({
+    Value<String>? songId,
+    Value<String>? background,
+    Value<int>? rowid,
+  }) {
+    return SongBackgroundRowsCompanion(
+      songId: songId ?? this.songId,
+      background: background ?? this.background,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (songId.present) {
+      map['song_id'] = Variable<String>(songId.value);
+    }
+    if (background.present) {
+      map['background'] = Variable<String>(background.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongBackgroundRowsCompanion(')
+          ..write('songId: $songId, ')
+          ..write('background: $background, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2001,6 +2488,9 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
     this,
   );
   late final $SermonRowsTable sermonRows = $SermonRowsTable(this);
+  late final $VisitorsRowsTable visitorsRows = $VisitorsRowsTable(this);
+  late final $SongBackgroundRowsTable songBackgroundRows =
+      $SongBackgroundRowsTable(this);
   late final $ServiceItemRowsTable serviceItemRows = $ServiceItemRowsTable(
     this,
   );
@@ -2014,6 +2504,8 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
     songLabelRows,
     announcementRows,
     sermonRows,
+    visitorsRows,
+    songBackgroundRows,
     serviceItemRows,
     sessionRows,
   ];
@@ -2025,6 +2517,13 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('song_label_rows', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'song_rows',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('song_background_rows', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2060,6 +2559,27 @@ final class $$SongRowsTableReferences
     ).filter((f) => f.songId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_songLabelRowsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SongBackgroundRowsTable, List<SongBackgroundRow>>
+  _songBackgroundRowsRefsTable(_$LibraryDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.songBackgroundRows,
+        aliasName: 'song_rows__id__song_background_rows__song_id',
+      );
+
+  $$SongBackgroundRowsTableProcessedTableManager get songBackgroundRowsRefs {
+    final manager = $$SongBackgroundRowsTableTableManager(
+      $_db,
+      $_db.songBackgroundRows,
+    ).filter((f) => f.songId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _songBackgroundRowsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2106,6 +2626,31 @@ class $$SongRowsTableFilterComposer
           }) => $$SongLabelRowsTableFilterComposer(
             $db: $db,
             $table: $db.songLabelRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> songBackgroundRowsRefs(
+    Expression<bool> Function($$SongBackgroundRowsTableFilterComposer f) f,
+  ) {
+    final $$SongBackgroundRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.songBackgroundRows,
+      getReferencedColumn: (t) => t.songId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongBackgroundRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.songBackgroundRows,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2183,6 +2728,32 @@ class $$SongRowsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> songBackgroundRowsRefs<T extends Object>(
+    Expression<T> Function($$SongBackgroundRowsTableAnnotationComposer a) f,
+  ) {
+    final $$SongBackgroundRowsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.songBackgroundRows,
+          getReferencedColumn: (t) => t.songId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SongBackgroundRowsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.songBackgroundRows,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SongRowsTableTableManager
@@ -2198,7 +2769,10 @@ class $$SongRowsTableTableManager
           $$SongRowsTableUpdateCompanionBuilder,
           (SongRow, $$SongRowsTableReferences),
           SongRow,
-          PrefetchHooks Function({bool songLabelRowsRefs})
+          PrefetchHooks Function({
+            bool songLabelRowsRefs,
+            bool songBackgroundRowsRefs,
+          })
         > {
   $$SongRowsTableTableManager(_$LibraryDatabase db, $SongRowsTable table)
     : super(
@@ -2243,38 +2817,61 @@ class $$SongRowsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({songLabelRowsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (songLabelRowsRefs) db.songLabelRows,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (songLabelRowsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      SongRow,
-                      $SongRowsTable,
-                      SongLabelRow,
-                      $SongLabelRowsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SongRowsTableReferences
-                          ._songLabelRowsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$SongRowsTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).songLabelRowsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'song_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({songLabelRowsRefs = false, songBackgroundRowsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (songLabelRowsRefs) db.songLabelRows,
+                    if (songBackgroundRowsRefs) db.songBackgroundRows,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (songLabelRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SongRow,
+                          $SongRowsTable,
+                          SongLabelRow,
+                          $SongLabelRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SongRowsTableReferences
+                              ._songLabelRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SongRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).songLabelRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'song_id',
+                          typedResults: items,
+                        ),
+                      if (songBackgroundRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SongRow,
+                          $SongRowsTable,
+                          SongBackgroundRow,
+                          $SongBackgroundRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SongRowsTableReferences
+                              ._songBackgroundRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SongRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).songBackgroundRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'song_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2291,7 +2888,10 @@ typedef $$SongRowsTableProcessedTableManager =
       $$SongRowsTableUpdateCompanionBuilder,
       (SongRow, $$SongRowsTableReferences),
       SongRow,
-      PrefetchHooks Function({bool songLabelRowsRefs})
+      PrefetchHooks Function({
+        bool songLabelRowsRefs,
+        bool songBackgroundRowsRefs,
+      })
     >;
 typedef $$SongLabelRowsTableCreateCompanionBuilder =
     SongLabelRowsCompanion Function({
@@ -2841,12 +3441,14 @@ typedef $$SermonRowsTableCreateCompanionBuilder = SermonRowsCompanion Function({
   required bool isFinished,
   required String topic,
   required String preacher,
+  Value<String> points,
   Value<int> rowid,
 });
 typedef $$SermonRowsTableUpdateCompanionBuilder = SermonRowsCompanion Function({
   Value<bool> isFinished,
   Value<String> topic,
   Value<String> preacher,
+  Value<String> points,
   Value<int> rowid,
 });
 
@@ -2871,6 +3473,11 @@ class $$SermonRowsTableFilterComposer
 
   ColumnFilters<String> get preacher => $composableBuilder(
     column: $table.preacher,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get points => $composableBuilder(
+    column: $table.points,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2898,6 +3505,11 @@ class $$SermonRowsTableOrderingComposer
     column: $table.preacher,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get points => $composableBuilder(
+    column: $table.points,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SermonRowsTableAnnotationComposer
@@ -2919,6 +3531,9 @@ class $$SermonRowsTableAnnotationComposer
 
   GeneratedColumn<String> get preacher =>
       $composableBuilder(column: $table.preacher, builder: (column) => column);
+
+  GeneratedColumn<String> get points =>
+      $composableBuilder(column: $table.points, builder: (column) => column);
 }
 
 class $$SermonRowsTableTableManager
@@ -2955,11 +3570,13 @@ class $$SermonRowsTableTableManager
                 Value<bool> isFinished = const Value.absent(),
                 Value<String> topic = const Value.absent(),
                 Value<String> preacher = const Value.absent(),
+                Value<String> points = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SermonRowsCompanion(
                 isFinished: isFinished,
                 topic: topic,
                 preacher: preacher,
+                points: points,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2967,11 +3584,13 @@ class $$SermonRowsTableTableManager
                 required bool isFinished,
                 required String topic,
                 required String preacher,
+                Value<String> points = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SermonRowsCompanion.insert(
                 isFinished: isFinished,
                 topic: topic,
                 preacher: preacher,
+                points: points,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3007,6 +3626,438 @@ typedef $$SermonRowsTableProcessedTableManager =
       ),
       SermonRow,
       PrefetchHooks Function()
+    >;
+typedef $$VisitorsRowsTableCreateCompanionBuilder =
+    VisitorsRowsCompanion Function({
+      required bool isFinished,
+      required String names,
+      Value<int> rowid,
+    });
+typedef $$VisitorsRowsTableUpdateCompanionBuilder =
+    VisitorsRowsCompanion Function({
+      Value<bool> isFinished,
+      Value<String> names,
+      Value<int> rowid,
+    });
+
+class $$VisitorsRowsTableFilterComposer
+    extends Composer<_$LibraryDatabase, $VisitorsRowsTable> {
+  $$VisitorsRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VisitorsRowsTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $VisitorsRowsTable> {
+  $$VisitorsRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VisitorsRowsTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $VisitorsRowsTable> {
+  $$VisitorsRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<bool> get isFinished => $composableBuilder(
+    column: $table.isFinished,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get names =>
+      $composableBuilder(column: $table.names, builder: (column) => column);
+}
+
+class $$VisitorsRowsTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $VisitorsRowsTable,
+          VisitorsRow,
+          $$VisitorsRowsTableFilterComposer,
+          $$VisitorsRowsTableOrderingComposer,
+          $$VisitorsRowsTableAnnotationComposer,
+          $$VisitorsRowsTableCreateCompanionBuilder,
+          $$VisitorsRowsTableUpdateCompanionBuilder,
+          (
+            VisitorsRow,
+            BaseReferences<_$LibraryDatabase, $VisitorsRowsTable, VisitorsRow>,
+          ),
+          VisitorsRow,
+          PrefetchHooks Function()
+        > {
+  $$VisitorsRowsTableTableManager(
+    _$LibraryDatabase db,
+    $VisitorsRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VisitorsRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VisitorsRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VisitorsRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<bool> isFinished = const Value.absent(),
+                Value<String> names = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VisitorsRowsCompanion(
+                isFinished: isFinished,
+                names: names,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required bool isFinished,
+                required String names,
+                Value<int> rowid = const Value.absent(),
+              }) => VisitorsRowsCompanion.insert(
+                isFinished: isFinished,
+                names: names,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VisitorsRowsTable, VisitorsRow>(table),
+                  BaseReferences<
+                    _$LibraryDatabase,
+                    $VisitorsRowsTable,
+                    VisitorsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VisitorsRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $VisitorsRowsTable,
+      VisitorsRow,
+      $$VisitorsRowsTableFilterComposer,
+      $$VisitorsRowsTableOrderingComposer,
+      $$VisitorsRowsTableAnnotationComposer,
+      $$VisitorsRowsTableCreateCompanionBuilder,
+      $$VisitorsRowsTableUpdateCompanionBuilder,
+      (
+        VisitorsRow,
+        BaseReferences<_$LibraryDatabase, $VisitorsRowsTable, VisitorsRow>,
+      ),
+      VisitorsRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SongBackgroundRowsTableCreateCompanionBuilder =
+    SongBackgroundRowsCompanion Function({
+      required String songId,
+      required String background,
+      Value<int> rowid,
+    });
+typedef $$SongBackgroundRowsTableUpdateCompanionBuilder =
+    SongBackgroundRowsCompanion Function({
+      Value<String> songId,
+      Value<String> background,
+      Value<int> rowid,
+    });
+
+final class $$SongBackgroundRowsTableReferences
+    extends
+        BaseReferences<
+          _$LibraryDatabase,
+          $SongBackgroundRowsTable,
+          SongBackgroundRow
+        > {
+  $$SongBackgroundRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SongRowsTable _songIdTable(_$LibraryDatabase db) =>
+      db.songRows.createAlias('song_background_rows__song_id__song_rows__id');
+
+  $$SongRowsTableProcessedTableManager get songId {
+    final $_column = $_itemColumn<String>('song_id')!;
+
+    final manager = $$SongRowsTableTableManager(
+      $_db,
+      $_db.songRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_songIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SongBackgroundRowsTableFilterComposer
+    extends Composer<_$LibraryDatabase, $SongBackgroundRowsTable> {
+  $$SongBackgroundRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SongRowsTableFilterComposer get songId {
+    final $$SongRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.songId,
+      referencedTable: $db.songRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.songRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SongBackgroundRowsTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $SongBackgroundRowsTable> {
+  $$SongBackgroundRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SongRowsTableOrderingComposer get songId {
+    final $$SongRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.songId,
+      referencedTable: $db.songRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.songRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SongBackgroundRowsTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $SongBackgroundRowsTable> {
+  $$SongBackgroundRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => column,
+  );
+
+  $$SongRowsTableAnnotationComposer get songId {
+    final $$SongRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.songId,
+      referencedTable: $db.songRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.songRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SongBackgroundRowsTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $SongBackgroundRowsTable,
+          SongBackgroundRow,
+          $$SongBackgroundRowsTableFilterComposer,
+          $$SongBackgroundRowsTableOrderingComposer,
+          $$SongBackgroundRowsTableAnnotationComposer,
+          $$SongBackgroundRowsTableCreateCompanionBuilder,
+          $$SongBackgroundRowsTableUpdateCompanionBuilder,
+          (SongBackgroundRow, $$SongBackgroundRowsTableReferences),
+          SongBackgroundRow,
+          PrefetchHooks Function({bool songId})
+        > {
+  $$SongBackgroundRowsTableTableManager(
+    _$LibraryDatabase db,
+    $SongBackgroundRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongBackgroundRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongBackgroundRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongBackgroundRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> songId = const Value.absent(),
+                Value<String> background = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongBackgroundRowsCompanion(
+                songId: songId,
+                background: background,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String songId,
+                required String background,
+                Value<int> rowid = const Value.absent(),
+              }) => SongBackgroundRowsCompanion.insert(
+                songId: songId,
+                background: background,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SongBackgroundRowsTable, SongBackgroundRow>(
+                    table,
+                  ),
+                  $$SongBackgroundRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({songId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (songId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.songId,
+                        referencedTable: $$SongBackgroundRowsTableReferences
+                            ._songIdTable(db),
+                        referencedColumn: $$SongBackgroundRowsTableReferences
+                            ._songIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SongBackgroundRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $SongBackgroundRowsTable,
+      SongBackgroundRow,
+      $$SongBackgroundRowsTableFilterComposer,
+      $$SongBackgroundRowsTableOrderingComposer,
+      $$SongBackgroundRowsTableAnnotationComposer,
+      $$SongBackgroundRowsTableCreateCompanionBuilder,
+      $$SongBackgroundRowsTableUpdateCompanionBuilder,
+      (SongBackgroundRow, $$SongBackgroundRowsTableReferences),
+      SongBackgroundRow,
+      PrefetchHooks Function({bool songId})
     >;
 typedef $$ServiceItemRowsTableCreateCompanionBuilder =
     ServiceItemRowsCompanion Function({
@@ -3444,6 +4495,10 @@ class $LibraryDatabaseManager {
       $$AnnouncementRowsTableTableManager(_db, _db.announcementRows);
   $$SermonRowsTableTableManager get sermonRows =>
       $$SermonRowsTableTableManager(_db, _db.sermonRows);
+  $$VisitorsRowsTableTableManager get visitorsRows =>
+      $$VisitorsRowsTableTableManager(_db, _db.visitorsRows);
+  $$SongBackgroundRowsTableTableManager get songBackgroundRows =>
+      $$SongBackgroundRowsTableTableManager(_db, _db.songBackgroundRows);
   $$ServiceItemRowsTableTableManager get serviceItemRows =>
       $$ServiceItemRowsTableTableManager(_db, _db.serviceItemRows);
   $$SessionRowsTableTableManager get sessionRows =>

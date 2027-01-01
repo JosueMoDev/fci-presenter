@@ -13,19 +13,26 @@ bool canChooseOutput(OutputsState outputs) =>
 
 Future<void> chooseAndProject(
   BuildContext context,
-  ProjectableContent content,
-) => chooseAndProjectLatest(context, () => content);
+  ProjectableContent content, {
+  Fragment? fragment,
+}) => chooseAndProjectLatest(context, () => content, fragment: fragment);
 
 Future<bool> chooseAndProjectLatest(
   BuildContext context,
-  ProjectableContent Function() latest,
-) async {
+  ProjectableContent Function() latest, {
+  Fragment? fragment,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   if (!canChooseOutput(container.read(outputsProvider))) return false;
   final target = await askWhereToProject(context, title: latest().title);
   if (target == null || !context.mounted) return false;
   if (target.outputId case final outputId?) {
-    return await projectItemIn(context, latest(), outputId);
+    return await projectItemIn(context, latest(), outputId, fragment: fragment);
   }
-  return await projectItem(context, latest(), releasesApart: true);
+  return await projectItem(
+    context,
+    latest(),
+    fragment: fragment,
+    releasesApart: true,
+  );
 }

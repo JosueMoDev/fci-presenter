@@ -13,9 +13,12 @@ class ServiceRow extends StatelessWidget {
     required this.title,
     required this.isLive,
     required this.content,
+    this.fragment,
+    this.canProject = true,
     this.leading,
     this.subtitle,
     this.note,
+    this.onEdit,
     this.onRemove,
     this.onOpen,
     super.key,
@@ -27,9 +30,12 @@ class ServiceRow extends StatelessWidget {
   final String title;
   final bool isLive;
   final ProjectableContent content;
+  final Fragment? fragment;
+  final bool canProject;
   final Widget? leading;
   final String? subtitle;
   final String? note;
+  final VoidCallback? onEdit;
   final VoidCallback? onRemove;
   final VoidCallback? onOpen;
 
@@ -59,17 +65,23 @@ class ServiceRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PlayControl(
-                content: content,
-                label: 'Proyectar',
-                builder: (context, action) => _button(
-                  context,
-                  action.icon,
-                  action.label,
-                  action.onPressed,
+              if (canProject)
+                PlayControl(
+                  content: content,
+                  fragment: fragment,
+                  stopsWhenLive: true,
+                  label: 'Proyectar',
+                  builder: (context, action) => _button(
+                    context,
+                    action.icon,
+                    action.label,
+                    action.onPressed,
+                  ),
                 ),
-              ),
-              ProjectToButton(content: content),
+              if (canProject)
+                ProjectToButton(content: content, fragment: fragment),
+              if (onEdit case final onEdit?)
+                _button(context, LineIcons.pencil, 'Corregir', onEdit),
               if (onRemove case final onRemove?)
                 _button(
                   context,

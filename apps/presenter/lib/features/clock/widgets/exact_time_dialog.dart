@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/keyboard_state.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/number_wheel.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 import 'package:presenter/design_system/spacing.dart';
 
 Future<int?> askExactTime(BuildContext context, {required int seconds}) =>
@@ -22,8 +24,6 @@ class ExactTimeDialog extends StatefulWidget {
 }
 
 class _ExactTimeDialogState extends State<ExactTimeDialog> {
-  static const double _width = 400;
-
   late int _hours = widget.seconds ~/ Duration.secondsPerHour;
   late int _minutes =
       widget.seconds ~/ Duration.secondsPerMinute % Duration.minutesPerHour;
@@ -35,28 +35,15 @@ class _ExactTimeDialogState extends State<ExactTimeDialog> {
       _seconds;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: context.palette.panel,
-    title: const Text('Tiempo exacto'),
-    content: SizedBox(
-      width: _width,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Spacing.medium,
-        children: [
-          Text(
-            'Gira cada rueda o escribe el número.',
-            style: TextStyle(color: context.palette.mutedText),
-          ),
-          Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: (_, event) => _onKeyEvent(event),
-            child: _wheels(context),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => QuestionDialog(
+    icon: LineIcons.hourglass,
+    title: 'Tiempo exacto',
+    detail: 'Gira cada rueda o escribe el número.',
+    content: Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) => _onKeyEvent(event),
+      child: _wheels(context),
     ),
     actions: [
       OutlinedButton(

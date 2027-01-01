@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
-import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/design_system/inset_box.dart';
 
 class FolderRoute extends StatelessWidget {
   const new({required this.from, required this.to, super.key});
@@ -18,40 +18,32 @@ class FolderRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.background,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(Spacing.controlRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(_padding),
-        child: Column(
-          children: [
-            _stop(
-              palette,
-              label: 'De',
-              path: from,
-              pathStyle: TextStyle(color: palette.mutedText),
-              dot: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: palette.mutedText, width: _dotBorder),
-              ),
-              isLast: false,
+    return InsetBox(
+      child: Column(
+        children: [
+          _stop(
+            palette,
+            label: 'De',
+            path: from,
+            pathStyle: TextStyle(color: palette.mutedText),
+            dot: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: palette.mutedText, width: _dotBorder),
             ),
-            _stop(
-              palette,
-              label: 'A',
-              path: to,
-              pathStyle: TextStyle(
-                color: palette.text,
-                fontWeight: FontWeight.w500,
-              ),
-              dot: BoxDecoration(shape: BoxShape.circle, color: palette.accent),
-              isLast: true,
+            isLast: false,
+          ),
+          _stop(
+            palette,
+            label: 'A',
+            path: to,
+            pathStyle: TextStyle(
+              color: palette.text,
+              fontWeight: FontWeight.w500,
             ),
-          ],
-        ),
+            dot: BoxDecoration(shape: BoxShape.circle, color: palette.accent),
+            isLast: true,
+          ),
+        ],
       ),
     );
   }

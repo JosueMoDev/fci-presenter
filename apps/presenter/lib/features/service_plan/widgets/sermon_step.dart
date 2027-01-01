@@ -12,8 +12,11 @@ import 'package:presenter/features/service_plan/choose_passage.dart';
 import 'package:presenter/features/service_plan/markable_items.dart';
 import 'package:presenter/features/service_plan/play_item.dart';
 import 'package:presenter/features/service_plan/project_to.dart';
+import 'package:presenter/features/service_plan/sermon_points.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/widgets/bible_search_button.dart';
+import 'package:presenter/features/service_plan/widgets/entry_form.dart';
+import 'package:presenter/features/service_plan/widgets/point_list.dart';
 import 'package:presenter/features/service_plan/widgets/project_button.dart';
 import 'package:presenter/features/service_plan/widgets/projection_sample.dart';
 import 'package:presenter/features/service_plan/widgets/service_item_list.dart';
@@ -36,7 +39,8 @@ class SermonStep extends ConsumerWidget {
     final service = ref.read(servicePlanProvider.notifier);
     return MarkableList(
       items: [
-        if (!sermon.isEmpty)
+        ...markablePoints(context, ref, sermon),
+        if (sermon.hasCard)
           Markable(
             id: _cardId,
             onProject: () =>
@@ -78,6 +82,7 @@ class SermonStep extends ConsumerWidget {
               ),
             ],
           ),
+          _points(context, ref, sermon),
           SideBySide(
             fixedWidth: _sampleWidth,
             isFixedFirst: false,
@@ -90,6 +95,24 @@ class SermonStep extends ConsumerWidget {
   }
 
   Sermon _current(WidgetRef ref) => ref.read(servicePlanProvider).plan.sermon;
+
+  Widget _points(BuildContext context, WidgetRef ref, Sermon sermon) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.small,
+    children: [
+      _label(context, 'Puntos'),
+      EntryForm(
+        fieldKey: const ValueKey('point-text'),
+        buttonKey: const ValueKey('add-point'),
+        hint: 'Escribe un punto, o pega varios',
+        onAdd: (written) {
+          changeSermon(ref, (sermon) => sermon.withPointsFrom(written));
+          return null;
+        },
+      ),
+      if (sermon.points.isNotEmpty) PointList(sermon: sermon),
+    ],
+  );
 
   Widget _verses(BuildContext context, ServicePlanNotifier service) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,7 +144,7 @@ class SermonStep extends ConsumerWidget {
         context,
         key: const ValueKey('project-sermon'),
         label: 'Proyectar tarjeta',
-        content: sermon.isEmpty ? null : sermon.toProjectable(),
+        content: sermon.hasCard ? sermon.toProjectable() : null,
       ),
     ],
   );

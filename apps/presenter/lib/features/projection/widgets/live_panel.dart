@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/design_system/visible_scroll.dart';
 import 'package:presenter/features/projection/output_changes.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/widgets/live_summary.dart';
@@ -32,17 +33,20 @@ class LivePanel extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: SingleChildScrollView(
-              primary: false,
-              padding: const EdgeInsets.all(Spacing.medium),
-              child: outputs.connected.isEmpty
-                  ? const NoOutputs()
-                  : FocusTraversalGroup(
-                      child: OutputGrid(
-                        outputs: outputs.connected,
-                        openIds: outputs.openIds,
+            child: LayoutBuilder(
+              builder: (_, constraints) => VisibleScroll(
+                padding: const EdgeInsets.all(Spacing.medium),
+                child: outputs.connected.isEmpty
+                    ? const NoOutputs()
+                    : FocusTraversalGroup(
+                        child: OutputGrid(
+                          outputs: outputs.connected,
+                          openIds: outputs.openIds,
+                          availableHeight:
+                              constraints.maxHeight - Spacing.medium * 2,
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
           const Padding(

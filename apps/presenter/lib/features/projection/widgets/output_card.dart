@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/filled_wrap.dart';
+import 'package:presenter/design_system/fitted_height.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/widgets/apart_notice.dart';
@@ -14,13 +15,16 @@ import 'package:presenter/features/projection/widgets/output_status.dart';
 import 'package:presenter/features/projection/widgets/output_toggle.dart';
 import 'package:presenter/features/projection/widgets/release_button.dart';
 import 'package:presenter/features/projection/widgets/text_size_button.dart';
-import 'package:presenter/features/themes/background_image_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
 
 class OutputCard extends ConsumerWidget {
-  new({required this.output, required this.isProjecting})
+  new({required this.output, required this.isProjecting, required this.isWide})
     : super(key: ValueKey('output-card-${output.id}'));
 
+  static const double minWideWidth = 480;
   static const double _radius = 16;
+  static const double _padding = 12;
+  static const double _leastStageHeight = 72;
   static const double _gap = 12;
   static const double _factHeight = 20;
   static const double _projectingBorderWidth = 2;
@@ -37,12 +41,11 @@ class OutputCard extends ConsumerWidget {
 
   final Output output;
   final bool isProjecting;
+  final bool isWide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasImage = ref.watch(
-      backgroundImageProvider.select((chosen) => chosen?.image != null),
-    );
+    final hasImage = ref.watch(hasBackgroundImageProvider);
     final apart = ref.watch(
       apartOutputsProvider.select((apart) => apart[output.id]?.projection),
     );
@@ -60,38 +63,98 @@ class OutputCard extends ConsumerWidget {
         borderRadius: radius,
         child: ColoredBox(
           color: context.palette.raised,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutputStage(
-                key: ValueKey('output-stage-${output.id}'),
-                output: output,
-                isProjecting: isProjecting,
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.medium),
-                  child: _details(context, apart, hasImage: hasImage),
-                ),
-              ),
-            ],
-          ),
+          child: isWide
+              ? _sideBySide(context, apart, hasImage: hasImage)
+              : _stacked(context, apart, hasImage: hasImage),
         ),
       ),
     );
   }
 
-  Widget _details(
+  Widget _sideBySide(
+    BuildContext context,
+    ProjectionState? apart, {
+    required bool hasImage,
+  }) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(_padding, _padding, 0, _padding),
+          child: Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Spacing.small),
+              child: _stage(),
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(_padding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _facts(context, apart),
+              _buttons(apart, hasImage: hasImage),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _stacked(
     BuildContext context,
     ProjectionState? apart, {
     required bool hasImage,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: _stage()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                _padding,
+                _padding,
+                _padding,
+                0,
+              ),
+              child: _facts(context, apart),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(_padding, 0, _padding, _padding),
+        child: _buttons(apart, hasImage: hasImage),
+      ),
+    ],
+  );
+
+  Widget _stage() => ShrinkableHeight(
+    least: _leastStageHeight,
+    child: OutputStage(
+      key: ValueKey('output-stage-${output.id}'),
+      output: output,
+      isProjecting: isProjecting,
+    ),
+  );
+
+  Widget _facts(BuildContext context, ProjectionState? apart) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
     children: [
       _heading(),
-      const SizedBox(height: _gap),
+      const SizedBox(height: Spacing.small),
       const Divider(),
-      const SizedBox(height: _gap),
+      const SizedBox(height: Spacing.small),
       _fact(
         context,
         'Resolución',
@@ -105,12 +168,15 @@ class OutputCard extends ConsumerWidget {
           ConnectionIcon(connection, style: _factStyle),
         ),
       ],
-      const SizedBox(height: _gap),
+      const SizedBox(height: Spacing.small),
       if (apart != null) ...[
         ApartNotice(output: output, projection: apart),
-        const SizedBox(height: _gap),
+        const SizedBox(height: Spacing.small),
       ],
-      const Spacer(),
+    ],
+  );
+
+  Widget _buttons(ProjectionState? apart, {required bool hasImage}) =>
       FilledWrap(
         spacing: Spacing.small,
         isFirstWider: true,
@@ -127,9 +193,7 @@ class OutputCard extends ConsumerWidget {
             ],
           ),
         ],
-      ),
-    ],
-  );
+      );
 
   Widget _heading() => Row(
     crossAxisAlignment: CrossAxisAlignment.start,

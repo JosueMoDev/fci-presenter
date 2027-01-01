@@ -2,8 +2,9 @@ import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/keyboard_state.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
@@ -46,8 +47,6 @@ class ProjectToDialog extends ConsumerStatefulWidget {
 }
 
 class _ProjectToDialogState extends ConsumerState<ProjectToDialog> {
-  static const double _width = 420;
-
   String? _chosenId;
   String? _lostName;
 
@@ -61,16 +60,14 @@ class _ProjectToDialogState extends ConsumerState<ProjectToDialog> {
       ),
     );
     final outputs = _offered(ref.watch(outputsProvider));
-    return AlertDialog(
-      backgroundColor: context.palette.panel,
-      title: Text(widget._turnsOn ? '¿En qué pantalla?' : 'Proyectar en…'),
+    return QuestionDialog(
+      icon: widget._turnsOn ? LineIcons.power : LineIcons.screenPlay,
+      title: widget._turnsOn ? '¿En qué pantalla?' : 'Proyectar en…',
+      detail: widget.title,
       content: FocusScope(
         autofocus: true,
         onKeyEvent: (_, event) => _onKeyEvent(event, outputs),
-        child: SizedBox(
-          width: _width,
-          child: SingleChildScrollView(child: _content(outputs)),
-        ),
+        child: _content(outputs),
       ),
       actions: [
         OutlinedButton(
@@ -90,7 +87,6 @@ class _ProjectToDialogState extends ConsumerState<ProjectToDialog> {
     mainAxisSize: MainAxisSize.min,
     spacing: Spacing.small,
     children: [
-      Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w600)),
       for (final output in _options(outputs))
         TargetOption(
           output: output,

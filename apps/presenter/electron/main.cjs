@@ -15,6 +15,7 @@ const path = require('node:path');
 const { openDatabase } = require('./database.cjs');
 const { describeDisplays, placeOutput } = require('./displays.cjs');
 const { createFileServer } = require('./files.cjs');
+const { describeGraphics, measureWindow } = require('./graphics_report.cjs');
 const { ImageFolder } = require('./image_folder.cjs');
 const { OutputWindows } = require('./output_windows.cjs');
 const { VideoConverter } = require('./video_converter.cjs');
@@ -70,6 +71,7 @@ const createOutputWindow = () =>
     frame: false,
     focusable: false,
     hasShadow: false,
+    roundedCorners: false,
     resizable: false,
     fullscreenable: false,
     enableLargerThanScreen: true,
@@ -109,11 +111,11 @@ async function chooseFolder() {
   return canceled ? null : filePaths[0];
 }
 
-async function pickFiles(filter) {
+async function pickFiles(filter, { button = 'Agregar', isSingle = false } = {}) {
   const { canceled, filePaths } = await dialog.showOpenDialog(operatorWindow, {
-    buttonLabel: 'Agregar',
+    buttonLabel: button,
     filters: [filter],
-    properties: ['openFile', 'multiSelections'],
+    properties: isSingle ? ['openFile'] : ['openFile', 'multiSelections'],
   });
   pickedFiles.clear();
   if (canceled) return [];
@@ -124,6 +126,7 @@ async function pickFiles(filter) {
 }
 
 const imageFilter = { name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png'] };
+const songFilter = { name: 'Canciones', extensions: ['json'] };
 const serviceFilter = {
   name: 'PDF, imágenes y video',
   extensions: ['pdf', ...imageFilter.extensions, 'mp4', 'mov', 'm4v'],
@@ -156,6 +159,7 @@ const requests = {
   'images.append': (part) => imageFolder.append(part),
   'images.pick': () => pickFiles(imageFilter),
   'files.pick': () => pickFiles(serviceFilter),
+  'songs.pick': () => pickFiles(songFilter, { button: 'Abrir', isSingle: true }),
   'videos.canConvert': (name) => videoConverter.canConvert(name),
   'videos.convert': (names) => videoConverter.convert(names),
   'videos.cancel': () => videoConverter.cancel(),
@@ -227,6 +231,22 @@ function blockNetwork() {
   );
 }
 
+async function showGraphicsReport() {
+  const measured = await Promise.all(
+    outputs.windows().map((window) => measureWindow(window.webContents)),
+  );
+  if (!operatorWindow) return;
+  await dialog.showMessageBox(operatorWindow, {
+    message: 'Diagnóstico de gráficos',
+    detail: describeGraphics({
+      features: app.getGPUFeatureStatus(),
+      displays: screen.getAllDisplays(),
+      outputs: measured,
+    }),
+    buttons: ['Cerrar'],
+  });
+}
+
 function setMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
@@ -255,7 +275,11 @@ function setMenu() {
       },
       {
         label: 'Ventana',
-        submenu: [{ role: 'minimize', label: 'Minimizar' }],
+        submenu: [
+          { role: 'minimize', label: 'Minimizar' },
+          { type: 'separator' },
+          { label: 'Diagnóstico de gráficos', click: showGraphicsReport },
+        ],
       },
     ]),
   );

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Fondos en movimiento</title>
+<meta name="claude:search" content="Muestra interactiva de cuatro fondos animados para proyectar detrás de la letra de una canción: ondas, luces, pulso y barras. Se elige uno, se cambia el color y se marca el compás con un botón de ritmo. Pantalla grande oscura con miniaturas en vivo. También: motion backgrounds, visual loops, visualizador de música.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17121f;color:#f6f1ea;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:0 0 16px;font-weight:650}
+#stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+#stage:fullscreen{border-radius:0;width:100vw;height:100vh;aspect-ratio:auto}
+#stage canvas{width:100%;height:100%;display:block}
+#lyric{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;padding:5%;font-weight:700;font-size:clamp(22px,5.4vw,68px);line-height:1.25;text-shadow:0 2px 14px #000c,0 0 3px #000a}
+#stage:fullscreen #lyric{font-size:6.4vw}
+#lyric[hidden]{display:none}
+#pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid #5b4d70;background:#2a2138;padding:8px 16px}
+button:focus-visible{outline:3px solid #ffb35c;outline-offset:2px}
+button[aria-pressed=true]{border-color:#c9adff;background:#47327a}
+#pick button{padding:0;overflow:hidden;border-width:2px;text-align:left}
+#pick canvas{width:100%;aspect-ratio:16/9;display:block}
+#pick span{display:block;padding:8px 12px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#tap{background:#f6f1ea;color:#1d1530;border-color:#f6f1ea;font-weight:700;padding:12px 28px;font-size:18px}
+#tap:active{transform:scale(.97)}
+#say{min-width:15em;color:#cfc4dd}
+@media(max-width:600px){#pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<h1>Fondos en movimiento</h1>
+<div id="stage"><canvas id="big"></canvas><p id="lyric">Con gozo levanto mi voz<br>cantamos con alegría</p></div>
+<div id="pick" role="group" aria-label="Fondo"></div>
+<div class="row"><button id="tap">Ritmo</button><button id="calm">Ritmo tranquilo</button><span id="say" role="status">Pulsa Ritmo cuatro veces al compás de la música.</span></div>
+<div class="row"><span id="colors" class="row" style="margin:0" role="group" aria-label="Color"></span><button id="text" aria-pressed="true">Letra</button><button id="move">Pausar</button><button id="full">Pantalla completa</button></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,sin=Math.sin;
+const palettes={Morado:['#150c2e','#43217c',[186,140,255],[255,140,214]],Azul:['#03111d','#0d3c5a',[90,200,255],[110,255,214]],Atardecer:['#241033','#8a3d2c',[255,170,90],[255,110,130]]};
+const names=['Ondas','Luces','Pulso','Barras'];
+let color='Morado',kind=0,bpm=60,beat=0,secs=0,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,taps=[];
+const rgba=(c,a)=>`rgba(${c},${a})`;
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const pulse=b=>{const p=b-Math.floor(b);return p<.18?sin(p/.18*Math.PI/2):((1-p)/.82)**2};
+
+const draw=[
+(g,w,h,A,B)=>{
+  const up=pulse(beat);
+  for(let i=0;i<6;i++){
+    const c=mix(A,B,i/5),base=h*(.4+i*.105),amp=h*(.035+.012*i)*(.65+.6*up);
+    g.beginPath();
+    for(let s=0;s<=80;s++){const x=s/80,y=base+amp*(sin(x*TAU*(1.1+i*.13)+beat*TAU/8+i*1.3)+.45*sin(x*TAU*2.3-beat*TAU/16+i));s?g.lineTo(x*w,y):g.moveTo(0,y)}
+    g.strokeStyle=rgba(c,.42+.2*up);g.lineWidth=h*.004;g.stroke();
+    g.lineTo(w,h);g.lineTo(0,h);
+    const f=g.createLinearGradient(0,base-amp,0,h);f.addColorStop(0,rgba(c,.2));f.addColorStop(1,rgba(c,0));g.fillStyle=f;g.fill();
+  }
+},
+(g,w,h,A,B)=>{
+  const up=pulse(beat);
+  for(let i=0;i<7;i++){
+    const x=w*(.04+i*.153),a=sin(beat*TAU/8+i*.9)*.42,open=.045+.05*up,L=h*1.25,c=mix(A,B,i/6);
+    const f=g.createLinearGradient(x,0,x+sin(a)*L,L);f.addColorStop(0,rgba(c,.6));f.addColorStop(.5,rgba(c,.2));f.addColorStop(1,rgba(c,0));
+    for(const k of[1,.5]){g.beginPath();g.moveTo(x-w*.004,-h*.02);g.lineTo(x+w*.004,-h*.02);g.lineTo(x+sin(a+open*k)*L,L);g.lineTo(x+sin(a-open*k)*L,L);g.fillStyle=f;g.fill()}
+    const r=g.createRadialGradient(x,0,0,x,0,h*.09);r.addColorStop(0,rgba([255,255,255],.65));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(x-h*.1,0,h*.2,h*.1);
+  }
+  for(let i=0;i<46;i++){const x=(i*.6180339+secs*.006*(1+i%3))%1,y=1-(i*.381966+secs*.014*(1+i%4))%1;g.beginPath();g.arc(x*w,y*h,h*(.0018+.0014*(i%3)),0,TAU);g.fillStyle=rgba(B,.35);g.fill()}
+},
+(g,w,h,A,B)=>{
+  const up=pulse(beat),R=Math.hypot(w,h)/2,n=Math.floor(beat);
+  const f=g.createRadialGradient(w/2,h/2,0,w/2,h/2,h*(.42+.1*up));f.addColorStop(0,rgba(A,.34));f.addColorStop(1,rgba(A,0));g.fillStyle=f;g.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){
+    const age=(beat-n+i)/8,r=R*(.06+age**.85),c=mix(A,B,age),a=(1-age)*Math.min(1,age*9);
+    g.beginPath();g.arc(w/2,h/2,r,0,TAU);g.strokeStyle=rgba(c,.75*a);g.lineWidth=h*(.004+.012*(1-age));g.stroke();
+    g.beginPath();g.arc(w/2,h/2,r,0,TAU);g.strokeStyle=rgba(c,.14*a);g.lineWidth=h*.07;g.stroke();
+  }
+},
+(g,w,h,A,B)=>{
+  const N=44,up=pulse(beat),gap=w/N,floor=h*.88;
+  for(let i=0;i<N;i++){
+    const m=Math.abs(i-(N-1)/2)/(N/2),wave=.5+.28*sin(i*1.7+beat*TAU/4)+.22*sin(i*.63-beat*TAU/8);
+    const H=h*(.05+.5*(1-.55*m)*wave*(.45+.55*up)),x=i*gap+gap*.18,b=gap*.64,c=mix(A,B,m);
+    const f=g.createLinearGradient(0,floor-H,0,floor);f.addColorStop(0,rgba(c,.85));f.addColorStop(1,rgba(c,.18));
+    g.fillStyle=f;g.beginPath();g.roundRect(x,floor-H,b,H,[b*.3,b*.3,0,0]);g.fill();
+    const q=g.createLinearGradient(0,floor,0,h);q.addColorStop(0,rgba(c,.2));q.addColorStop(1,rgba(c,0));g.fillStyle=q;g.fillRect(x,floor+h*.006,b,Math.min(H*.3,h*.12));
+  }
+}];
+
+const paint=(cv,k,veil)=>{
+  const s=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*s),h=Math.round(cv.clientHeight*s);
+  if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d'),[a,b,A,B]=palettes[color];
+  g.globalCompositeOperation='source-over';
+  const f=g.createLinearGradient(0,0,w,h);f.addColorStop(0,a);f.addColorStop(1,b);g.fillStyle=f;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='lighter';draw[k](g,w,h,A,B);
+  g.globalCompositeOperation='source-over';
+  if(veil){const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,.1)');v.addColorStop(.5,'rgba(0,0,0,.46)');v.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=v;g.fillRect(0,0,w,h)}
+};
+
+$('pick').innerHTML=names.map((n,i)=>`<button id="k${i}" aria-pressed="${i===0}"><canvas></canvas><span>${n}</span></button>`).join('');
+$('colors').innerHTML=Object.keys(palettes).map(n=>`<button id="c${n}" aria-pressed="${n===color}">${n}</button>`).join('');
+const minis=[...document.querySelectorAll('#pick canvas')];
+const all=()=>{paint($('big'),kind,!$('lyric').hidden);minis.forEach((m,i)=>paint(m,i,false))};
+let last=performance.now(),odd=0;
+const frame=now=>{
+  const d=Math.min(.1,(now-last)/1000);last=now;
+  if(moving){beat+=d*bpm/60;secs+=d;paint($('big'),kind,!$('lyric').hidden);if(odd^=1)minis.forEach((m,i)=>paint(m,i,false))}
+  requestAnimationFrame(frame);
+};
+names.forEach((_,i)=>$('k'+i).onclick=()=>{kind=i;names.forEach((_,j)=>$('k'+j).setAttribute('aria-pressed',j===i));all()});
+Object.keys(palettes).forEach(n=>$('c'+n).onclick=()=>{color=n;Object.keys(palettes).forEach(m=>$('c'+m).setAttribute('aria-pressed',m===n));all()});
+const setMoving=v=>{moving=v;$('move').textContent=v?'Pausar':'Mover'};
+const tap=()=>{
+  const now=performance.now();
+  if(taps.length&&now-taps.at(-1)>2000)taps=[];
+  taps=[...taps,now].slice(-8);
+  if(taps.length<4){$('say').textContent=`Sigue al compás: ${taps.length} de 4`;return}
+  bpm=Math.max(40,Math.min(180,60000*(taps.length-1)/(now-taps[0])));
+  beat=Math.round(beat);setMoving(true);
+  $('say').textContent=`Va a ${Math.round(bpm)} pulsos por minuto.`;
+};
+$('tap').onpointerdown=tap;
+$('tap').onclick=e=>{if(e.detail===0)tap()};
+$('calm').onclick=()=>{bpm=60;taps=[];$('say').textContent='Ritmo tranquilo.'};
+$('text').onclick=()=>{const l=$('lyric');l.hidden=!l.hidden;$('text').setAttribute('aria-pressed',!l.hidden);all()};
+$('move').onclick=()=>setMoving(!moving);
+$('full').onclick=()=>{const r=$('stage').requestFullscreen?.();if(r)r.catch(()=>{$('say').textContent='Aquí no se puede usar la pantalla completa.'})};
+new ResizeObserver(all).observe($('stage'));
+setMoving(moving);all();requestAnimationFrame(frame);
+}</script></body></html>

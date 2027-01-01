@@ -56,6 +56,7 @@ class ApartNotice extends ConsumerWidget {
                 dimension: _controlSize,
                 child: SlideshowButton(
                   isRunning: slideshow,
+                  origin: content.origin,
                   detail: 'en ${output.name}',
                   iconSize: 18,
                   onPressed: () =>

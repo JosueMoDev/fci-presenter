@@ -114,6 +114,8 @@ class _ElectronOutputState extends State<ElectronOutput> {
         animation: content.animation,
         background: content.background,
         image: _image,
+        fadesImage: content.fadesImage,
+        motion: content.motion,
         theme: content.theme,
         textSize: content.textSize,
         imageShade: content.imageShade,

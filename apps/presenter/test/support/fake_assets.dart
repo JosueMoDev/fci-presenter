@@ -36,6 +36,7 @@ class FakeAssets implements AssetStore {
   AssetLocation? nextLocation;
   List<XFile> nextFiles = [];
   Completer<void>? copyGate;
+  Completer<void>? readGate;
   bool failsToCopy = false;
   bool hasSubfolders = false;
   Map<String, String> renames = {};
@@ -137,6 +138,7 @@ class FakeAssets implements AssetStore {
   @override
   Future<Uint8List?> read(String name) async {
     calls.add('read $name');
+    await readGate?.future;
     if (saved[name] case final bytes?) return bytes;
     return current.contains(name) ? Uint8List.fromList(name.codeUnits) : null;
   }

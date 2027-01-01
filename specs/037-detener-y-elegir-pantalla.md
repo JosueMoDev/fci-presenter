@@ -17,6 +17,7 @@ Vale para todos los elementos de Mi servicio: bienvenida, lectura, canciones, pr
 - Detener lo quita de lo general: queda solo el fondo. Las pantallas siguen encendidas y el elemento sigue en el servicio.
 - No cierra ni mueve lo que esté abierto. En eso se distingue de Limpiar.
 - Después el botón vuelve a ser Reproducir o Proyectar, y empieza desde el principio.
+- En las filas con «En vivo» (canciones, versículos, puntos, anuncios, ofrendas y visitas) el botón es siempre Detener, aunque no haya pantallas encendidas o se haya corregido el texto. Para enviar el texto corregido se detiene y se proyecta de nuevo (cambio pedido por el equipo el 2027-01-01).
 - Un doble clic en Reproducir no lo detiene.
 - Si se cambia el texto de la bienvenida o de la predicación mientras está en vivo, el botón sigue en Proyectar, para enviar el texto nuevo sin dejar la pantalla vacía.
 - `⌥Enter` hace lo mismo que el botón, como hoy.
@@ -28,7 +29,7 @@ Vale para todos los elementos de Mi servicio: bienvenida, lectura, canciones, pr
 - Muestra «Todas las pantallas», elegida al abrir, y cada pantalla disponible. Con una sola disponible, muestra solo esa, ya elegida.
 - Se elige una opción con un clic o con `↓` y `↑`. **Encender y proyectar** o Enter confirman; Cancelar o Escape no cambian nada.
 - Al confirmar, la pantalla se enciende mostrando ya ese elemento, sin que se vea antes lo anterior.
-- Un elemento que ya estaba en vivo sin pantallas, como la bienvenida al abrir la app, también abre la ventana y conserva la línea en la que iba.
+- La bienvenida, la lectura, la tarjeta de la predicación o un archivo que ya estaba en vivo sin pantallas también abre la ventana y conserva la línea en la que iba.
 - Si ya hay una pantalla proyectando, no pregunta: proyecta de inmediato, como hoy.
 - Si no hay ninguna conectada, queda listo en el panel, como hoy, y un aviso dice que no hay pantallas conectadas.
 - Si la elegida se desconecta con la ventana abierta, hay que elegir de nuevo.
@@ -49,6 +50,7 @@ Vale para todos los elementos de Mi servicio: bienvenida, lectura, canciones, pr
 - CA-11: si la elegida se desconecta o no enciende, lo avisa y la app sigue funcionando.
 - CA-12: todo se puede hacer con el teclado, y el lector anuncia Detener y las opciones.
 - CA-13: funciona igual en la versión para High Sierra.
+- CA-14: una fila que dice «En vivo» ofrece siempre Detener, con el botón y con `⌥Enter`.
 
 ## Límite
 

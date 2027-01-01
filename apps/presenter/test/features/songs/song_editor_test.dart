@@ -33,6 +33,8 @@ void main() {
     expect(previewLine(2), findsOneWidget);
     expect(previewLine(3), findsNothing);
     await tapText(tester, 'Guardar');
+    await tester.tap(find.byTooltip('Cerrar'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsNothing);
     expect(lineTile(2), findsOneWidget);
@@ -93,6 +95,8 @@ void main() {
 
     songs.failsToSave = false;
     await tapText(tester, 'Guardar');
+    await tester.tap(find.byTooltip('Cerrar'));
+    await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
     expect(lineTile(1), findsOneWidget);
   });

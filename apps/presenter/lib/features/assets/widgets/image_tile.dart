@@ -12,6 +12,8 @@ class ImageTile extends StatelessWidget {
     required this.isInUse,
     required this.onUse,
     required this.onDelete,
+    this.isMarked,
+    this.lock,
     super.key,
   });
 
@@ -21,6 +23,10 @@ class ImageTile extends StatelessWidget {
   final bool isInUse;
   final VoidCallback onUse;
   final VoidCallback onDelete;
+  final bool? isMarked;
+  final String? lock;
+
+  bool get _isHighlighted => isMarked ?? isInUse;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -30,44 +36,69 @@ class ImageTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(Spacing.controlRadius),
       side: BorderSide(
         width: 2,
-        color: isInUse ? context.palette.accent : context.palette.border,
+        color: _isHighlighted ? context.palette.accent : context.palette.border,
       ),
     ),
     child: InkWell(
       onTap: onUse,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Image(
-              image: ResizeImage(imageSourceOf(image), width: _thumbnailWidth),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const Center(child: Text('No se puede abrir')),
+      child: Semantics(
+        checked: isMarked,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image(
+                    image: ResizeImage(
+                      imageSourceOf(image),
+                      width: _thumbnailWidth,
+                    ),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const Center(child: Text('No se puede abrir')),
+                  ),
+                  if (isMarked ?? false)
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: const EdgeInsets.all(Spacing.small),
+                        child: CircleAvatar(
+                          radius: 14,
+                          backgroundColor: context.palette.accent,
+                          child: const LineIcon(
+                            LineIcons.check,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Row(
-            children: [
-              const SizedBox(width: Spacing.small),
-              Expanded(
-                child: Text(
-                  image.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12),
+            Row(
+              children: [
+                const SizedBox(width: Spacing.small),
+                Expanded(
+                  child: Text(
+                    image.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: isInUse
-                    ? 'Está en uso. Elige otro fondo para borrarla'
-                    : 'Borrar',
-                onPressed: isInUse ? null : onDelete,
-                icon: const LineIcon(LineIcons.trash, size: 18),
-              ),
-            ],
-          ),
-        ],
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: lock ?? 'Borrar',
+                  onPressed: lock == null ? onDelete : null,
+                  icon: const LineIcon(LineIcons.trash, size: 18),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );

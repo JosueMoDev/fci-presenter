@@ -5,6 +5,7 @@ import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/design_system/line_icon.dart';
 import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
+import 'package:presenter/features/animations/animation_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/animations/animation_style.dart';
@@ -58,7 +59,7 @@ class _AnimationOptionState extends State<AnimationOption> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Sample(animation: widget.animation),
+            _Sample(animation: widget.animation, isChosen: widget.isChosen),
             _caption(context),
           ],
         ),
@@ -104,12 +105,13 @@ class _AnimationOptionState extends State<AnimationOption> {
 }
 
 class _Sample extends ConsumerWidget {
-  const new({required this.animation});
+  const new({required this.animation, required this.isChosen});
 
   static const double _aspectRatio = 2;
   static const double _zoom = 1.4;
 
   final OccasionAnimation animation;
+  final bool isChosen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ClipRRect(
@@ -127,7 +129,9 @@ class _Sample extends ConsumerWidget {
           ),
           OutputAnimation(
             animation: animation,
-            isAnimated: !MediaQuery.disableAnimationsOf(context),
+            isAnimated:
+                (isChosen || ref.watch(movesPreviewsProvider)) &&
+                !MediaQuery.disableAnimationsOf(context),
             startsFull: true,
             zoom: _zoom,
           ),

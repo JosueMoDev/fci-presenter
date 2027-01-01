@@ -14,5 +14,6 @@ abstract class Fragment with _$Fragment {
     @Default(FragmentLayout.full) FragmentLayout layout,
     Picture? picture,
     String? video,
+    @Default(<String>[]) List<String> names,
   }) = _Fragment;
 }

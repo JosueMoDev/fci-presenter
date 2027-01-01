@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/service_title.dart';
@@ -71,6 +72,7 @@ class ServiceHeader extends ConsumerWidget {
   }) async {
     final isConfirmed = await askConfirmation(
       context,
+      icon: LineIcons.doneAll,
       title: '¿Finalizar el servicio?',
       message:
           'Se vaciará Mi servicio ($itemCount), con sus anuncios. Las '

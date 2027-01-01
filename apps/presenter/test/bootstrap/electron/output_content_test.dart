@@ -52,6 +52,7 @@ void main() {
       projection: _projection,
       background: OutputBackgroundStyle.values.last,
       imageName: 'niño #1.jpg',
+      fadesImage: true,
       theme: const ProjectionTheme(family: TextFamily.serif, hasShadow: true),
       textSize: OutputTextSize.oneHundredTwenty,
       imageShade: ImageShade.half,
@@ -63,6 +64,7 @@ void main() {
     expect(received.projection, _projection);
     expect(received.background, content.background);
     expect(received.imageName, content.imageName);
+    expect(received.fadesImage, isTrue);
     expect(received.theme, content.theme);
     expect(received.textSize, content.textSize);
     expect(received.imageShade, content.imageShade);

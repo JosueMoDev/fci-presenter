@@ -6,6 +6,7 @@ import 'package:core/src/service_plan/domain/sermon.dart';
 import 'package:core/src/service_plan/domain/service_item.dart';
 import 'package:core/src/service_plan/domain/service_section.dart';
 import 'package:core/src/service_plan/domain/service_step.dart';
+import 'package:core/src/service_plan/domain/visitors.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'service_plan.freezed.dart';
@@ -16,12 +17,13 @@ abstract class ServicePlan with _$ServicePlan {
     @Default(<ServiceItem>[]) List<ServiceItem> items,
     @Default(defaultWelcome) String welcome,
     @Default(Sermon()) Sermon sermon,
+    @Default(Visitors()) Visitors visitors,
     @Default(false) bool canRecover,
   }) = _ServicePlan;
 
   const new _();
 
-  bool get isEmpty => items.isEmpty && sermon.isEmpty;
+  bool get isEmpty => items.isEmpty && sermon.isEmpty && visitors.names.isEmpty;
 
   ProjectableContent? get reading =>
       itemsIn(ServiceSection.reading).firstOrNull?.content;

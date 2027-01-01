@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/assets/asset_folder_notifier.dart';
 import 'package:presenter/features/assets/asset_providers.dart';
 import 'package:presenter/features/assets/widgets/move_folder_dialog.dart';
@@ -59,6 +60,7 @@ Future<bool> _confirmWithoutPrevious(
   AssetFolderStatus after,
 ) => askConfirmation(
   context,
+  icon: LineIcons.folder,
   title: 'La carpeta anterior no está disponible',
   message:
       'Sus imágenes no se pueden copiar y se quedan donde están: '

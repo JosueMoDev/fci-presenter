@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/marking/markable.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
@@ -23,7 +24,13 @@ List<Markable> markableItems(
       Markable(
         id: item.content.origin,
         onOpen: () => unawaited(openItem(context, item.content)),
-        onProject: () => unawaited(playOrStop(context, item.content)),
+        onProject: () => unawaited(
+          playOrStop(
+            context,
+            item.content,
+            stopsWhenLive: section != ServiceSection.files,
+          ),
+        ),
         onProjectTo: () => unawaited(chooseAndProject(context, item.content)),
         onRemove: () => unawaited(_askAndRemove(context, ref, item, index)),
         onMove: (step) {
@@ -46,6 +53,7 @@ Future<void> _askAndRemove(
   if (isLiveIn(ref.read(projectionProvider), item.content.origin)) {
     final isConfirmed = await askConfirmation(
       context,
+      icon: LineIcons.trash,
       title: '¿Quitar "${item.content.title}"?',
       message: 'Está en vivo. Las pantallas quedarán solo con el fondo.',
       confirmLabel: 'Quitar',

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter/design_system/confirmation_dialog.dart';
+import 'package:presenter/design_system/line_icons.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/session_keeper.dart';
 import 'package:presenter/features/service_plan/live_service.dart';
@@ -29,6 +30,7 @@ class CloseGuard {
       }
       return await askConfirmation(
         context,
+        icon: LineIcons.power,
         title: 'Cerrar la app',
         message:
             'Hay pantallas de proyección abiertas. '

@@ -27,6 +27,16 @@ class SongLabelRows extends Table {
   Set<Column<Object>> get primaryKey => {songId, kind, position};
 }
 
+@DataClassName('SongBackgroundRow')
+class SongBackgroundRows extends Table {
+  TextColumn get songId =>
+      text().references(SongRows, #id, onDelete: KeyAction.cascade)();
+  TextColumn get background => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {songId};
+}
+
 @DataClassName('AnnouncementRow')
 class AnnouncementRows extends Table {
   TextColumn get id => text()();
@@ -45,6 +55,16 @@ class SermonRows extends Table {
   BoolColumn get isFinished => boolean()();
   TextColumn get topic => text()();
   TextColumn get preacher => text()();
+  TextColumn get points => text().withDefault(const Constant('[]'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {isFinished};
+}
+
+@DataClassName('VisitorsRow')
+class VisitorsRows extends Table {
+  BoolColumn get isFinished => boolean()();
+  TextColumn get names => text()();
 
   @override
   Set<Column<Object>> get primaryKey => {isFinished};
@@ -78,6 +98,8 @@ class SessionRows extends Table {
     SongLabelRows,
     AnnouncementRows,
     SermonRows,
+    VisitorsRows,
+    SongBackgroundRows,
     ServiceItemRows,
     SessionRows,
   ],
@@ -86,9 +108,11 @@ class LibraryDatabase extends _$LibraryDatabase {
   new(super.e);
 
   static const welcomeRowId = 4;
+  static const visitorsMessageRowId = 5;
+  static const visitorsPaceRowId = 6;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -118,6 +142,11 @@ class LibraryDatabase extends _$LibraryDatabase {
       if (from >= 2 && from < 7) {
         await migrator.addColumn(serviceItemRows, serviceItemRows.interval);
       }
+      if (from >= 5 && from < 8) {
+        await migrator.addColumn(sermonRows, sermonRows.points);
+      }
+      if (from < 9) await migrator.createTable(visitorsRows);
+      if (from < 10) await migrator.createTable(songBackgroundRows);
       if (from < 5) {
         await migrator.addColumn(announcementRows, announcementRows.kind);
         await migrator.createTable(sermonRows);

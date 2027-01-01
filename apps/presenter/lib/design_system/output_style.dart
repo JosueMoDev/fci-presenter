@@ -19,6 +19,7 @@ abstract final class OutputStyle {
 
   static const _haloBlurFactors = [0.06, 0.14, 0.3];
 
+  static const warmLine = Color(0xFFFFB457);
   static const red = Color(0xFFFF5247);
   static const black = Color(0xFF000000);
 

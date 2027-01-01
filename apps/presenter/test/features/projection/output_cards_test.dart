@@ -67,7 +67,10 @@ void main() {
   testWidgets('027 CA-03 the preview fills the width of its card', (
     tester,
   ) async {
-    await pumpOutputCards(tester, [_television, _monitor]);
+    await pumpOutputCards(tester, [
+      _television,
+      _monitor,
+    ], window: const Size(1280, 1000));
 
     for (final id in ['tv', 'monitor']) {
       final card = tester.getRect(outputCard(id));

@@ -56,6 +56,32 @@ class ApartOutputsNotifier extends Notifier<Map<String, ApartOutput>> {
     }
   }
 
+  void changeInterval(ContentOrigin origin, SlideInterval? interval) {
+    for (final MapEntry(key: id, value: apart) in state.entries) {
+      final ProjectionState(:liveContent, :liveFragment) = apart.projection;
+      if (liveFragment == null || liveContent?.origin != origin) continue;
+      if (liveContent == null) continue;
+      _apply(
+        id,
+        Replace(
+          content: liveContent.copyWith(interval: interval),
+          fragmentId: liveFragment.id,
+        ),
+      );
+    }
+  }
+
+  void refresh(ProjectableContent content) {
+    for (final MapEntry(key: id, value: apart) in state.entries) {
+      final live = apart.projection.liveContent;
+      final shown = apart.projection.liveFragment;
+      if (shown == null || live?.origin != content.origin) continue;
+      final refreshed = content.keeping(shown);
+      if (refreshed == live) continue;
+      _apply(id, Replace(content: refreshed, fragmentId: shown.id));
+    }
+  }
+
   void next(String outputId) => _apply(outputId, const Next());
 
   void previous(String outputId) => _apply(outputId, const Previous());

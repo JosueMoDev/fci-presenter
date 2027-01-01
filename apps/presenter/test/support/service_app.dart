@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/projection/projection_screen.dart';
 import 'package:presenter/features/projection/session_keeper.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
+import 'package:presenter/features/songs/song_import_providers.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/startup/startup_screen.dart';
 
@@ -83,10 +85,19 @@ class StoredService implements ServicePlanRepository {
   }
 
   @override
+  Future<void> saveVisitors(Visitors visitors) async {
+    _failIfNeeded();
+    plan = plan.copyWith(visitors: visitors);
+  }
+
+  @override
   Future<void> finish() async {
     _failIfNeeded();
     _finished = plan;
-    plan = ServicePlan(welcome: plan.welcome);
+    plan = ServicePlan(
+      welcome: plan.welcome,
+      visitors: plan.visitors.copyWith(names: const []),
+    );
   }
 
   @override
@@ -130,6 +141,7 @@ class ServiceApp {
   final Alarm? alarm;
   final StoredService service;
   final FakeSongRepository songs;
+  List<XFile> songFiles = [];
   final FakeAnnouncementRepository announcements;
   final FakeAssets assets;
   final session = StoredSession();
@@ -161,6 +173,10 @@ class ServiceApp {
         sessionStoreProvider.overrideWithValue(session),
         servicePlanRepositoryProvider.overrideWithValue(service),
         songRepositoryProvider.overrideWithValue(songs),
+        pickSongFileProvider.overrideWithValue(() async => songFiles),
+        readSongImportProvider.overrideWithValue(
+          (bytes, library) async => SongImport.tryRead(bytes, library: library),
+        ),
         announcementRepositoryProvider.overrideWithValue(announcements),
         clockProvider.overrideWithValue(() => DateTime(2027, 1, 3, 9)),
       ],

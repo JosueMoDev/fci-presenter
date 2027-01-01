@@ -23,6 +23,7 @@ import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
 import 'package:presenter/features/projection/widgets/screen_shortcuts.dart';
 import 'package:presenter/features/service_plan/choose_passage.dart';
+import 'package:presenter/features/service_plan/last_point_notifier.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/service_step_notifier.dart';
 import 'package:presenter/features/songs/song_editor.dart';
@@ -46,8 +47,9 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   static const double _contentBase = 620;
   static const double _minWidthSideBySide =
       _panelBase + _contentBase + Spacing.medium;
+  static const double _minWidthSplit = 1000;
   static const double _stackedPanelShare = 0.6;
-  static const double _stackedVideoShare = 0.7;
+  static const double _tallPanelShare = 0.7;
 
   final _searchFocus = FocusNode();
   final Map<LibrarySection, FocusNode> _tabFocus = {
@@ -66,6 +68,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   @override
   Widget build(BuildContext context) {
     ref
+      ..listen(lastPointProvider, (_, _) {})
       ..listen(
         servicePlanProvider.select((service) => service.hasFailed),
         (_, hasFailed) => _warnAboutService(hasFailed: hasFailed),
@@ -115,7 +118,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
                                       constraints.maxWidth >=
                                           _minWidthSideBySide
                                       ? _sideBySide(constraints.maxWidth)
-                                      : _stacked(constraints.maxHeight),
+                                      : _stacked(constraints.biggest),
                                 ),
                               ),
                             ],
@@ -145,22 +148,24 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
     ],
   );
 
-  Widget _stacked(double height) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Spacing.medium,
-    children: [
-      ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: height * _stackedShare),
-        child: const _Preview(),
-      ),
-      Expanded(child: _content()),
-    ],
-  );
-
-  double get _stackedShare =>
-      ref.watch(videoProvider.select((video) => video.clip != null))
-      ? _stackedVideoShare
-      : _stackedPanelShare;
+  Widget _stacked(Size area) {
+    final isSplit = area.width >= _minWidthSplit;
+    final hasVideo = ref.watch(
+      videoProvider.select((video) => video.clip != null),
+    );
+    final share = isSplit || hasVideo ? _tallPanelShare : _stackedPanelShare;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.medium,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: area.height * share),
+          child: _Preview(isSplit: isSplit),
+        ),
+        Expanded(child: _content()),
+      ],
+    );
+  }
 
   Widget _content() =>
       ReadingPosition(2, child: SectionPanel(searchFocus: _searchFocus));
@@ -236,24 +241,45 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
 }
 
 class _Preview extends StatelessWidget {
-  const new();
+  const new({this.isSplit = false});
 
   static const double _minTallHeight = 560;
+  static const _liveShare = 6;
+  static const _toolsShare = 5;
+
+  final bool isSplit;
 
   @override
-  Widget build(BuildContext context) => ReadingPosition(
-    3,
-    child: LayoutBuilder(
-      builder: (_, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: Spacing.medium,
-        children: [
-          const Flexible(child: LivePanel()),
-          const BackgroundPicker(),
-          ClockCard(isCompact: constraints.maxHeight < _minTallHeight),
-        ],
+  Widget build(BuildContext context) =>
+      ReadingPosition(3, child: isSplit ? _split() : _column());
+
+  Widget _split() => const Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Spacing.medium,
+    children: [
+      Expanded(flex: _liveShare, child: LivePanel()),
+      Expanded(
+        flex: _toolsShare,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: Spacing.medium,
+          children: [BackgroundPicker(), ClockCard()],
+        ),
       ),
+    ],
+  );
+
+  Widget _column() => LayoutBuilder(
+    builder: (_, constraints) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Spacing.medium,
+      children: [
+        const Flexible(child: LivePanel()),
+        const BackgroundPicker(),
+        ClockCard(isCompact: constraints.maxHeight < _minTallHeight),
+      ],
     ),
   );
 }

@@ -11,6 +11,7 @@ import 'package:presenter/design_system/panel_card.dart';
 import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/features/animations/widgets/animation_button.dart';
 import 'package:presenter/features/assets/widgets/image_gallery_dialog.dart';
+import 'package:presenter/features/themes/background_group_notifier.dart';
 import 'package:presenter/features/themes/background_image_notifier.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/features/themes/widgets/background_swatch.dart';
@@ -27,10 +28,12 @@ class BackgroundPicker extends ConsumerWidget {
     final selected = ref.watch(outputBackgroundProvider);
     final chosen = ref.watch(backgroundImageProvider);
     final image = chosen?.image;
+    final group = ref.watch(backgroundGroupProvider);
     final label = switch (chosen) {
       (name: _, image: _, isMissing: true) =>
         'No se pudo abrir la imagen. Se usa ${selected.label}.',
-      (name: _, image: _, isMissing: false) => 'Imagen',
+      (name: _, image: _, isMissing: false) =>
+        group == null ? 'Imagen' : '${group.images.length} imágenes',
       null => selected.label,
     };
     return PanelCard(
@@ -117,6 +120,7 @@ class BackgroundPicker extends ConsumerWidget {
           tooltip: style.label,
           isSelected: image == null && style == selected,
           onTap: () {
+            ref.read(backgroundGroupProvider.notifier).end();
             ref.read(backgroundImageProvider.notifier).clear();
             ref.read(outputBackgroundProvider.notifier).select(style);
           },

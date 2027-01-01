@@ -20,5 +20,9 @@ abstract class ProjectionState with _$ProjectionState {
     return projectionStateFromJson(json);
   }
 
+  bool get coversBackground =>
+      mode == ProjectionMode.normal &&
+      (liveFragment?.picture != null || liveFragment?.video != null);
+
   Map<String, Object?> toJson() => projectionStateToJson(this);
 }

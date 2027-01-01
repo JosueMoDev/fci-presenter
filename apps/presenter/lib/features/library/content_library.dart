@@ -22,6 +22,7 @@ class ContentLibrary extends ConsumerWidget {
     required this.onCreate,
     required this.tiles,
     required this.items,
+    this.extraAction,
     super.key,
   });
 
@@ -34,6 +35,7 @@ class ContentLibrary extends ConsumerWidget {
   final VoidCallback onCreate;
   final AsyncValue<List<Widget>> tiles;
   final List<Markable> items;
+  final Widget? extraAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MarkableList(
@@ -71,10 +73,21 @@ class ContentLibrary extends ConsumerWidget {
       Expanded(child: _results(ref, list)),
       Padding(
         padding: const EdgeInsets.all(Spacing.medium),
-        child: OutlinedButton.icon(
-          onPressed: onCreate,
-          icon: const LineIcon(LineIcons.add),
-          label: Text(createLabel),
+        child: Row(
+          spacing: Spacing.small,
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: onCreate,
+                icon: const LineIcon(LineIcons.add),
+                label: Text(createLabel),
+              ),
+            ),
+            ?switch (extraAction) {
+              final action? => Expanded(child: action),
+              null => null,
+            },
+          ],
         ),
       ),
     ],

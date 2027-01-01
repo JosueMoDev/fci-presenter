@@ -13,6 +13,8 @@ import 'package:presenter/features/files/content_count_label.dart';
 import 'package:presenter/features/files/widgets/picture_grid.dart';
 import 'package:presenter/features/projection/open_content_notifier.dart';
 import 'package:presenter/features/projection/widgets/fragment_list.dart';
+import 'package:presenter/features/song_backgrounds/widgets/song_background_button.dart';
+import 'package:presenter/features/song_backgrounds/widgets/song_background_notice.dart';
 import 'package:presenter/features/songs/song_providers.dart';
 import 'package:presenter/features/songs/widgets/related_songs.dart';
 import 'package:presenter/features/video/widgets/video_summary.dart';
@@ -28,6 +30,7 @@ class ContentPanel extends ConsumerWidget {
         ? ref.watch(bibleProvider.select((state) => state.chapter))
         : null;
     final isFile = content.origin.module == ServiceFile.module;
+    final isSong = content.origin.module == Song.module;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,11 +47,13 @@ class ContentPanel extends ConsumerWidget {
               Expanded(
                 child: _heading(context, ref, isChapter: chapter != null),
               ),
+              if (isSong) SongBackgroundButton(song: content),
               if (chapter == null && !isFile)
                 ContentActions(origin: content.origin),
             ],
           ),
         ),
+        if (isSong) SongBackgroundNotice(songId: content.origin.id),
         const Divider(),
         Expanded(
           child: ServiceFile.isVideo(content)
@@ -64,8 +69,7 @@ class ContentPanel extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const FragmentList(),
-                      if (content.origin.module == Song.module)
-                        RelatedSongs(songId: content.origin.id),
+                      if (isSong) RelatedSongs(songId: content.origin.id),
                     ],
                   ),
                 )

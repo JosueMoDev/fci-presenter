@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/line_icons.dart';
+import 'package:presenter/design_system/question_dialog.dart';
 
 enum CloseChoice { cancel, close, finishAndClose }
 
@@ -15,10 +16,10 @@ Future<CloseChoice> askToFinish(
       'Si cierras, dejan de mostrar el contenido.';
   final choice = await showDialog<CloseChoice>(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: context.palette.panel,
-      title: const Text('¿Finalizar el servicio?'),
-      content: Text(hasOutputs ? '$reopening\n\n$outputs' : reopening),
+    builder: (context) => QuestionDialog.message(
+      icon: LineIcons.doneAll,
+      title: '¿Finalizar el servicio?',
+      message: hasOutputs ? '$reopening\n\n$outputs' : reopening,
       actions: [
         OutlinedButton(
           autofocus: true,

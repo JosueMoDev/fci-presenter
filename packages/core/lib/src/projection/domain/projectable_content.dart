@@ -13,4 +13,15 @@ abstract class ProjectableContent with _$ProjectableContent {
     required List<Fragment> fragments,
     SlideInterval? interval,
   }) = _ProjectableContent;
+
+  const new _();
+
+  bool get passesAlone => interval != null && fragments.length > 1;
+
+  ProjectableContent keeping(Fragment shown) => copyWith(
+    fragments: [
+      for (final fragment in fragments)
+        if (fragment.id == shown.id) shown else fragment,
+    ],
+  );
 }

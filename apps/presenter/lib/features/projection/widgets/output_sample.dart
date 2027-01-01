@@ -6,7 +6,7 @@ import 'package:presenter/features/files/picture_providers.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 import 'package:presenter/features/settings/settings_notifier.dart';
 import 'package:presenter/features/settings/widgets/theme_sample.dart';
-import 'package:presenter/features/themes/background_image_notifier.dart';
+import 'package:presenter/features/song_backgrounds/shown_background.dart';
 import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/features/video/video_preview.dart';
 import 'package:presenter/output/output_view.dart';
@@ -24,6 +24,7 @@ class OutputSample extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final live = ref.watch(projectionProvider);
     final settings = ref.watch(settingsProvider);
+    final shown = ref.watch(backgroundOf(live));
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: _maxHeight),
       child: Center(
@@ -40,7 +41,8 @@ class OutputSample extends ConsumerWidget {
               video: watchVideo(ref),
               pictures: ref.watch(pictureCacheProvider),
               background: ref.watch(outputBackgroundProvider),
-              image: ref.watch(backgroundImageProvider)?.image,
+              motion: shown.motion,
+              image: shown.image,
               theme: settings.theme,
               textSize: textSize ?? settings.textSizeOf(output.id),
               imageShade: imageShade ?? settings.imageShadeOf(output.id),

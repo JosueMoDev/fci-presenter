@@ -50,6 +50,7 @@ La ocasión es solo una guía: cualquiera se puede usar en cualquier momento.
 - Encenderla o quitarla no cambia, pausa ni reinicia lo que está en vivo. Cambiar de línea tampoco la reinicia.
 - Sin nada en vivo, se ve sobre el fondo.
 - Si la computadora pide reducir el movimiento, en el panel se ve quieta. En las pantallas se mueve.
+- En la versión para High Sierra, la vista previa del panel se ve siempre quieta, y en la ventana para elegir solo se mueve la elegida. Así la iMac dedica su capacidad a la proyección.
 
 ## Criterios
 

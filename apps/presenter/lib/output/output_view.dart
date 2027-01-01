@@ -8,8 +8,10 @@ import 'package:presenter/output/output_animation.dart';
 import 'package:presenter/output/output_background.dart';
 import 'package:presenter/output/output_card.dart';
 import 'package:presenter/output/output_clock.dart';
+import 'package:presenter/output/output_motion.dart';
 import 'package:presenter/output/output_picture.dart';
 import 'package:presenter/output/output_text.dart';
+import 'package:presenter/output/output_visitors.dart';
 import 'package:presenter/output/picture_cache.dart';
 import 'package:presenter/output/ready_picture.dart';
 import 'package:presenter/output/text_scrim.dart';
@@ -19,6 +21,8 @@ class OutputView extends StatelessWidget {
     required this.state,
     this.background = OutputBackgroundStyle.purple,
     this.image,
+    this.fadesImage = false,
+    this.motion,
     this.theme = const ProjectionTheme(),
     this.textSize = OutputTextSize.normal,
     this.imageShade = ImageShade.full,
@@ -32,6 +36,8 @@ class OutputView extends StatelessWidget {
   final ProjectionState state;
   final OutputBackgroundStyle background;
   final ui.Image? image;
+  final bool fadesImage;
+  final MotionBackground? motion;
   final ProjectionTheme theme;
   final OutputTextSize textSize;
   final ImageShade imageShade;
@@ -59,7 +65,8 @@ class OutputView extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         _backdrop(fragment, picture),
-        if (image != null && _hasText(fragment)) TextScrim(shade: imageShade),
+        if (motion == null && image != null && _hasText(fragment))
+          TextScrim(shade: imageShade),
         if (animation case final animation? when !_isObstructed(fragment))
           OutputAnimation(
             key: const ValueKey('output-animation'),
@@ -89,7 +96,20 @@ class OutputView extends StatelessWidget {
     } else if (fragment?.picture != null && picture != null) {
       return OutputPicture(picture: picture);
     }
-    return OutputBackground(style: background, image: image);
+    if (motion case final motion?) {
+      return OutputMotion(
+        key: const ValueKey('output-motion'),
+        motion: motion.motion,
+        tempo: motion.tempo,
+        style: background,
+        isAnimated: isAnimated,
+      );
+    }
+    return OutputBackground(
+      style: background,
+      image: image,
+      fadesImage: fadesImage,
+    );
   }
 
   List<Widget> _words(Fragment? fragment) {
@@ -108,10 +128,30 @@ class OutputView extends StatelessWidget {
         ),
       ],
       FragmentLayout.clock || FragmentLayout.clockEnding => [
-        OutputClock(fragment: fragment, theme: _textTheme, textSize: textSize),
+        OutputClock(
+          fragment: fragment,
+          theme: _textTheme,
+          textSize: textSize,
+          isShaded: motion != null,
+        ),
+      ],
+      FragmentLayout.visitors => [
+        OutputVisitors(
+          key: ValueKey(fragment),
+          fragment: fragment,
+          theme: _textTheme,
+          textSize: textSize,
+          isShaded: motion != null,
+          isAnimated: isAnimated,
+        ),
       ],
       _ => [
-        OutputText(fragment: fragment, theme: _textTheme, textSize: textSize),
+        OutputText(
+          fragment: fragment,
+          theme: _textTheme,
+          textSize: textSize,
+          isShaded: motion != null,
+        ),
       ],
     };
   }

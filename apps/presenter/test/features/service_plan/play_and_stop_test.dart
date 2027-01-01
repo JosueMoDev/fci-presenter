@@ -287,17 +287,43 @@ void main() {
     });
 
     testWidgets('what was ready in the panel keeps its line', (tester) async {
+      final app = await open(tester, at: ServiceStep.files);
+      app.container
+          .read(projectionProvider.notifier)
+          .project(_photos, _photos.fragments.last);
+      await tester.pumpAndSettle();
+      expect(find.text('Detener'), findsNothing);
+      await tapAndSettle(tester, find.text('Reproducir'));
+      await tapAndSettle(tester, confirm);
+      expect(app.liveText, 'b.jpg');
+      expect(app.gateway.calls, ['open hall', 'open side']);
+    });
+
+    testWidgets('CA-14 a live row stops even without screens on', (
+      tester,
+    ) async {
       final app = await open(tester);
       final content = praise.toProjectable();
       app.container
           .read(projectionProvider.notifier)
           .project(content, content.fragments.last);
       await tester.pumpAndSettle();
+      await settle(tester);
+      expect(inside(song(0), stop), findsOneWidget);
+      expect(stop, findsOneWidget);
+      await tapAndSettle(tester, stop);
+      expect(dialog, findsNothing);
+      expect(app.live, const ProjectionState());
       expect(stop, findsNothing);
-      await projectRow(tester, song(0));
-      await tapAndSettle(tester, confirm);
-      expect(app.liveText, 'Dos');
-      expect(app.gateway.calls, ['open hall', 'open side']);
+
+      app.container
+          .read(projectionProvider.notifier)
+          .project(content, content.fragments.first);
+      await tester.pumpAndSettle();
+      await settle(tester);
+      await tapKey(tester, down, holding: command);
+      await tapKey(tester, enter, holding: option);
+      expect(app.live, const ProjectionState());
     });
   });
 
@@ -323,7 +349,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(stop, findsNothing);
+    expect(inside(song(0), stop), findsOneWidget);
   });
 
   group('037 CA-11', () {
@@ -364,8 +390,7 @@ void main() {
       await tapAndSettle(tester, confirm);
       expect(app.liveText, 'Uno');
       expect(app.container.read(outputsProvider).hasFailed, isTrue);
-      expect(stop, findsNothing);
-      expect(inside(song(0), find.byTooltip('Proyectar')), findsOneWidget);
+      expect(inside(song(0), stop), findsOneWidget);
     });
   });
 
