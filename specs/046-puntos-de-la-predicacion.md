@@ -1,6 +1,6 @@
 # 046 - Puntos de la predicación
 
-Estado: **terminada**. Aprobada e implementada el 2027-01-01, con los tests en verde. El equipo la dio por cerrada el 2027-01-01. Un punto a la vez, explicación opcional, los escribe el operador, y los versículos enlazados quedan para después. En la iMac con High Sierra se revisa en el ensayo de la spec 030.
+Estado: **terminada**. Aprobada e implementada el 2027-01-01, con los tests en verde. El equipo la dio por cerrada el 2027-01-01. Un punto a la vez, explicación opcional, los escribe el operador, y los versículos enlazados quedan para después. En la iMac con High Sierra se revisa en el ensayo de la spec 030. La spec 053 cambió cómo se escriben y se proyectan.
 
 ## Problema
 

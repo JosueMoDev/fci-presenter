@@ -30,15 +30,12 @@ class OutputText extends StatelessWidget {
       horizontal: screen.width * OutputStyle.marginFactor,
       vertical: screen.height * OutputStyle.marginFactor,
     );
-    final isPoint = fragment.layout == FragmentLayout.point;
-    final heading = isPoint ? fragment.citation ?? '' : '';
     final reference = [
-      if (!isPoint) fragment.citation,
+      fragment.citation,
       fragment.attribution,
     ].nonNulls.join(' · ');
     final sizes = OutputTextSizes.largestThatFit(
       text: fragment.text,
-      heading: heading,
       reference: reference,
       area: margin.deflateSize(screen),
       screenHeight: screen.height,
@@ -64,12 +61,6 @@ class OutputText extends StatelessWidget {
               TextPlacement.justified => CrossAxisAlignment.start,
             },
             children: [
-              if (heading.isNotEmpty) ...[
-                _line(heading, sizes.reference),
-                SizedBox(
-                  height: screen.height * OutputStyle.referenceGapFactor,
-                ),
-              ],
               _line(fragment.text, sizes.text),
               if (reference.isNotEmpty) ...[
                 SizedBox(

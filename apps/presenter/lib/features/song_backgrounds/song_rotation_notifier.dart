@@ -35,8 +35,8 @@ class SongRotationNotifier extends ImageRotationNotifier {
 
   @override
   BackgroundGroup? build() {
-    final background = ref.watch(
-      songBackgroundsProvider.select((backgrounds) => backgrounds[songId]),
+    final group = ref.watch(
+      songBackgroundsProvider.select((it) => it[songId]?.group),
     );
     ref
       ..listen(imageProvider, (_, _) {})
@@ -44,9 +44,9 @@ class SongRotationNotifier extends ImageRotationNotifier {
       ..listen(apartOutputsProvider, (_, _) => _follow())
       ..onDispose(cancelTurns);
     _lines = _liveLines();
-    if (background is! SongImages) return null;
-    unawaited(Future.microtask(() => _show(background.group)));
-    return background.group;
+    if (group == null) return null;
+    unawaited(Future.microtask(() => _show(group)));
+    return group;
   }
 
   Future<void> _show(BackgroundGroup group) async {

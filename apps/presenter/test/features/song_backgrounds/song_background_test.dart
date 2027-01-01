@@ -240,7 +240,7 @@ void main() {
     await project(tester, song);
     expect(output().motion?.motion, BackgroundMotion.circle);
     expect(output().motion?.tempo.beatsPerMinute, 120);
-    expect(shown(), isNull);
+    expect(shown(), 'general.jpg');
     final live = app.live;
     await choose(tester, images(names: ['a.jpg']));
     expect(output().motion, isNull);
@@ -419,6 +419,68 @@ void main() {
     expect(shown(), 'general.jpg');
   });
 
+  testWidgets('051 CA-02 CA-07 the drawing goes over the general image', (
+    tester,
+  ) async {
+    await open(tester);
+    await useGeneral(tester);
+    await choose(tester, motion);
+    await project(tester, song);
+    expect(output().motion?.motion, BackgroundMotion.circle);
+    expect(shown(), 'general.jpg');
+
+    assets.damaged.add('a.jpg');
+    await choose(
+      tester,
+      SongBackground.motion(
+        switch (motion) {
+          SongMotion(:final motion) => motion,
+          _ => throw StateError('No motion'),
+        },
+        behind: const BackgroundGroup(
+          images: ['a.jpg'],
+          pace: BackgroundPace.halfMinute,
+        ),
+      ),
+    );
+    expect(output().motion, isNotNull);
+    expect(shown(), 'general.jpg');
+  });
+
+  testWidgets('051 CA-03 CA-04 a drawing over the images of the song', (
+    tester,
+  ) async {
+    await open(tester);
+    await openWindow(tester);
+    await select(tester, 'motion');
+    await tapAndSettle(tester, keyed('motion-mirror'));
+    await tapAndSettle(tester, keyed('behind-images'));
+    await tapAndSettle(tester, keyed('image-a.jpg'));
+    await tapAndSettle(tester, keyed('image-b.jpg'));
+    expect(find.text('2 elegidas'), findsOneWidget);
+    await tapAndSettle(tester, keyed('behind-done'));
+    expect(find.text('2 imágenes'), findsOneWidget);
+    await tapAndSettle(tester, save);
+    expect(chosen()?.imageNames, ['a.jpg', 'b.jpg']);
+    expect(SongBackground.tryFromJson(chosen()?.toJson()), chosen());
+
+    await project(tester, song);
+    final first = shown();
+    final tempo = output().motion?.tempo;
+    expect(first, isIn(_names));
+    expect(tempo, isNotNull);
+    await wait(tester, _half);
+    expect(shown(), isNot(first));
+    expect(output().motion?.tempo, tempo);
+
+    await openWindow(tester);
+    await tapAndSettle(tester, keyed('behind-general'));
+    await tapAndSettle(tester, save);
+    expect(chosen()?.imageNames, isEmpty);
+    expect(output().motion, isNotNull);
+    expect(shown(), isNull);
+  });
+
   testWidgets('050 CA-12 the keyboard is enough', (tester) async {
     await open(tester);
     app.container.read(openContentProvider.notifier).open(song);
@@ -445,6 +507,10 @@ void main() {
         expect(save.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
+      await select(tester, 'motion');
+      await tapAndSettle(tester, keyed('behind-images'));
+      expect(keyed('behind-done').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

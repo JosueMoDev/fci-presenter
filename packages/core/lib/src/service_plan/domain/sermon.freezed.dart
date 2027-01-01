@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Sermon {
 
- String get topic; String get preacher; List<SermonPoint> get points;
+ String get topic; String get preacher; PreacherTitle? get title; CardDesign get design; PointsMode get pointsMode; List<SermonPoint> get points;
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SermonCopyWith<Sermon> get copyWith => _$SermonCopyWithImpl<Sermon>(this as Ser
 @override
 bool operator ==(Object other) {
   final _this = this as Sermon;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sermon&&(identical(other.topic, _this.topic) || other.topic == _this.topic)&&(identical(other.preacher, _this.preacher) || other.preacher == _this.preacher)&&const DeepCollectionEquality().equals(other.points, _this.points));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sermon&&(identical(other.topic, _this.topic) || other.topic == _this.topic)&&(identical(other.preacher, _this.preacher) || other.preacher == _this.preacher)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.design, _this.design) || other.design == _this.design)&&(identical(other.pointsMode, _this.pointsMode) || other.pointsMode == _this.pointsMode)&&const DeepCollectionEquality().equals(other.points, _this.points));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Sermon;
-  return Object.hash(runtimeType,_this.topic,_this.preacher,const DeepCollectionEquality().hash(_this.points));
+  return Object.hash(runtimeType,_this.topic,_this.preacher,_this.title,_this.design,_this.pointsMode,const DeepCollectionEquality().hash(_this.points));
 }
 
 @override
 String toString() {
   final _this = this as Sermon;
-  return 'Sermon(topic: ${_this.topic}, preacher: ${_this.preacher}, points: ${_this.points})';
+  return 'Sermon(topic: ${_this.topic}, preacher: ${_this.preacher}, title: ${_this.title}, design: ${_this.design}, pointsMode: ${_this.pointsMode}, points: ${_this.points})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SermonCopyWith<$Res>  {
   factory $SermonCopyWith(Sermon value, $Res Function(Sermon) _then) = _$SermonCopyWithImpl;
 @useResult
 $Res call({
- String topic, String preacher, List<SermonPoint> points
+ String topic, String preacher, PreacherTitle? title, CardDesign design, PointsMode pointsMode, List<SermonPoint> points
 });
 
 
@@ -68,11 +68,14 @@ class _$SermonCopyWithImpl<$Res>
 
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? preacher = null,Object? points = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? preacher = null,Object? title = freezed,Object? design = null,Object? pointsMode = null,Object? points = null,}) {
   return _then(Sermon(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,preacher: null == preacher ? _self.preacher : preacher // ignore: cast_nullable_to_non_nullable
-as String,points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
+as String,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as PreacherTitle?,design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
+as CardDesign,pointsMode: null == pointsMode ? _self.pointsMode : pointsMode // ignore: cast_nullable_to_non_nullable
+as PointsMode,points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
 as List<SermonPoint>,
   ));
 }
@@ -158,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  String preacher,  List<SermonPoint> points)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  String preacher,  PreacherTitle? title,  CardDesign design,  PointsMode pointsMode,  List<SermonPoint> points)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Sermon() when $default != null:
-return $default(_that.topic,_that.preacher,_that.points);case _:
+return $default(_that.topic,_that.preacher,_that.title,_that.design,_that.pointsMode,_that.points);case _:
   return orElse();
 
 }
@@ -179,10 +182,10 @@ return $default(_that.topic,_that.preacher,_that.points);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  String preacher,  List<SermonPoint> points)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  String preacher,  PreacherTitle? title,  CardDesign design,  PointsMode pointsMode,  List<SermonPoint> points)  $default,) {final _that = this;
 switch (_that) {
 case _Sermon():
-return $default(_that.topic,_that.preacher,_that.points);case _:
+return $default(_that.topic,_that.preacher,_that.title,_that.design,_that.pointsMode,_that.points);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +202,10 @@ return $default(_that.topic,_that.preacher,_that.points);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  String preacher,  List<SermonPoint> points)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  String preacher,  PreacherTitle? title,  CardDesign design,  PointsMode pointsMode,  List<SermonPoint> points)?  $default,) {final _that = this;
 switch (_that) {
 case _Sermon() when $default != null:
-return $default(_that.topic,_that.preacher,_that.points);case _:
+return $default(_that.topic,_that.preacher,_that.title,_that.design,_that.pointsMode,_that.points);case _:
   return null;
 
 }
@@ -214,11 +217,14 @@ return $default(_that.topic,_that.preacher,_that.points);case _:
 
 
 class _Sermon extends Sermon {
-  const _Sermon({this.topic = '', this.preacher = '',  List<SermonPoint> points = const <SermonPoint>[]}): _points = points,super._();
+  const _Sermon({this.topic = '', this.preacher = '', this.title, this.design = CardDesign.classic, this.pointsMode = PointsMode.adding,  List<SermonPoint> points = const <SermonPoint>[]}): _points = points,super._();
   
 
 @override@JsonKey() final  String topic;
 @override@JsonKey() final  String preacher;
+@override final  PreacherTitle? title;
+@override@JsonKey() final  CardDesign design;
+@override@JsonKey() final  PointsMode pointsMode;
  final  List<SermonPoint> _points;
 @override@JsonKey() List<SermonPoint> get points {
   if (_points is EqualUnmodifiableListView) return _points;
@@ -237,18 +243,18 @@ _$SermonCopyWith<_Sermon> get copyWith => __$SermonCopyWithImpl<_Sermon>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sermon&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.preacher, preacher) || other.preacher == preacher)&&const DeepCollectionEquality().equals(other.points, _points));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sermon&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.preacher, preacher) || other.preacher == preacher)&&(identical(other.title, title) || other.title == title)&&(identical(other.design, design) || other.design == design)&&(identical(other.pointsMode, pointsMode) || other.pointsMode == pointsMode)&&const DeepCollectionEquality().equals(other.points, _points));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,topic,preacher,const DeepCollectionEquality().hash(_points));
+    return Object.hash(runtimeType,topic,preacher,title,design,pointsMode,const DeepCollectionEquality().hash(_points));
 }
 
 @override
 String toString() {
-    return 'Sermon(topic: $topic, preacher: $preacher, points: $points)';
+    return 'Sermon(topic: $topic, preacher: $preacher, title: $title, design: $design, pointsMode: $pointsMode, points: $points)';
 }
 
 
@@ -259,7 +265,7 @@ abstract mixin class _$SermonCopyWith<$Res> implements $SermonCopyWith<$Res> {
   factory _$SermonCopyWith(_Sermon value, $Res Function(_Sermon) _then) = __$SermonCopyWithImpl;
 @override @useResult
 $Res call({
- String topic, String preacher, List<SermonPoint> points
+ String topic, String preacher, PreacherTitle? title, CardDesign design, PointsMode pointsMode, List<SermonPoint> points
 });
 
 
@@ -276,11 +282,14 @@ class __$SermonCopyWithImpl<$Res>
 
 /// Create a copy of Sermon
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? preacher = null,Object? points = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? preacher = null,Object? title = freezed,Object? design = null,Object? pointsMode = null,Object? points = null,}) {
   return _then(_Sermon(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,preacher: null == preacher ? _self.preacher : preacher // ignore: cast_nullable_to_non_nullable
-as String,points: null == points ? _self._points : points // ignore: cast_nullable_to_non_nullable
+as String,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as PreacherTitle?,design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
+as CardDesign,pointsMode: null == pointsMode ? _self.pointsMode : pointsMode // ignore: cast_nullable_to_non_nullable
+as PointsMode,points: null == points ? _self._points : points // ignore: cast_nullable_to_non_nullable
 as List<SermonPoint>,
   ));
 }

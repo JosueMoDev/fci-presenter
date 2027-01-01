@@ -152,4 +152,6 @@ Toda acción nueva sigue este mismo recorrido.
 
 `tool/check_service.sh` recorre Mi servicio en esas pantallas: bienvenida, rango, desbloqueo y las once animaciones, con la fluidez y la memoria medidas. Usa datos en memoria: no toca la biblioteca guardada.
 
+`tool/check_app.sh` abre la app y la recorre sola, despacio, con clics reales: las cuatro pestañas, los seis pasos, fondos, animaciones y temporizador. Repite tres ciclos, o los que se pidan (`tool/check_app.sh 5`), y revisa errores y memoria. Usa datos en memoria. El mismo recorrido, `AppTour`, corre en los tests.
+
 Las salidas se prueban como mínimo en 1024×768, 1280×720, 1920×1080, 2560×1080 y 3840×2160.

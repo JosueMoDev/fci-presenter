@@ -1028,8 +1028,47 @@ class $SermonRowsTable extends SermonRows
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
-  List<GeneratedColumn> get $columns => [isFinished, topic, preacher, points];
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _designMeta = const VerificationMeta('design');
+  @override
+  late final GeneratedColumn<String> design = GeneratedColumn<String>(
+    'design',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('classic'),
+  );
+  static const VerificationMeta _pointsModeMeta = const VerificationMeta(
+    'pointsMode',
+  );
+  @override
+  late final GeneratedColumn<String> pointsMode = GeneratedColumn<String>(
+    'points_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('adding'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    isFinished,
+    topic,
+    preacher,
+    points,
+    title,
+    design,
+    pointsMode,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1072,6 +1111,24 @@ class $SermonRowsTable extends SermonRows
         points.isAcceptableOrUnknown(data['points']!, _pointsMeta),
       );
     }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('design')) {
+      context.handle(
+        _designMeta,
+        design.isAcceptableOrUnknown(data['design']!, _designMeta),
+      );
+    }
+    if (data.containsKey('points_mode')) {
+      context.handle(
+        _pointsModeMeta,
+        pointsMode.isAcceptableOrUnknown(data['points_mode']!, _pointsModeMeta),
+      );
+    }
     return context;
   }
 
@@ -1097,6 +1154,18 @@ class $SermonRowsTable extends SermonRows
         DriftSqlType.string,
         data['${effectivePrefix}points'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      design: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}design'],
+      )!,
+      pointsMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}points_mode'],
+      )!,
     );
   }
 
@@ -1111,11 +1180,17 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
   final String topic;
   final String preacher;
   final String points;
+  final String? title;
+  final String design;
+  final String pointsMode;
   const SermonRow({
     required this.isFinished,
     required this.topic,
     required this.preacher,
     required this.points,
+    this.title,
+    required this.design,
+    required this.pointsMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1124,6 +1199,11 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
     map['topic'] = Variable<String>(topic);
     map['preacher'] = Variable<String>(preacher);
     map['points'] = Variable<String>(points);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['design'] = Variable<String>(design);
+    map['points_mode'] = Variable<String>(pointsMode);
     return map;
   }
 
@@ -1133,6 +1213,11 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       topic: Value(topic),
       preacher: Value(preacher),
       points: Value(points),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      design: Value(design),
+      pointsMode: Value(pointsMode),
     );
   }
 
@@ -1146,6 +1231,9 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       topic: serializer.fromJson<String>(json['topic']),
       preacher: serializer.fromJson<String>(json['preacher']),
       points: serializer.fromJson<String>(json['points']),
+      title: serializer.fromJson<String?>(json['title']),
+      design: serializer.fromJson<String>(json['design']),
+      pointsMode: serializer.fromJson<String>(json['pointsMode']),
     );
   }
   @override
@@ -1156,6 +1244,9 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       'topic': serializer.toJson<String>(topic),
       'preacher': serializer.toJson<String>(preacher),
       'points': serializer.toJson<String>(points),
+      'title': serializer.toJson<String?>(title),
+      'design': serializer.toJson<String>(design),
+      'pointsMode': serializer.toJson<String>(pointsMode),
     };
   }
 
@@ -1164,11 +1255,17 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
     String? topic,
     String? preacher,
     String? points,
+    Value<String?> title = const Value.absent(),
+    String? design,
+    String? pointsMode,
   }) => SermonRow(
     isFinished: isFinished ?? this.isFinished,
     topic: topic ?? this.topic,
     preacher: preacher ?? this.preacher,
     points: points ?? this.points,
+    title: title.present ? title.value : this.title,
+    design: design ?? this.design,
+    pointsMode: pointsMode ?? this.pointsMode,
   );
   SermonRow copyWithCompanion(SermonRowsCompanion data) {
     return SermonRow(
@@ -1178,6 +1275,11 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
       topic: data.topic.present ? data.topic.value : this.topic,
       preacher: data.preacher.present ? data.preacher.value : this.preacher,
       points: data.points.present ? data.points.value : this.points,
+      title: data.title.present ? data.title.value : this.title,
+      design: data.design.present ? data.design.value : this.design,
+      pointsMode: data.pointsMode.present
+          ? data.pointsMode.value
+          : this.pointsMode,
     );
   }
 
@@ -1187,13 +1289,24 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
           ..write('isFinished: $isFinished, ')
           ..write('topic: $topic, ')
           ..write('preacher: $preacher, ')
-          ..write('points: $points')
+          ..write('points: $points, ')
+          ..write('title: $title, ')
+          ..write('design: $design, ')
+          ..write('pointsMode: $pointsMode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(isFinished, topic, preacher, points);
+  int get hashCode => Object.hash(
+    isFinished,
+    topic,
+    preacher,
+    points,
+    title,
+    design,
+    pointsMode,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1201,7 +1314,10 @@ class SermonRow extends DataClass implements Insertable<SermonRow> {
           other.isFinished == this.isFinished &&
           other.topic == this.topic &&
           other.preacher == this.preacher &&
-          other.points == this.points);
+          other.points == this.points &&
+          other.title == this.title &&
+          other.design == this.design &&
+          other.pointsMode == this.pointsMode);
 }
 
 class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
@@ -1209,12 +1325,18 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
   final Value<String> topic;
   final Value<String> preacher;
   final Value<String> points;
+  final Value<String?> title;
+  final Value<String> design;
+  final Value<String> pointsMode;
   final Value<int> rowid;
   const SermonRowsCompanion({
     this.isFinished = const Value.absent(),
     this.topic = const Value.absent(),
     this.preacher = const Value.absent(),
     this.points = const Value.absent(),
+    this.title = const Value.absent(),
+    this.design = const Value.absent(),
+    this.pointsMode = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SermonRowsCompanion.insert({
@@ -1222,6 +1344,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     required String topic,
     required String preacher,
     this.points = const Value.absent(),
+    this.title = const Value.absent(),
+    this.design = const Value.absent(),
+    this.pointsMode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : isFinished = Value(isFinished),
        topic = Value(topic),
@@ -1231,6 +1356,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     Expression<String>? topic,
     Expression<String>? preacher,
     Expression<String>? points,
+    Expression<String>? title,
+    Expression<String>? design,
+    Expression<String>? pointsMode,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1238,6 +1366,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
       if (topic != null) 'topic': topic,
       if (preacher != null) 'preacher': preacher,
       if (points != null) 'points': points,
+      if (title != null) 'title': title,
+      if (design != null) 'design': design,
+      if (pointsMode != null) 'points_mode': pointsMode,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1247,6 +1378,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     Value<String>? topic,
     Value<String>? preacher,
     Value<String>? points,
+    Value<String?>? title,
+    Value<String>? design,
+    Value<String>? pointsMode,
     Value<int>? rowid,
   }) {
     return SermonRowsCompanion(
@@ -1254,6 +1388,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
       topic: topic ?? this.topic,
       preacher: preacher ?? this.preacher,
       points: points ?? this.points,
+      title: title ?? this.title,
+      design: design ?? this.design,
+      pointsMode: pointsMode ?? this.pointsMode,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1273,6 +1410,15 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
     if (points.present) {
       map['points'] = Variable<String>(points.value);
     }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (design.present) {
+      map['design'] = Variable<String>(design.value);
+    }
+    if (pointsMode.present) {
+      map['points_mode'] = Variable<String>(pointsMode.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1286,6 +1432,9 @@ class SermonRowsCompanion extends UpdateCompanion<SermonRow> {
           ..write('topic: $topic, ')
           ..write('preacher: $preacher, ')
           ..write('points: $points, ')
+          ..write('title: $title, ')
+          ..write('design: $design, ')
+          ..write('pointsMode: $pointsMode, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3442,6 +3591,9 @@ typedef $$SermonRowsTableCreateCompanionBuilder = SermonRowsCompanion Function({
   required String topic,
   required String preacher,
   Value<String> points,
+  Value<String?> title,
+  Value<String> design,
+  Value<String> pointsMode,
   Value<int> rowid,
 });
 typedef $$SermonRowsTableUpdateCompanionBuilder = SermonRowsCompanion Function({
@@ -3449,6 +3601,9 @@ typedef $$SermonRowsTableUpdateCompanionBuilder = SermonRowsCompanion Function({
   Value<String> topic,
   Value<String> preacher,
   Value<String> points,
+  Value<String?> title,
+  Value<String> design,
+  Value<String> pointsMode,
   Value<int> rowid,
 });
 
@@ -3478,6 +3633,21 @@ class $$SermonRowsTableFilterComposer
 
   ColumnFilters<String> get points => $composableBuilder(
     column: $table.points,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get design => $composableBuilder(
+    column: $table.design,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pointsMode => $composableBuilder(
+    column: $table.pointsMode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3510,6 +3680,21 @@ class $$SermonRowsTableOrderingComposer
     column: $table.points,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get design => $composableBuilder(
+    column: $table.design,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pointsMode => $composableBuilder(
+    column: $table.pointsMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SermonRowsTableAnnotationComposer
@@ -3534,6 +3719,17 @@ class $$SermonRowsTableAnnotationComposer
 
   GeneratedColumn<String> get points =>
       $composableBuilder(column: $table.points, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get design =>
+      $composableBuilder(column: $table.design, builder: (column) => column);
+
+  GeneratedColumn<String> get pointsMode => $composableBuilder(
+    column: $table.pointsMode,
+    builder: (column) => column,
+  );
 }
 
 class $$SermonRowsTableTableManager
@@ -3571,12 +3767,18 @@ class $$SermonRowsTableTableManager
                 Value<String> topic = const Value.absent(),
                 Value<String> preacher = const Value.absent(),
                 Value<String> points = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String> design = const Value.absent(),
+                Value<String> pointsMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SermonRowsCompanion(
                 isFinished: isFinished,
                 topic: topic,
                 preacher: preacher,
                 points: points,
+                title: title,
+                design: design,
+                pointsMode: pointsMode,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3585,12 +3787,18 @@ class $$SermonRowsTableTableManager
                 required String topic,
                 required String preacher,
                 Value<String> points = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String> design = const Value.absent(),
+                Value<String> pointsMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SermonRowsCompanion.insert(
                 isFinished: isFinished,
                 topic: topic,
                 preacher: preacher,
                 points: points,
+                title: title,
+                design: design,
+                pointsMode: pointsMode,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

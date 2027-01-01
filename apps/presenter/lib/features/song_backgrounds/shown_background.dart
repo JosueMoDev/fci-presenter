@@ -23,10 +23,11 @@ final ProviderFamily<ShownBackground, String?> shownBackgroundProvider =
       final own = ref.watch(
         songBackgroundsProvider.select((backgrounds) => backgrounds[songId]),
       );
-      if (own case SongMotion(:final motion)) {
-        return (image: null, imageName: null, fades: true, motion: motion);
-      }
-      if (songId != null && own is SongImages) {
+      final motion = switch (own) {
+        SongMotion(:final motion) => motion,
+        _ => null,
+      };
+      if (songId != null && own?.group != null) {
         ref.watch(songRotationProvider(songId));
         final chosen = ref.watch(songImageProvider(songId));
         if (chosen != null && chosen.image != null) {
@@ -34,7 +35,7 @@ final ProviderFamily<ShownBackground, String?> shownBackgroundProvider =
             image: chosen.image,
             imageName: chosen.name,
             fades: true,
-            motion: null,
+            motion: motion,
           );
         }
       }
@@ -46,7 +47,7 @@ final ProviderFamily<ShownBackground, String?> shownBackgroundProvider =
         image: general?.image,
         imageName: general?.image == null ? null : general?.name,
         fades: fades,
-        motion: null,
+        motion: motion,
       );
     });
 

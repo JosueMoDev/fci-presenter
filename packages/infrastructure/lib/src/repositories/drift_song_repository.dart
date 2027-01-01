@@ -3,26 +3,19 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:infrastructure/src/database/library_database.dart';
+import 'package:infrastructure/src/repositories/live_song_index.dart';
 
 class DriftSongRepository implements SongRepository {
-  const new(this._database);
+  new(this._database);
 
   static const _batchSize = 100;
 
   final LibraryDatabase _database;
+  late final _index = LiveSongIndex(all);
 
   @override
-  Stream<List<SongMatch>> search(String query) {
-    final words = searchWords(query);
-    final rows = words.isEmpty ? _allRows() : _matchingRows(words);
-    return rows.watch().asyncMap((rows) async {
-      final songs = await _songsFrom(rows);
-      if (words.isEmpty) {
-        return [for (final song in _byTitle(songs)) SongMatch(song: song)];
-      }
-      return [for (final song in songs) SongMatch.of(song, query)];
-    });
-  }
+  Stream<List<SongMatch>> search(String query) =>
+      _index.watch().map((index) => index.find(query));
 
   @override
   Future<Song?> find(String id) async {
@@ -34,7 +27,7 @@ class DriftSongRepository implements SongRepository {
   }
 
   @override
-  Future<void> save(Song song) => _database.transaction(() async {
+  Future<void> save(Song song) => _change(() async {
     await _database
         .into(_database.songRows)
         .insertOnConflictUpdate(
@@ -51,10 +44,11 @@ class DriftSongRepository implements SongRepository {
   });
 
   @override
-  Future<List<Song>> all() async => await _songsFrom(await _allRows().get());
+  Future<List<Song>> all() async =>
+      await _songsFrom(await _database.select(_database.songRows).get());
 
   @override
-  Future<void> addAll(List<Song> songs) => _database.transaction(() async {
+  Future<void> addAll(List<Song> songs) => _change(() async {
     final ids = _database.songRows.id;
     final known =
         await (_database.selectOnly(_database.songRows)..addColumns([ids]))
@@ -79,7 +73,7 @@ class DriftSongRepository implements SongRepository {
   });
 
   @override
-  Future<void> delete(String id) => _database.transaction(() async {
+  Future<void> delete(String id) => _change(() async {
     await (_database.delete(
       _database.songRows,
     )..where((table) => table.id.equals(id))).go();
@@ -122,42 +116,17 @@ class DriftSongRepository implements SongRepository {
         }
       });
 
+  Future<void> _change(Future<void> Function() write) async {
+    await _database.transaction(write);
+    await _index.refreshIfUsed();
+  }
+
   SongBackground? _backgroundFrom(String written) {
     try {
       return SongBackground.tryFromJson(jsonDecode(written));
     } on FormatException {
       return null;
     }
-  }
-
-  Selectable<SongRow> _allRows() => _database
-      .customSelect(
-        'SELECT * FROM song_rows',
-        readsFrom: {_database.songRows, _database.songLabelRows},
-      )
-      .asyncMap(_database.songRows.mapFromRow);
-
-  Selectable<SongRow> _matchingRows(List<String> words) {
-    final expression = words.map((word) => '"$word"*').join(' ');
-    return _database
-        .customSelect(
-          'SELECT song_rows.* FROM song_search '
-          'JOIN song_rows ON song_rows.id = song_search.song_id '
-          'WHERE song_search MATCH ?1 '
-          'ORDER BY '
-          'song_rows.id IN '
-          '(SELECT song_id FROM song_search WHERE song_search MATCH ?2) DESC, '
-          'song_rows.id IN '
-          '(SELECT song_id FROM song_search WHERE song_search MATCH ?3) DESC, '
-          'song_search.rank, song_rows.title',
-          variables: [
-            Variable(expression),
-            Variable('{title} : ($expression)'),
-            Variable('{artists} : ($expression)'),
-          ],
-          readsFrom: {_database.songRows, _database.songLabelRows},
-        )
-        .asyncMap(_database.songRows.mapFromRow);
   }
 
   Future<List<Song>> _songsFrom(List<SongRow> rows) async {
@@ -185,14 +154,6 @@ class DriftSongRepository implements SongRepository {
           topics: names(row.id, SongLabelKind.topic),
         ),
     ];
-  }
-
-  List<Song> _byTitle(List<Song> songs) {
-    final titles = {
-      for (final song in songs) song.id: searchWords(song.title).join(' '),
-    };
-    String key(Song song) => titles[song.id] ?? '';
-    return [...songs]..sort((a, b) => key(a).compareTo(key(b)));
   }
 
   Iterable<SongLabelRow> _labels(

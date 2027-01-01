@@ -11,6 +11,7 @@ class MotionChoice extends ConsumerStatefulWidget {
     required this.tempo,
     required this.onMotion,
     required this.onTempo,
+    this.imageName,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class MotionChoice extends ConsumerStatefulWidget {
   final Tempo tempo;
   final ValueChanged<BackgroundMotion> onMotion;
   final ValueChanged<Tempo> onTempo;
+  final String? imageName;
 
   @override
   ConsumerState<MotionChoice> createState() => _MotionChoiceState();
@@ -52,6 +54,7 @@ class _MotionChoiceState extends ConsumerState<MotionChoice> {
                     key: ValueKey('motion-${motion.name}'),
                     motion: motion,
                     tempo: widget.tempo,
+                    imageName: widget.imageName,
                     isSelected: motion == widget.motion,
                     onTap: () => widget.onMotion(motion),
                   ),

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SermonPoint {
 
- String get id; String get text; String get detail;
+ String get id; String get text; List<TextMark> get marks; List<StyledText> get subpoints;
 /// Create a copy of SermonPoint
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SermonPointCopyWith<SermonPoint> get copyWith => _$SermonPointCopyWithImpl<Serm
 @override
 bool operator ==(Object other) {
   final _this = this as SermonPoint;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SermonPoint&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.detail, _this.detail) || other.detail == _this.detail));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SermonPoint&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.text, _this.text) || other.text == _this.text)&&const DeepCollectionEquality().equals(other.marks, _this.marks)&&const DeepCollectionEquality().equals(other.subpoints, _this.subpoints));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SermonPoint;
-  return Object.hash(runtimeType,_this.id,_this.text,_this.detail);
+  return Object.hash(runtimeType,_this.id,_this.text,const DeepCollectionEquality().hash(_this.marks),const DeepCollectionEquality().hash(_this.subpoints));
 }
 
 @override
 String toString() {
   final _this = this as SermonPoint;
-  return 'SermonPoint(id: ${_this.id}, text: ${_this.text}, detail: ${_this.detail})';
+  return 'SermonPoint(id: ${_this.id}, text: ${_this.text}, marks: ${_this.marks}, subpoints: ${_this.subpoints})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SermonPointCopyWith<$Res>  {
   factory $SermonPointCopyWith(SermonPoint value, $Res Function(SermonPoint) _then) = _$SermonPointCopyWithImpl;
 @useResult
 $Res call({
- String id, String text, String detail
+ String id, String text, List<TextMark> marks, List<StyledText> subpoints
 });
 
 
@@ -68,12 +68,13 @@ class _$SermonPointCopyWithImpl<$Res>
 
 /// Create a copy of SermonPoint
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? detail = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? text = null,Object? marks = null,Object? subpoints = null,}) {
   return _then(SermonPoint(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
-as String,
+as String,marks: null == marks ? _self.marks : marks // ignore: cast_nullable_to_non_nullable
+as List<TextMark>,subpoints: null == subpoints ? _self.subpoints : subpoints // ignore: cast_nullable_to_non_nullable
+as List<StyledText>,
   ));
 }
 
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  String detail)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String text,  List<TextMark> marks,  List<StyledText> subpoints)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SermonPoint() when $default != null:
-return $default(_that.id,_that.text,_that.detail);case _:
+return $default(_that.id,_that.text,_that.marks,_that.subpoints);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.id,_that.text,_that.detail);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  String detail)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String text,  List<TextMark> marks,  List<StyledText> subpoints)  $default,) {final _that = this;
 switch (_that) {
 case _SermonPoint():
-return $default(_that.id,_that.text,_that.detail);case _:
+return $default(_that.id,_that.text,_that.marks,_that.subpoints);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.text,_that.detail);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  String detail)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String text,  List<TextMark> marks,  List<StyledText> subpoints)?  $default,) {final _that = this;
 switch (_that) {
 case _SermonPoint() when $default != null:
-return $default(_that.id,_that.text,_that.detail);case _:
+return $default(_that.id,_that.text,_that.marks,_that.subpoints);case _:
   return null;
 
 }
@@ -214,12 +215,25 @@ return $default(_that.id,_that.text,_that.detail);case _:
 
 
 class _SermonPoint extends SermonPoint {
-  const _SermonPoint({required this.id, required this.text, this.detail = ''}): super._();
+  const _SermonPoint({required this.id, required this.text,  List<TextMark> marks = const <TextMark>[],  List<StyledText> subpoints = const <StyledText>[]}): _marks = marks,_subpoints = subpoints,super._();
   
 
 @override final  String id;
 @override final  String text;
-@override@JsonKey() final  String detail;
+ final  List<TextMark> _marks;
+@override@JsonKey() List<TextMark> get marks {
+  if (_marks is EqualUnmodifiableListView) return _marks;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_marks);
+}
+
+ final  List<StyledText> _subpoints;
+@override@JsonKey() List<StyledText> get subpoints {
+  if (_subpoints is EqualUnmodifiableListView) return _subpoints;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_subpoints);
+}
+
 
 /// Create a copy of SermonPoint
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +245,18 @@ _$SermonPointCopyWith<_SermonPoint> get copyWith => __$SermonPointCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SermonPoint&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.detail, detail) || other.detail == detail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SermonPoint&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.marks, _marks)&&const DeepCollectionEquality().equals(other.subpoints, _subpoints));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,text,detail);
+    return Object.hash(runtimeType,id,text,const DeepCollectionEquality().hash(_marks),const DeepCollectionEquality().hash(_subpoints));
 }
 
 @override
 String toString() {
-    return 'SermonPoint(id: $id, text: $text, detail: $detail)';
+    return 'SermonPoint(id: $id, text: $text, marks: $marks, subpoints: $subpoints)';
 }
 
 
@@ -253,7 +267,7 @@ abstract mixin class _$SermonPointCopyWith<$Res> implements $SermonPointCopyWith
   factory _$SermonPointCopyWith(_SermonPoint value, $Res Function(_SermonPoint) _then) = __$SermonPointCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String text, String detail
+ String id, String text, List<TextMark> marks, List<StyledText> subpoints
 });
 
 
@@ -270,12 +284,13 @@ class __$SermonPointCopyWithImpl<$Res>
 
 /// Create a copy of SermonPoint
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? detail = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? text = null,Object? marks = null,Object? subpoints = null,}) {
   return _then(_SermonPoint(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
-as String,
+as String,marks: null == marks ? _self._marks : marks // ignore: cast_nullable_to_non_nullable
+as List<TextMark>,subpoints: null == subpoints ? _self._subpoints : subpoints // ignore: cast_nullable_to_non_nullable
+as List<StyledText>,
   ));
 }
 

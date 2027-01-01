@@ -48,15 +48,20 @@ class SongBackgroundButton extends ConsumerWidget {
       borderRadius: _sampleRadius,
       child: SizedBox.fromSize(
         size: _sampleSize,
-        child: switch (shown.motion) {
-          final motion? => OutputMotion(
-            motion: motion.motion,
-            tempo: motion.tempo,
-            style: style,
-            isAnimated: false,
-          ),
-          null => OutputBackground(style: style, image: shown.image),
-        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            OutputBackground(style: style, image: shown.image),
+            if (shown.motion case final motion?)
+              OutputMotion(
+                motion: motion.motion,
+                tempo: motion.tempo,
+                style: style,
+                isOverImage: shown.image != null,
+                isAnimated: false,
+              ),
+          ],
+        ),
       ),
     );
   }

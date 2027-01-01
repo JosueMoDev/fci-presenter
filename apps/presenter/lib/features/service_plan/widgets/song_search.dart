@@ -29,6 +29,7 @@ class _SongSearchState extends ConsumerState<SongSearch> {
   static const double _maxResultsHeight = 280;
 
   final _text = TextEditingController();
+  List<SongMatch>? _latest;
 
   @override
   void dispose() {
@@ -67,17 +68,32 @@ class _SongSearchState extends ConsumerState<SongSearch> {
               ),
             ),
           ),
-          if (found != null) _results(context, found, scroll),
+          if (found != null)
+            _results(context, found, scroll)
+          else if (searchWords(_text.text).isNotEmpty)
+            _message(context, _waiting),
         ],
       ),
     );
   }
 
+  String get _waiting => ref.watch(songSearchProvider(_text.text)).hasError
+      ? 'No se pudo buscar. Intenta de nuevo.'
+      : 'Buscando…';
+
+  List<SongMatch>? _matches(AsyncValue<List<SongMatch>> current) {
+    if (current.hasError) return _latest = null;
+    return _latest = current.value ?? _latest;
+  }
+
   Object _idOf(SongMatch match) => ('song-result', match.song.id);
 
   List<SongMatch>? _found() {
-    if (searchWords(_text.text).isEmpty) return null;
-    final matches = ref.watch(songSearchProvider(_text.text)).value;
+    if (searchWords(_text.text).isEmpty) {
+      _latest = null;
+      return null;
+    }
+    final matches = _matches(ref.watch(songSearchProvider(_text.text)));
     if (matches == null) return null;
     final plan = ref.watch(servicePlanProvider).plan;
     final added = {
@@ -96,12 +112,14 @@ class _SongSearchState extends ConsumerState<SongSearch> {
     ScrollController scroll,
   ) {
     if (found.isEmpty) {
-      return Text(
-        'No hay canciones que coincidan.',
-        style: TextStyle(color: context.palette.mutedText),
+      return _message(
+        context,
+        _latest?.isEmpty ?? true
+            ? 'No hay canciones que coincidan.'
+            : 'Ya está en este servicio.',
       );
     }
-    return Material(
+    final list = Material(
       color: context.palette.background,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -110,26 +128,35 @@ class _SongSearchState extends ConsumerState<SongSearch> {
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: _maxResultsHeight),
-        child: ListView(
+        child: ListView.builder(
           shrinkWrap: true,
           controller: scroll,
-          children: [
-            for (final match in found)
-              MarkFrame(
-                key: ValueKey('mark-${match.song.id}'),
-                id: _idOf(match),
-                child: SongResult(
-                  key: ValueKey('song-result-${match.song.id}'),
-                  match: match,
-                  query: _text.text,
-                  onAdd: () => _add(match.song),
-                ),
-              ),
-          ],
+          itemCount: found.length,
+          itemBuilder: (_, index) => _row(found[index]),
         ),
       ),
     );
+    if (!found.first.isSimilar) return list;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.small,
+      children: [_message(context, 'Parecidas'), list],
+    );
   }
+
+  Widget _message(BuildContext context, String text) =>
+      Text(text, style: TextStyle(color: context.palette.mutedText));
+
+  Widget _row(SongMatch match) => MarkFrame(
+    key: ValueKey('mark-${match.song.id}'),
+    id: _idOf(match),
+    child: SongResult(
+      key: ValueKey('song-result-${match.song.id}'),
+      match: match,
+      query: _text.text,
+      onAdd: () => _add(match.song),
+    ),
+  );
 
   void _add(Song song) {
     unawaited(ref.read(servicePlanProvider.notifier).add(song.toProjectable()));

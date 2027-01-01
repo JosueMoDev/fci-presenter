@@ -12,6 +12,7 @@ class OutputMotion extends StatefulWidget {
     required this.motion,
     required this.tempo,
     this.style = OutputBackgroundStyle.purple,
+    this.isOverImage = false,
     this.isAnimated = true,
     this.now = DateTime.now,
     super.key,
@@ -24,6 +25,7 @@ class OutputMotion extends StatefulWidget {
   final BackgroundMotion motion;
   final Tempo tempo;
   final OutputBackgroundStyle style;
+  final bool isOverImage;
   final bool isAnimated;
   final DateTime Function() now;
 
@@ -130,7 +132,11 @@ class _OutputMotionState extends State<OutputMotion>
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(
       size: Size.infinite,
-      painter: MotionPainter(scene: widget.motion.scene, moment: _moment),
+      painter: MotionPainter(
+        scene: widget.motion.scene,
+        moment: _moment,
+        isOverImage: widget.isOverImage,
+      ),
     ),
   );
 }

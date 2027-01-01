@@ -78,7 +78,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
       });
 
   @override
-  Future<void> saveSermon(Sermon sermon) => sermon.isEmpty
+  Future<void> saveSermon(Sermon sermon) => sermon == const Sermon()
       ? _deleteSermon(isFinished: false)
       : _database
             .into(_database.sermonRows)
@@ -87,6 +87,9 @@ class DriftServicePlanRepository implements ServicePlanRepository {
                 isFinished: false,
                 topic: sermon.topic,
                 preacher: sermon.preacher,
+                title: sermon.title?.name,
+                design: sermon.design.name,
+                pointsMode: sermon.pointsMode.name,
                 points: jsonEncode([
                   for (final point in sermon.points) point.toJson(),
                 ]),
@@ -101,7 +104,7 @@ class DriftServicePlanRepository implements ServicePlanRepository {
     final visitors = await _visitors(isFinished: false);
     if (items.isEmpty &&
         announcements.isEmpty &&
-        sermon == null &&
+        (sermon?.isEmpty ?? true) &&
         visitors.isEmpty) {
       return;
     }
@@ -196,6 +199,12 @@ class DriftServicePlanRepository implements ServicePlanRepository {
         : Sermon(
             topic: row.topic,
             preacher: row.preacher,
+            title: PreacherTitle.values.asNameMap()[row.title],
+            design:
+                CardDesign.values.asNameMap()[row.design] ?? CardDesign.classic,
+            pointsMode:
+                PointsMode.values.asNameMap()[row.pointsMode] ??
+                PointsMode.adding,
             points: _pointsFrom(row.points),
           );
   }

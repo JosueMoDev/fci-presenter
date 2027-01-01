@@ -1,14 +1,13 @@
 import 'package:core/core.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter/design_system/app_palette.dart';
 import 'package:presenter/features/projection/apart_outputs_notifier.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
 import '../../support/fake_display_gateway.dart';
-import '../../support/focus.dart';
 import '../../support/marks.dart';
 import '../../support/service_app.dart';
 
@@ -16,7 +15,7 @@ const _sermon = Sermon(
   topic: 'La fe',
   preacher: 'Ana Ruiz',
   points: [
-    SermonPoint(id: 'a', text: 'Creer', detail: 'Hebreos 11'),
+    SermonPoint(id: 'a', text: 'Creer', subpoints: [StyledText('Hebreos 11')]),
     SermonPoint(id: 'b', text: 'Esperar'),
     SermonPoint(id: 'c', text: 'Actuar'),
   ],
@@ -45,121 +44,6 @@ void main() {
     for (final point in app.service.plan.sermon.points) point.text,
   ];
 
-  Future<void> editFirst(WidgetTester tester) =>
-      tapAndSettle(tester, inside(row(0), find.byTooltip('Corregir')));
-
-  testWidgets('046 CA-01 CA-04 points are written with the mouse', (
-    tester,
-  ) async {
-    final app = await openSermon(tester, sermon: const Sermon());
-    final live = app.live;
-    await write(tester, 'point-text', 'Creer');
-    await tapAndSettle(tester, keyed('add-point'));
-    await write(tester, 'point-text', '  ');
-    await tapAndSettle(tester, keyed('add-point'));
-    await write(tester, 'point-text', 'Esperar');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(saved(app), ['Creer', 'Esperar']);
-    expect(
-      tester.widget<TextField>(keyed('point-text')).controller?.text,
-      isEmpty,
-    );
-
-    await editFirst(tester);
-    await write(tester, 'point-edit-text', 'Creer siempre');
-    await write(tester, 'point-edit-detail', 'Hebreos 11');
-    await tapAndSettle(tester, keyed('point-edit-done'));
-    expect(inside(row(0), find.text('Creer siempre')), findsOneWidget);
-    expect(inside(row(0), find.text('Hebreos 11')), findsOneWidget);
-    expect(app.service.plan.sermon.points.first.detail, 'Hebreos 11');
-
-    await removeRow(tester, row(1));
-    expect(saved(app), ['Creer siempre']);
-    expect(app.live, live);
-  });
-
-  testWidgets('046 CA-02 several lines are pasted at once', (tester) async {
-    final app = await openSermon(tester, sermon: const Sermon());
-    await write(tester, 'point-text', '1. Creer\n2. Esperar\n\n• Actuar');
-    expect(saved(app), ['Creer', 'Esperar', 'Actuar']);
-    expect(
-      tester.widget<TextField>(keyed('point-text')).controller?.text,
-      isEmpty,
-    );
-    expect(app.liveText, welcomeText);
-  });
-
-  testWidgets('046 CA-01 CA-03 dragging changes the order and the number', (
-    tester,
-  ) async {
-    final app = await openSermon(tester);
-    final live = app.live;
-    final gesture = await tester.startGesture(
-      tester.getCenter(inside(row(0), find.text('Creer'))),
-      kind: PointerDeviceKind.mouse,
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    for (var step = 0; step < 10; step++) {
-      await gesture.moveBy(const Offset(0, 20));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await gesture.up();
-    await tester.pumpAndSettle();
-    expect(saved(app), ['Esperar', 'Actuar', 'Creer']);
-    expect(inside(row(2), find.text('3')), findsOneWidget);
-    expect(inside(row(2), find.text('Creer')), findsOneWidget);
-    expect(app.live, live);
-  });
-
-  testWidgets('046 CA-01 CA-05 everything works with the keyboard', (
-    tester,
-  ) async {
-    final app = await openSermon(tester, sermon: const Sermon());
-    await tabTo(tester, keyed('point-text'));
-    for (final text in ['Creer', 'Esperar']) {
-      tester.testTextInput.enterText(text);
-      await tapKey(tester, enter, repeats: 2);
-    }
-    expect(saved(app), ['Creer', 'Esperar']);
-    expect(isWriting(tester), isTrue);
-
-    await tapKey(tester, down, holding: command);
-    expectMarked(find.text('Creer'));
-    await tapKey(tester, down, holding: option);
-    expect(saved(app), ['Esperar', 'Creer']);
-    expectMarked(find.text('Creer'));
-
-    await tapKey(tester, enter);
-    expect(keyed('point-edit-text'), findsOneWidget);
-    expect(isWriting(tester), isTrue);
-    tester.testTextInput.enterText('Creer hoy');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(keyed('point-edit-text'), findsNothing);
-    expect(saved(app), ['Esperar', 'Creer hoy']);
-
-    await tapKey(tester, enter, holding: option);
-    expect(app.liveText, 'Creer hoy');
-    await tapKey(tester, delete);
-    expect(find.text('¿Quitar "Creer hoy"?'), findsOneWidget);
-    await tapAndSettle(tester, find.text('Quitar'));
-    expect(saved(app), ['Esperar']);
-    expect(app.live, const ProjectionState());
-  });
-
-  testWidgets('046 CA-01 the pencil takes the keyboard to the field', (
-    tester,
-  ) async {
-    final app = await openSermon(tester);
-    await tabTo(tester, inside(row(0), find.byTooltip('Corregir')));
-    await tapKey(tester, enter);
-    expect(isWriting(tester), isTrue);
-    tester.testTextInput.enterText('Creer hoy');
-    await tester.pumpAndSettle();
-    expect(saved(app).first, 'Creer hoy');
-  });
-
   testWidgets('046 CA-05 a click projects one and the arrows go on', (
     tester,
   ) async {
@@ -178,69 +62,9 @@ void main() {
     await tapKey(tester, up);
     await tapKey(tester, up);
     expect(app.liveText, 'Creer');
-    expect(app.live.liveFragment?.attribution, 'Hebreos 11');
-  });
-
-  testWidgets('046 CA-04 changes wait, and the arrows follow the new list', (
-    tester,
-  ) async {
-    final app = await openSermon(tester);
-    await projectRow(tester, row(0));
-    final shown = app.live.liveFragment;
-
-    await editFirst(tester);
-    await write(tester, 'point-edit-text', 'Creer hoy');
-    await tapAndSettle(tester, keyed('point-edit-done'));
-    await write(tester, 'point-text', 'Amar\nServir');
-    await removeRow(tester, row(1));
-    expect(app.live.liveFragment, shown);
-    expect(saved(app), ['Creer hoy', 'Actuar', 'Amar', 'Servir']);
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    for (final text in ['Actuar', 'Amar', 'Servir']) {
-      await tapKey(tester, down);
-      expect(app.liveText, text);
-    }
-    for (final text in ['Amar', 'Actuar', 'Creer hoy']) {
-      await tapKey(tester, up);
-      expect(app.liveText, text);
-    }
-  });
-
-  testWidgets('046 CA-04 a live point can be shown again once corrected', (
-    tester,
-  ) async {
-    final app = await openSermon(tester);
-    app.gateway.connect([hall]);
-    await tester.pumpAndSettle();
-    await app.container.read(outputsProvider.notifier).toggle(hall);
-    await tester.pumpAndSettle();
-    await projectRow(tester, row(0));
-    expect(inside(row(0), find.byTooltip('Detener')), findsOneWidget);
-    await editFirst(tester);
-    await write(tester, 'point-edit-text', 'Creer hoy');
-    await tapAndSettle(tester, keyed('point-edit-done'));
-    expect(app.liveText, 'Creer');
-    await tester.pump(const Duration(seconds: 1));
-    await tapAndSettle(tester, inside(row(0), find.byTooltip('Detener')));
-    expect(app.live, const ProjectionState());
-    await projectRow(tester, row(0));
-    expect(app.liveText, 'Creer hoy');
-  });
-
-  testWidgets('046 CA-07 a verse goes in between and the place is kept', (
-    tester,
-  ) async {
-    final app = await openSermon(tester);
-    await projectRow(tester, row(1));
-    await projectRow(tester, planRow(ServiceSection.verses, 0));
-    expect(app.liveText, 'Juan 3, texto 1.');
-    expect(inside(row(1), find.text('Último proyectado')), findsOneWidget);
-    expect(find.text('Último proyectado'), findsOneWidget);
-    await projectRow(tester, row(2));
-    expect(app.liveText, 'Actuar');
-    expect(find.text('Último proyectado'), findsNothing);
+    expect(app.live.liveFragment?.points?.points.single.subpoints, const [
+      StyledText('Hebreos 11'),
+    ]);
   });
 
   testWidgets('046 CA-05 a point goes to only one screen', (tester) async {
@@ -264,8 +88,9 @@ void main() {
         ?.text;
     expect(shown(), 'Esperar');
     expect(app.live, live);
-    await write(tester, 'point-text', 'Amar');
-    await tapAndSettle(tester, keyed('add-point'));
+    await tapAndSettle(tester, keyed('edit-points'));
+    await write(tester, 'written-line-2', 'Esperar\nActuar\nAmar');
+    await tapAndSettle(tester, keyed('save-points'));
     final apart = app.container.read(apartOutputsProvider.notifier)
       ..next('side')
       ..next('side');
@@ -306,12 +131,103 @@ void main() {
     app.container.read(projectionProvider.notifier).clear();
   });
 
-  testWidgets('046 CA-01 the editor fits in the smallest window', (
+  testWidgets('046 CA-07 a verse goes in between and the points go on', (
     tester,
   ) async {
-    await openSermon(tester, window: const Size(800, 700));
-    await editFirst(tester);
-    expect(keyed('point-edit-detail'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final app = await openSermon(tester);
+    await projectRow(tester, row(1));
+    await projectRow(tester, planRow(ServiceSection.verses, 0));
+    expect(app.liveText, 'Juan 3, texto 1.');
+    await projectRow(tester, row(2));
+    expect(app.liveText, 'Actuar');
+  });
+
+  testWidgets('053 RF-3 a row only has its number, its text and its button', (
+    tester,
+  ) async {
+    await openSermon(tester);
+    expect(inside(row(0), find.text('1')), findsOneWidget);
+    expect(inside(row(0), find.text('Creer')), findsOneWidget);
+    expect(inside(row(0), find.text('Hebreos 11')), findsNothing);
+    expect(inside(row(0), find.byType(IconButton)), findsOneWidget);
+    expect(find.text('Último proyectado'), findsNothing);
+  });
+
+  testWidgets('053 RF-3 the live point is green with its button', (
+    tester,
+  ) async {
+    await openSermon(tester);
+    await projectRow(tester, row(1));
+    Color? colorOf(int index) => tester
+        .widget<IconButton>(inside(row(index), find.byType(IconButton)))
+        .style
+        ?.foregroundColor
+        ?.resolve(const {});
+    final palette = tester.element(row(1)).palette;
+    expect(colorOf(1), palette.positive);
+    expect(colorOf(0), palette.mutedText);
+  });
+
+  testWidgets('053 RF-3 a marked point is projected and opened', (
+    tester,
+  ) async {
+    final app = await openSermon(tester);
+    await tapAndSettle(tester, find.text('Predicación').last);
+    await tapKey(tester, down, holding: command);
+    await tapKey(tester, down, holding: command);
+    expectMarked(find.text('Creer'));
+    await tapKey(tester, enter, holding: option);
+    expect(app.liveText, 'Creer');
+    await tapKey(tester, down, holding: command);
+    await tapKey(tester, enter);
+    expect(keyed('save-points'), findsOneWidget);
+  });
+
+  testWidgets('053 RF-3 the keyboard chooses a screen for card and points', (
+    tester,
+  ) async {
+    final app = await openSermon(tester);
+    app.gateway.connect([hall, _side]);
+    await tester.pumpAndSettle();
+    final outputs = app.container.read(outputsProvider.notifier);
+    await outputs.toggle(hall);
+    await outputs.toggle(_side);
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Predicación').last);
+    for (var mark = 0; mark < 2; mark++) {
+      await tapKey(tester, down, holding: command);
+      await tapKey(tester, LogicalKeyboardKey.keyP, holding: command);
+      expect(find.text('Lateral').hitTestable(), findsWidgets);
+      await tapKey(tester, LogicalKeyboardKey.escape);
+    }
+    expect(app.container.read(apartOutputsProvider), isEmpty);
+  });
+
+  testWidgets('053 RF-6 all together there is one screen for every row', (
+    tester,
+  ) async {
+    final app = await openSermon(
+      tester,
+      sermon: _sermon.copyWith(pointsMode: PointsMode.together),
+    );
+    await projectRow(tester, row(1));
+    final live = app.live;
+    expect(live.liveFragment?.points?.points, hasLength(3));
+    expect(find.text('En vivo'), findsNWidgets(3));
+    await tapKey(tester, down);
+    await tapKey(tester, up);
+    expect(app.live, live);
+  });
+
+  testWidgets('053 RF-6 the topic of the next points follows the field', (
+    tester,
+  ) async {
+    final app = await openSermon(tester);
+    await projectRow(tester, row(0));
+    final shown = app.live.liveFragment;
+    await write(tester, 'sermon-topic', 'La esperanza');
+    expect(app.live.liveFragment, shown);
+    app.container.read(projectionProvider.notifier).next();
+    expect(app.live.liveFragment?.points?.topic, 'La esperanza');
   });
 }

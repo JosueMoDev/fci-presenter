@@ -75,7 +75,7 @@ class _CurrentVersion extends GeneratedDatabase {
   new(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];

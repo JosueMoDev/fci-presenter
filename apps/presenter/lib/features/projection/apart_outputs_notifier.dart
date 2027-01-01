@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/projection/live_change.dart';
 import 'package:presenter/features/projection/outputs_notifier.dart';
 import 'package:presenter/features/projection/projection_notifier.dart';
 
@@ -71,14 +72,11 @@ class ApartOutputsNotifier extends Notifier<Map<String, ApartOutput>> {
     }
   }
 
-  void refresh(ProjectableContent content) {
+  void update(ContentOrigin origin, LiveChange change) {
     for (final MapEntry(key: id, value: apart) in state.entries) {
-      final live = apart.projection.liveContent;
-      final shown = apart.projection.liveFragment;
-      if (shown == null || live?.origin != content.origin) continue;
-      final refreshed = content.keeping(shown);
-      if (refreshed == live) continue;
-      _apply(id, Replace(content: refreshed, fragmentId: shown.id));
+      final next = changedLive(apart.projection, origin, change);
+      if (next == null) continue;
+      state = {...state, id: (outputName: apart.outputName, projection: next)};
     }
   }
 

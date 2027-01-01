@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SongMatch {
 
- Song get song; int? get lineIndex;
+ Song get song; int? get lineIndex; bool get isSimilar;
 /// Create a copy of SongMatch
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SongMatchCopyWith<SongMatch> get copyWith => _$SongMatchCopyWithImpl<SongMatch>
 @override
 bool operator ==(Object other) {
   final _this = this as SongMatch;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SongMatch&&(identical(other.song, _this.song) || other.song == _this.song)&&(identical(other.lineIndex, _this.lineIndex) || other.lineIndex == _this.lineIndex));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SongMatch&&(identical(other.song, _this.song) || other.song == _this.song)&&(identical(other.lineIndex, _this.lineIndex) || other.lineIndex == _this.lineIndex)&&(identical(other.isSimilar, _this.isSimilar) || other.isSimilar == _this.isSimilar));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SongMatch;
-  return Object.hash(runtimeType,_this.song,_this.lineIndex);
+  return Object.hash(runtimeType,_this.song,_this.lineIndex,_this.isSimilar);
 }
 
 @override
 String toString() {
   final _this = this as SongMatch;
-  return 'SongMatch(song: ${_this.song}, lineIndex: ${_this.lineIndex})';
+  return 'SongMatch(song: ${_this.song}, lineIndex: ${_this.lineIndex}, isSimilar: ${_this.isSimilar})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SongMatchCopyWith<$Res>  {
   factory $SongMatchCopyWith(SongMatch value, $Res Function(SongMatch) _then) = _$SongMatchCopyWithImpl;
 @useResult
 $Res call({
- Song song, int? lineIndex
+ Song song, int? lineIndex, bool isSimilar
 });
 
 
@@ -68,11 +68,12 @@ class _$SongMatchCopyWithImpl<$Res>
 
 /// Create a copy of SongMatch
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? song = null,Object? lineIndex = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? song = null,Object? lineIndex = freezed,Object? isSimilar = null,}) {
   return _then(SongMatch(
 song: null == song ? _self.song : song // ignore: cast_nullable_to_non_nullable
 as Song,lineIndex: freezed == lineIndex ? _self.lineIndex : lineIndex // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,isSimilar: null == isSimilar ? _self.isSimilar : isSimilar // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of SongMatch
@@ -166,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Song song,  int? lineIndex)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Song song,  int? lineIndex,  bool isSimilar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SongMatch() when $default != null:
-return $default(_that.song,_that.lineIndex);case _:
+return $default(_that.song,_that.lineIndex,_that.isSimilar);case _:
   return orElse();
 
 }
@@ -187,10 +188,10 @@ return $default(_that.song,_that.lineIndex);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Song song,  int? lineIndex)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Song song,  int? lineIndex,  bool isSimilar)  $default,) {final _that = this;
 switch (_that) {
 case _SongMatch():
-return $default(_that.song,_that.lineIndex);case _:
+return $default(_that.song,_that.lineIndex,_that.isSimilar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +208,10 @@ return $default(_that.song,_that.lineIndex);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Song song,  int? lineIndex)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Song song,  int? lineIndex,  bool isSimilar)?  $default,) {final _that = this;
 switch (_that) {
 case _SongMatch() when $default != null:
-return $default(_that.song,_that.lineIndex);case _:
+return $default(_that.song,_that.lineIndex,_that.isSimilar);case _:
   return null;
 
 }
@@ -222,11 +223,12 @@ return $default(_that.song,_that.lineIndex);case _:
 
 
 class _SongMatch implements SongMatch {
-  const _SongMatch({required this.song, this.lineIndex});
+  const _SongMatch({required this.song, this.lineIndex, this.isSimilar = false});
   
 
 @override final  Song song;
 @override final  int? lineIndex;
+@override@JsonKey() final  bool isSimilar;
 
 /// Create a copy of SongMatch
 /// with the given fields replaced by the non-null parameter values.
@@ -238,18 +240,18 @@ _$SongMatchCopyWith<_SongMatch> get copyWith => __$SongMatchCopyWithImpl<_SongMa
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SongMatch&&(identical(other.song, song) || other.song == song)&&(identical(other.lineIndex, lineIndex) || other.lineIndex == lineIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SongMatch&&(identical(other.song, song) || other.song == song)&&(identical(other.lineIndex, lineIndex) || other.lineIndex == lineIndex)&&(identical(other.isSimilar, isSimilar) || other.isSimilar == isSimilar));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,song,lineIndex);
+    return Object.hash(runtimeType,song,lineIndex,isSimilar);
 }
 
 @override
 String toString() {
-    return 'SongMatch(song: $song, lineIndex: $lineIndex)';
+    return 'SongMatch(song: $song, lineIndex: $lineIndex, isSimilar: $isSimilar)';
 }
 
 
@@ -260,7 +262,7 @@ abstract mixin class _$SongMatchCopyWith<$Res> implements $SongMatchCopyWith<$Re
   factory _$SongMatchCopyWith(_SongMatch value, $Res Function(_SongMatch) _then) = __$SongMatchCopyWithImpl;
 @override @useResult
 $Res call({
- Song song, int? lineIndex
+ Song song, int? lineIndex, bool isSimilar
 });
 
 
@@ -277,11 +279,12 @@ class __$SongMatchCopyWithImpl<$Res>
 
 /// Create a copy of SongMatch
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? song = null,Object? lineIndex = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? song = null,Object? lineIndex = freezed,Object? isSimilar = null,}) {
   return _then(_SongMatch(
 song: null == song ? _self.song : song // ignore: cast_nullable_to_non_nullable
 as Song,lineIndex: freezed == lineIndex ? _self.lineIndex : lineIndex // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,isSimilar: null == isSimilar ? _self.isSimilar : isSimilar // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

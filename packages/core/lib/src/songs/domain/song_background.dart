@@ -6,7 +6,8 @@ part 'song_background.freezed.dart';
 
 @Freezed(fromJson: false, toJson: false)
 sealed class SongBackground with _$SongBackground {
-  const factory motion(MotionBackground motion) = SongMotion;
+  const factory motion(MotionBackground motion, {BackgroundGroup? behind}) =
+      SongMotion;
 
   const factory images(BackgroundGroup group) = SongImages;
 
@@ -15,27 +16,36 @@ sealed class SongBackground with _$SongBackground {
   static SongBackground? tryFromJson(Object? json) {
     if (json case {'motion': final motion}) {
       final read = MotionBackground.tryFromJson(motion);
-      return read == null ? null : SongBackground.motion(read);
+      return read == null
+          ? null
+          : SongBackground.motion(read, behind: _groupIn(json));
     }
-    if (json case {'images': final images}) {
-      final read = BackgroundGroup.tryFromJson(images, atLeast: 1);
-      return read == null ? null : SongBackground.images(read);
-    }
-    return null;
+    final images = _groupIn(json);
+    return images == null ? null : SongBackground.images(images);
   }
 
-  List<String> get imageNames => switch (this) {
-    SongMotion() => const [],
-    SongImages(:final group) => group.images,
+  static BackgroundGroup? _groupIn(Object? json) => switch (json) {
+    {'images': final images} => BackgroundGroup.tryFromJson(images, atLeast: 1),
+    _ => null,
   };
 
+  BackgroundGroup? get group => switch (this) {
+    SongMotion(:final behind) => behind,
+    SongImages(:final group) => group,
+  };
+
+  List<String> get imageNames => group?.images ?? const [];
+
   SongBackground renamed(Map<String, String> newNames) => switch (this) {
-    SongMotion() => this,
+    SongMotion(:final motion, :final behind) => SongBackground.motion(
+      motion,
+      behind: behind?.renamed(newNames),
+    ),
     SongImages(:final group) => SongBackground.images(group.renamed(newNames)),
   };
 
-  Map<String, Object?> toJson() => switch (this) {
-    SongMotion(:final motion) => {'motion': motion.toJson()},
-    SongImages(:final group) => {'images': group.toJson()},
+  Map<String, Object?> toJson() => {
+    if (this case SongMotion(:final motion)) 'motion': motion.toJson(),
+    'images': ?group?.toJson(),
   };
 }

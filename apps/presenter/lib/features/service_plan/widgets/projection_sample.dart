@@ -8,9 +8,16 @@ import 'package:presenter/features/themes/output_background_notifier.dart';
 import 'package:presenter/output/output_view.dart';
 
 class ProjectionSample extends ConsumerWidget {
-  const new({required this.content, super.key});
+  const new({
+    required this.content,
+    this.fragment,
+    this.radius = Spacing.controlRadius,
+    super.key,
+  });
 
   final ProjectableContent content;
+  final Fragment? fragment;
+  final double radius;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,11 +29,11 @@ class ProjectionSample extends ConsumerWidget {
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Spacing.controlRadius),
+        borderRadius: BorderRadius.circular(radius),
         child: OutputView(
           state: ProjectionState(
             liveContent: content,
-            liveFragment: content.fragments.first,
+            liveFragment: fragment ?? content.fragments.first,
           ),
           background: ref.watch(outputBackgroundProvider),
           motion: shown.motion,

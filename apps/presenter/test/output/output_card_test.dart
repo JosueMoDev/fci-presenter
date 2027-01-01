@@ -10,8 +10,16 @@ const _long =
     'La fe que permanece firme cuando todo lo demás a nuestro alrededor '
     'parece moverse y cambiar sin que lo entendamos';
 
-ProjectionState _cardOf(String topic, String preacher) {
-  final card = Sermon(topic: topic, preacher: preacher).toProjectable();
+ProjectionState _cardOf(
+  String topic,
+  String preacher, [
+  CardDesign design = CardDesign.classic,
+]) {
+  final card = Sermon(
+    topic: topic,
+    preacher: preacher,
+    design: design,
+  ).toProjectable();
   return ProjectionState(
     liveContent: card,
     liveFragment: card.fragments.firstOrNull,
@@ -101,4 +109,46 @@ void main() {
 
     expect(find.byType(RichText), findsOneWidget);
   });
+
+  for (final design in CardDesign.values) {
+    testWidgets('053 RF-9 ${design.name} is complete and in its place', (
+      tester,
+    ) async {
+      const topicText = 'Cómo vivir con esperanza en medio de la dificultad';
+      for (final screen in const [
+        Size(1920, 1080),
+        Size(1024, 768),
+        Size(2560, 1080),
+      ]) {
+        final sizes = <double>{};
+        for (final text in ['La fe', topicText, _long]) {
+          await show(tester, _cardOf(text, 'Hermana Yami', design), screen);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final topic = RenderedText(tester, text);
+          final name = RenderedText(tester, 'Hermana Yami');
+          sizes.add(name.fontSize.roundToDouble());
+          expect(topic.isComplete, isTrue);
+          expect(topic.rect.bottom, lessThanOrEqualTo(name.rect.top));
+          expect((Offset.zero & screen).contains(topic.rect.topLeft), isTrue);
+          expect(
+            (Offset.zero & screen).contains(name.rect.bottomRight),
+            isTrue,
+          );
+          if (text != 'La fe') continue;
+          final half = screen.center(Offset.zero);
+          expect(topic.rect.center.dy < half.dy, design == CardDesign.top);
+          switch (design) {
+            case CardDesign.side || CardDesign.corner:
+              expect(name.rect.left, lessThan(screen.width * 0.12));
+            case CardDesign.right:
+              expect(name.rect.right, greaterThan(screen.width * 0.88));
+            case CardDesign.classic || CardDesign.twoLines || CardDesign.top:
+              expect(name.rect.center.dx, closeTo(half.dx, 1));
+          }
+        }
+        expect(sizes, hasLength(1));
+      }
+    });
+  }
 }

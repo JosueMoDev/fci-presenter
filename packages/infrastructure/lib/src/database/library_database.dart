@@ -56,6 +56,9 @@ class SermonRows extends Table {
   TextColumn get topic => text()();
   TextColumn get preacher => text()();
   TextColumn get points => text().withDefault(const Constant('[]'))();
+  TextColumn get title => text().nullable()();
+  TextColumn get design => text().withDefault(const Constant('classic'))();
+  TextColumn get pointsMode => text().withDefault(const Constant('adding'))();
 
   @override
   Set<Column<Object>> get primaryKey => {isFinished};
@@ -112,7 +115,7 @@ class LibraryDatabase extends _$LibraryDatabase {
   static const visitorsPaceRowId = 6;
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -145,6 +148,7 @@ class LibraryDatabase extends _$LibraryDatabase {
       if (from >= 5 && from < 8) {
         await migrator.addColumn(sermonRows, sermonRows.points);
       }
+      if (from >= 5 && from < 11) await _giveTitles(migrator);
       if (from < 9) await migrator.createTable(visitorsRows);
       if (from < 10) await migrator.createTable(songBackgroundRows);
       if (from < 5) {
@@ -155,6 +159,23 @@ class LibraryDatabase extends _$LibraryDatabase {
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  Future<void> _giveTitles(Migrator migrator) async {
+    await migrator.addColumn(sermonRows, sermonRows.title);
+    await migrator.addColumn(sermonRows, sermonRows.design);
+    await migrator.addColumn(sermonRows, sermonRows.pointsMode);
+    final written = await customSelect(
+      'SELECT is_finished, preacher FROM sermon_rows',
+    ).get();
+    for (final row in written) {
+      final (:title, :name) = PreacherTitle.separate(row.read('preacher'));
+      if (title == null) continue;
+      await customStatement(
+        'UPDATE sermon_rows SET title = ?, preacher = ? WHERE is_finished = ?',
+        [title.name, name, row.read<int>('is_finished')],
+      );
+    }
+  }
 
   Future<void> _fixWelcome() async {
     const marked =

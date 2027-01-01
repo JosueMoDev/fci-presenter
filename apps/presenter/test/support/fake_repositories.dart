@@ -61,14 +61,9 @@ class FakeSongRepository implements SongRepository {
     };
   }
 
-  List<SongMatch> _matches(String query) => [
-    for (final song in _songs.values)
-      if (matchesWords(
-        '${song.title} ${song.artists.join(' ')} ${song.lyrics}',
-        searchWords(query),
-      ))
-        SongMatch.of(song, query),
-  ];
+  List<SongMatch> _matches(String query) => searchWords(query).isEmpty
+      ? [for (final song in _songs.values) SongMatch(song: song)]
+      : SongIndex.of(_songs.values.toList()).find(query);
 }
 
 class FakeAnnouncementRepository implements AnnouncementRepository {

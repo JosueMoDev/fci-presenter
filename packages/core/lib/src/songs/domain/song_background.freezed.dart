@@ -120,10 +120,10 @@ return images(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( MotionBackground motion)?  motion,TResult Function( BackgroundGroup group)?  images,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( MotionBackground motion,  BackgroundGroup? behind)?  motion,TResult Function( BackgroundGroup group)?  images,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SongMotion() when motion != null:
-return motion(_that.motion);case SongImages() when images != null:
+return motion(_that.motion,_that.behind);case SongImages() when images != null:
 return images(_that.group);case _:
   return orElse();
 
@@ -142,10 +142,10 @@ return images(_that.group);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( MotionBackground motion)  motion,required TResult Function( BackgroundGroup group)  images,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( MotionBackground motion,  BackgroundGroup? behind)  motion,required TResult Function( BackgroundGroup group)  images,}) {final _that = this;
 switch (_that) {
 case SongMotion():
-return motion(_that.motion);case SongImages():
+return motion(_that.motion,_that.behind);case SongImages():
 return images(_that.group);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -160,10 +160,10 @@ return images(_that.group);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( MotionBackground motion)?  motion,TResult? Function( BackgroundGroup group)?  images,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( MotionBackground motion,  BackgroundGroup? behind)?  motion,TResult? Function( BackgroundGroup group)?  images,}) {final _that = this;
 switch (_that) {
 case SongMotion() when motion != null:
-return motion(_that.motion);case SongImages() when images != null:
+return motion(_that.motion,_that.behind);case SongImages() when images != null:
 return images(_that.group);case _:
   return null;
 
@@ -176,10 +176,11 @@ return images(_that.group);case _:
 
 
 class SongMotion extends SongBackground {
-  const SongMotion(this.motion): super._();
+  const SongMotion(this.motion, {this.behind}): super._();
   
 
  final  MotionBackground motion;
+ final  BackgroundGroup? behind;
 
 /// Create a copy of SongBackground
 /// with the given fields replaced by the non-null parameter values.
@@ -191,18 +192,18 @@ $SongMotionCopyWith<SongMotion> get copyWith => _$SongMotionCopyWithImpl<SongMot
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SongMotion&&(identical(other.motion, motion) || other.motion == motion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SongMotion&&(identical(other.motion, motion) || other.motion == motion)&&(identical(other.behind, behind) || other.behind == behind));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,motion);
+    return Object.hash(runtimeType,motion,behind);
 }
 
 @override
 String toString() {
-    return 'SongBackground.motion(motion: $motion)';
+    return 'SongBackground.motion(motion: $motion, behind: $behind)';
 }
 
 
@@ -213,11 +214,11 @@ abstract mixin class $SongMotionCopyWith<$Res> implements $SongBackgroundCopyWit
   factory $SongMotionCopyWith(SongMotion value, $Res Function(SongMotion) _then) = _$SongMotionCopyWithImpl;
 @useResult
 $Res call({
- MotionBackground motion
+ MotionBackground motion, BackgroundGroup? behind
 });
 
 
-$MotionBackgroundCopyWith<$Res> get motion;
+$MotionBackgroundCopyWith<$Res> get motion;$BackgroundGroupCopyWith<$Res>? get behind;
 
 }
 /// @nodoc
@@ -230,10 +231,11 @@ class _$SongMotionCopyWithImpl<$Res>
 
 /// Create a copy of SongBackground
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? motion = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? motion = null,Object? behind = freezed,}) {
   return _then(SongMotion(
 null == motion ? _self.motion : motion // ignore: cast_nullable_to_non_nullable
-as MotionBackground,
+as MotionBackground,behind: freezed == behind ? _self.behind : behind // ignore: cast_nullable_to_non_nullable
+as BackgroundGroup?,
   ));
 }
 
@@ -245,6 +247,18 @@ $MotionBackgroundCopyWith<$Res> get motion {
   
   return $MotionBackgroundCopyWith<$Res>(_self.motion, (value) {
     return _then(_self.copyWith(motion: value));
+  });
+}/// Create a copy of SongBackground
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BackgroundGroupCopyWith<$Res>? get behind {
+    if (_self.behind == null) {
+    return null;
+  }
+
+  return $BackgroundGroupCopyWith<$Res>(_self.behind!, (value) {
+    return _then(_self.copyWith(behind: value));
   });
 }
 }

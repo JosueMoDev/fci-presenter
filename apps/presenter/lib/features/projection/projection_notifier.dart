@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter/features/projection/live_change.dart';
 
 final NotifierProvider<ProjectionNotifier, ProjectionState> projectionProvider =
     NotifierProvider(ProjectionNotifier.new);
@@ -19,11 +20,9 @@ class ProjectionNotifier extends Notifier<ProjectionState> {
   void replace(ProjectableContent content, String fragmentId) =>
       _apply(Replace(content: content, fragmentId: fragmentId));
 
-  void refresh(ProjectableContent content) {
-    final shown = state.liveFragment;
-    if (shown == null || state.liveContent?.origin != content.origin) return;
-    final refreshed = content.keeping(shown);
-    if (refreshed != state.liveContent) replace(refreshed, shown.id);
+  void update(ContentOrigin origin, LiveChange change) {
+    final next = changedLive(state, origin, change);
+    if (next != null) state = next;
   }
 
   void next() => _apply(const Next());

@@ -6,6 +6,7 @@ class SideBySide extends StatelessWidget {
     required this.fixedWidth,
     required this.child,
     this.isFixedFirst = true,
+    this.spacing = 20,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class SideBySide extends StatelessWidget {
   final double fixedWidth;
   final Widget child;
   final bool isFixedFirst;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -25,7 +27,7 @@ class SideBySide extends StatelessWidget {
       return Flex(
         direction: isWide ? Axis.horizontal : Axis.vertical,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 20,
+        spacing: spacing,
         children: isFixedFirst ? [fixed, flexible] : [flexible, fixed],
       );
     },

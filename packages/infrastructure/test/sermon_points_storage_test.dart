@@ -37,7 +37,12 @@ INSERT INTO sermon_rows VALUES (0, 'La fe', 'Ana Ruiz'), (1, 'Antes', 'Luis')
 ''';
 
 const _points = [
-  SermonPoint(id: 'a', text: 'Creer', detail: 'Hebreos 11'),
+  SermonPoint(
+    id: 'a',
+    text: 'Creer',
+    marks: [TextMark(format: TextFormat.highlight, start: 0, end: 5)],
+    subpoints: [StyledText('Hebreos 11')],
+  ),
   SermonPoint(id: 'b', text: 'Esperar'),
 ];
 
@@ -114,7 +119,7 @@ void main() {
       const Sermon(topic: 'La fe', points: _points),
     );
     await storage.close();
-    final raw = _OldVersion(NativeDatabase(file), 10);
+    final raw = _OldVersion(NativeDatabase(file), 11);
     await raw.customStatement("UPDATE sermon_rows SET points = '[{'");
     await raw.close();
 
@@ -124,5 +129,70 @@ void main() {
       (await reopened.servicePlan.load()).sermon,
       const Sermon(topic: 'La fe'),
     );
+  });
+
+  test('053 RF-8 the design and the title go with the service', () async {
+    final storage = LibraryStorage.inMemory();
+    addTearDown(storage.close);
+    final service = storage.servicePlan;
+    const sermon = Sermon(
+      preacher: 'Ana',
+      title: PreacherTitle.womanPastor,
+      design: CardDesign.side,
+      pointsMode: PointsMode.oneByOne,
+    );
+    await service.saveSermon(sermon);
+    expect((await service.load()).sermon, sermon);
+    await service.finish();
+    expect((await service.load()).sermon, const Sermon());
+    await service.recover();
+    expect((await service.load()).sermon, sermon);
+  });
+
+  test('053 RF-8 only a design is kept, without a service to finish', () async {
+    final storage = LibraryStorage.inMemory();
+    addTearDown(storage.close);
+    final service = storage.servicePlan;
+    const sermon = Sermon(design: CardDesign.top);
+    await service.saveSermon(sermon);
+    await service.finish();
+    final plan = await service.load();
+    expect(plan.sermon, sermon);
+    expect(plan.canRecover, isFalse);
+  });
+
+  test('053 RF-2 RF-3 a library from before keeps its sermon', () async {
+    final file = await newFile();
+    final old = _OldVersion(NativeDatabase(file), 8);
+    await old.customStatement(
+      'ALTER TABLE sermon_rows '
+      """ADD COLUMN "points" TEXT NOT NULL DEFAULT '[]'""",
+    );
+    await old.customStatement(
+      "UPDATE sermon_rows SET preacher = 'Hna. Yami', points = ? "
+      'WHERE is_finished = 0',
+      ['[{"id":"a","text":"Creer","detail":"Hebreos 11"}]'],
+    );
+    await old.close();
+
+    final updated = LibraryStorage.inFile(file.path);
+    addTearDown(updated.close);
+    expect(
+      (await updated.servicePlan.load()).sermon,
+      const Sermon(
+        topic: 'La fe',
+        title: PreacherTitle.sister,
+        preacher: 'Yami',
+        points: [
+          SermonPoint(
+            id: 'a',
+            text: 'Creer',
+            subpoints: [StyledText('Hebreos 11')],
+          ),
+        ],
+      ),
+    );
+    await updated.servicePlan.recover();
+    expect((await updated.servicePlan.load()).sermon.fullPreacher, 'Luis');
   });
 }

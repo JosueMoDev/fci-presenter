@@ -1,6 +1,8 @@
+import 'package:core/src/projection/domain/card_design.dart';
 import 'package:core/src/projection/domain/fragment.dart';
 import 'package:core/src/projection/domain/fragment_layout.dart';
 import 'package:core/src/projection/domain/picture.dart';
+import 'package:core/src/projection/domain/points_slide.dart';
 
 Map<String, Object?> fragmentToJson(Fragment fragment) => {
   'id': fragment.id,
@@ -12,6 +14,8 @@ Map<String, Object?> fragmentToJson(Fragment fragment) => {
     'picture': {'file': picture.file, 'page': picture.page},
   'video': ?fragment.video,
   if (fragment.names.isNotEmpty) 'names': fragment.names,
+  if (fragment.design != CardDesign.classic) 'design': fragment.design.name,
+  'points': ?fragment.points?.toJson(),
 };
 
 Fragment fragmentFromJson(Object? json) => switch (json) {
@@ -38,6 +42,9 @@ Fragment fragmentFromJson(Object? json) => switch (json) {
         final List<Object?> names => names.whereType<String>().toList(),
         _ => const [],
       },
+      design:
+          CardDesign.values.asNameMap()[json['design']] ?? CardDesign.classic,
+      points: PointsSlide.tryFromJson(json['points']),
     ),
   _ => throw const FormatException('Invalid fragment'),
 };

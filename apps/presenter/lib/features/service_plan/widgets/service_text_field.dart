@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter/design_system/app_palette.dart';
+import 'package:presenter/design_system/spacing.dart';
 import 'package:presenter/design_system/tall_controls.dart';
 
 class ServiceTextField extends StatefulWidget {
@@ -10,6 +11,9 @@ class ServiceTextField extends StatefulWidget {
     required this.fieldKey,
     this.lines = 1,
     this.focusNode,
+    this.hint,
+    this.prefix,
+    this.prefixWidth = 0,
     this.onSubmitted,
     this.autofocus = false,
     super.key,
@@ -21,6 +25,9 @@ class ServiceTextField extends StatefulWidget {
   final Key fieldKey;
   final int lines;
   final FocusNode? focusNode;
+  final String? hint;
+  final Widget? prefix;
+  final double prefixWidth;
   final VoidCallback? onSubmitted;
   final bool autofocus;
 
@@ -78,7 +85,15 @@ class _ServiceTextFieldState extends State<ServiceTextField> {
           onChanged: widget.onChanged,
           onSubmitted: (_) => widget.onSubmitted?.call(),
           style: TallControls.fieldStyle,
-          decoration: InputDecoration(fillColor: context.palette.raised),
+          decoration: InputDecoration(
+            fillColor: context.palette.raised,
+            hintText: widget.hint,
+            prefixIcon: widget.prefix,
+            prefixIconConstraints: BoxConstraints.tightFor(
+              width: widget.prefixWidth,
+              height: Spacing.tallControlHeight,
+            ),
+          ),
           minLines: widget.lines,
           maxLines: widget.lines,
         ),

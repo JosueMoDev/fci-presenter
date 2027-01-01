@@ -1,7 +1,10 @@
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/focus.dart';
+import '../../support/marks.dart';
 import '../../support/service_app.dart';
 
 void main() {
@@ -44,7 +47,7 @@ void main() {
     await write(tester, 'sermon-topic', 'La fe');
     await write(tester, 'sermon-preacher', 'Ana Ruiz');
 
-    for (final text in ['La fe', 'Ana Ruiz']) {
+    for (final text in ['La fe', 'Hermano Ana Ruiz']) {
       expect(
         inside(keyed('sermon-sample'), find.text(text, findRichText: true)),
         findsOneWidget,
@@ -53,7 +56,11 @@ void main() {
     expect(app.liveText, welcomeText);
     expect(
       app.service.plan.sermon,
-      const Sermon(topic: 'La fe', preacher: 'Ana Ruiz'),
+      const Sermon(
+        topic: 'La fe',
+        preacher: 'Ana Ruiz',
+        title: PreacherTitle.brother,
+      ),
     );
 
     await tapAndSettle(tester, project);
@@ -93,5 +100,64 @@ void main() {
     await removeRow(tester, row);
     expect(app.live, const ProjectionState());
     expect(added(app), isEmpty);
+  });
+
+  Finder sampled(String text) =>
+      inside(keyed('sermon-sample'), find.text(text, findRichText: true));
+
+  testWidgets('053 RF-1 RF-2 without data the sample says what goes there', (
+    tester,
+  ) async {
+    await openSermon(tester);
+    expect(sampled('Tema'), findsOneWidget);
+    expect(sampled('Quién predica'), findsOneWidget);
+    expect(
+      inside(keyed('preacher-title'), find.text('Hermano')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('053 RF-2 the title is chosen with the mouse', (tester) async {
+    final app = await openSermon(tester);
+    await tapAndSettle(tester, keyed('preacher-title'));
+    await tapAndSettle(tester, keyed('preacher-title-womanPastor'));
+    expect(keyed('preacher-title-sister'), findsNothing);
+    expect(sampled('Quién predica'), findsOneWidget);
+    await write(tester, 'sermon-preacher', 'Ana López');
+    expect(sampled('Pastora Ana López'), findsOneWidget);
+    await tapAndSettle(tester, keyed('project-sermon'));
+    expect(app.live.liveFragment?.attribution, 'Pastora Ana López');
+
+    await tapAndSettle(tester, keyed('preacher-title'));
+    await tester.tapAt(const Offset(5, 500));
+    await tester.pumpAndSettle();
+    expect(keyed('preacher-title-sister'), findsNothing);
+  });
+
+  testWidgets('053 RF-2 the title is chosen with the keyboard', (tester) async {
+    final app = await openSermon(tester);
+    await tabTo(tester, keyed('preacher-title'));
+    await tapKey(tester, enter);
+    await tapKey(tester, LogicalKeyboardKey.escape);
+    expect(keyed('preacher-title-sister'), findsNothing);
+    await tapKey(tester, enter);
+    await tapKey(tester, down);
+    await tapKey(tester, enter);
+    expect(app.service.plan.sermon.title, PreacherTitle.sister);
+    expect(app.liveText, welcomeText);
+  });
+
+  testWidgets('053 RF-2 a name from before has no title until one is chosen', (
+    tester,
+  ) async {
+    await openSermon(
+      tester,
+      plan: const ServicePlan(sermon: Sermon(preacher: 'Ana Ruiz')),
+    );
+    expect(inside(keyed('preacher-title'), find.text('Trato')), findsOneWidget);
+    expect(sampled('Ana Ruiz'), findsOneWidget);
+    await tapAndSettle(tester, keyed('preacher-title'));
+    await tapAndSettle(tester, keyed('preacher-title-pastor'));
+    expect(sampled('Pastor Ana Ruiz'), findsOneWidget);
   });
 }

@@ -23,7 +23,7 @@ import 'package:presenter/features/projection/widgets/live_panel.dart';
 import 'package:presenter/features/projection/widgets/projection_shortcuts.dart';
 import 'package:presenter/features/projection/widgets/screen_shortcuts.dart';
 import 'package:presenter/features/service_plan/choose_passage.dart';
-import 'package:presenter/features/service_plan/last_point_notifier.dart';
+import 'package:presenter/features/service_plan/live_sermon.dart';
 import 'package:presenter/features/service_plan/service_plan_notifier.dart';
 import 'package:presenter/features/service_plan/service_step_notifier.dart';
 import 'package:presenter/features/songs/song_editor.dart';
@@ -68,7 +68,7 @@ class _ProjectionScreenState extends ConsumerState<ProjectionScreen> {
   @override
   Widget build(BuildContext context) {
     ref
-      ..listen(lastPointProvider, (_, _) {})
+      ..listen(livePointsFollowerProvider, (_, _) {})
       ..listen(
         servicePlanProvider.select((service) => service.hasFailed),
         (_, hasFailed) => _warnAboutService(hasFailed: hasFailed),

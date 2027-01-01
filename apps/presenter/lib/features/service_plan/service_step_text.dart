@@ -20,7 +20,7 @@ extension ServiceStepText on ServiceStep {
           'No se proyecta solo.',
     ServiceStep.music => 'Busca y elige las canciones de este servicio.',
     ServiceStep.sermon =>
-      'El tema, quién predica y los versículos que va a usar.',
+      'El tema, quién predica, los puntos y los versículos.',
     ServiceStep.announcements =>
       'Los que siempre van y los que son solo de este culto.',
     ServiceStep.files =>

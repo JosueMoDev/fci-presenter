@@ -56,6 +56,8 @@ Meta: que una persona pueda operar toda la app solo con el teclado, sin tocar el
 | Enter y Espacio | Activan el control con foco, una vez por pulsación. Con un número a medio escribir, Enter es para el número | Toda la app |
 | Escape | Quita el foco del control, sale del campo, cancela el número escrito, quita la marca o el foco, vuelve a la lista o cierra la ventana. En un formulario con cambios, pregunta | Según el caso |
 
+En la ventana de puntos, Enter crea un renglón, `Tab` lo hace subpunto, `⇧Tab` lo devuelve a punto, y `⌘B` y `⌘I` ponen negrita y cursiva. Escape sale del texto hacia Cancelar y no cierra la ventana (spec 053).
+
 En la ventana Animaciones, las flechas eligen una y Enter la pone. El lector dice cuál es y si está encendida (spec 042).
 
 ## Etapas

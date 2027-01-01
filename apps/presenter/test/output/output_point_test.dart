@@ -28,39 +28,75 @@ void main() {
     return text[index].text.style?.fontSize ?? 0;
   }
 
-  testWidgets('046 CA-11 the number, the point and its detail', (tester) async {
+  Finder text(String shown) => find.text(shown, findRichText: true);
+
+  testWidgets('053 RF-6 the number beside the point and its subpoint under', (
+    tester,
+  ) async {
     await show(
       tester,
-      const SermonPoint(id: 'a', text: 'Creer', detail: 'Hebreos 11'),
+      const SermonPoint(
+        id: 'a',
+        text: 'Creer',
+        subpoints: [StyledText('Hebreos 11')],
+      ),
       const Size(1920, 1080),
     );
-    Finder text(String shown) => find.text(shown, findRichText: true);
     expect(
-      tester.getBottomLeft(text('Punto 1')).dy,
-      lessThan(tester.getTopLeft(text('Creer')).dy),
+      tester.getTopRight(text('1')).dx,
+      lessThan(tester.getTopLeft(text('Creer')).dx),
     );
     expect(
       tester.getBottomLeft(text('Creer')).dy,
       lessThan(tester.getTopLeft(text('Hebreos 11')).dy),
     );
-    expect(sizeOf(tester, 0), lessThan(sizeOf(tester, 1)));
-    expect(sizeOf(tester, 2), lessThan(sizeOf(tester, 1)));
+    expect(sizeOf(tester, 1), closeTo(1920 * 0.06, 0.5));
+    expect(sizeOf(tester, 2), closeTo(sizeOf(tester, 1) * 0.72, 0.5));
   });
 
-  testWidgets('046 CA-11 without detail nothing is left under it', (
+  testWidgets('053 RF-6 one by one is bigger, and all fit in every way', (
     tester,
   ) async {
     const screen = Size(1920, 1080);
-    final boxes = await show(
-      tester,
-      const SermonPoint(id: 'a', text: 'Creer', detail: '  '),
-      screen,
+    final sermon = Sermon(
+      topic: 'La fe',
+      points: [
+        for (var index = 0; index < 9; index++)
+          SermonPoint(
+            id: '$index',
+            text: 'La fe que persevera en la prueba',
+            marks: const [
+              TextMark(format: TextFormat.highlight, start: 0, end: 5),
+              TextMark(format: TextFormat.bold, start: 0, end: 5),
+              TextMark(format: TextFormat.italic, start: 0, end: 5),
+            ],
+            subpoints: const [StyledText('Produce paciencia')],
+          ),
+      ],
     );
-    expect(boxes, hasLength(2));
-    final top = boxes.first.localToGlobal(Offset.zero).dy;
-    final bottom =
-        boxes.last.localToGlobal(Offset.zero).dy + boxes.last.size.height;
-    expect(top, closeTo(screen.height - bottom, 1));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = screen;
+    addTearDown(tester.view.reset);
+    final sizes = <double>[];
+    for (final mode in PointsMode.values) {
+      final fragments = sermon
+          .copyWith(pointsMode: mode)
+          .pointsContent()
+          .fragments;
+      await tester.pumpWidget(OutputView(state: liveState(fragments.last)));
+      expect(tester.takeException(), isNull);
+      expect(text('La fe'), findsOneWidget);
+      sizes.add(sizeOf(tester, 1));
+      for (final box in tester.renderObjectList<RenderBox>(
+        find.byType(RichText),
+      )) {
+        final bottom = box.localToGlobal(Offset.zero).dy + box.size.height;
+        expect(bottom, lessThanOrEqualTo(screen.height));
+      }
+    }
+    expect(sizes.first, closeTo(1920 * 0.086, 0.5));
+    expect(sizes[1], lessThan(1920 * 0.06));
+    expect(sizes[2], sizes[1]);
   });
 
   for (final screen in const [
@@ -76,7 +112,9 @@ void main() {
         SermonPoint(
           id: 'a',
           text: 'La fe que persevera en medio de la prueba ' * 5,
-          detail: 'Porque la prueba de la fe produce paciencia ' * 4,
+          subpoints: [
+            StyledText('Porque la prueba de la fe produce paciencia ' * 4),
+          ],
         ),
         screen,
       );

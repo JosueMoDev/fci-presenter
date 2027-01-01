@@ -7,10 +7,10 @@ import 'package:presenter/design_system/spacing.dart';
 
 class QuestionDialog extends StatelessWidget {
   const new({
-    required this.icon,
     required this.title,
     required this.content,
     required this.actions,
+    this.icon,
     this.detail,
     this.width = _width,
     this.sideAction,
@@ -18,7 +18,7 @@ class QuestionDialog extends StatelessWidget {
   });
 
   new message({
-    required this.icon,
+    required LineIcons this.icon,
     required this.title,
     required String message,
     required this.actions,
@@ -35,7 +35,7 @@ class QuestionDialog extends StatelessWidget {
   static const double _footerPadding = 15;
   static const _messageStyle = TextStyle(fontSize: 14, height: 20 / 14);
 
-  final LineIcons icon;
+  final LineIcons? icon;
   final String title;
   final String? detail;
   final Widget content;
@@ -108,7 +108,7 @@ class QuestionDialog extends StatelessWidget {
   Widget _header(BuildContext context) => Row(
     spacing: _headerGap,
     children: [
-      IconTile(icon, size: _iconSize),
+      if (icon case final icon?) IconTile(icon, size: _iconSize),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -45,9 +45,13 @@ for package in "${packages[@]}"; do
   cd "$ROOT/${package#*:}" || exit 1
   step "$name-formato" "$DART" format --output=none --set-exit-if-changed . &
   step "$name-análisis" "$DART" analyze --fatal-infos . &
-  step "$name-tests" run_tests "$name" &
 done
 wait
+
+for package in "${packages[@]}"; do
+  cd "$ROOT/${package#*:}" || exit 1
+  step "${package%%:*}-tests" run_tests "${package%%:*}"
+done
 
 echo
 echo "Cobertura"

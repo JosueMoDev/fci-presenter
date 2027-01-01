@@ -71,7 +71,7 @@ class ServicePlanPanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Spacing.large,
       children: [
-        StepHeading(step: step),
+        if (step != ServiceStep.sermon) StepHeading(step: step),
         switch (step) {
           ServiceStep.welcome => WelcomeStep(firstFieldFocus: searchFocus),
           ServiceStep.reading => const ReadingStep(),

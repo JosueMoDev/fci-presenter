@@ -7,7 +7,8 @@ class JumpingList extends StatelessWidget {
   const new({
     required this.controller,
     required this.firstRow,
-    required this.children,
+    required this.itemCount,
+    required this.itemBuilder,
     super.key,
   });
 
@@ -16,11 +17,12 @@ class JumpingList extends StatelessWidget {
 
   final ScrollController controller;
   final int firstRow;
-  final List<Widget> children;
+  final int itemCount;
+  final Widget Function(int index) itemBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final before = min(firstRow, max(0, children.length - 1));
+    final before = min(firstRow, max(0, itemCount - 1));
     return CustomScrollView(
       controller: controller,
       center: _centerKey,
@@ -34,7 +36,7 @@ class JumpingList extends StatelessWidget {
           ),
           sliver: SliverList.builder(
             itemCount: before,
-            itemBuilder: (_, index) => children[before - 1 - index],
+            itemBuilder: (_, index) => itemBuilder(before - 1 - index),
           ),
         ),
         SliverPadding(
@@ -46,8 +48,8 @@ class JumpingList extends StatelessWidget {
             _padding,
           ),
           sliver: SliverList.builder(
-            itemCount: children.length - before,
-            itemBuilder: (_, index) => children[before + index],
+            itemCount: itemCount - before,
+            itemBuilder: (_, index) => itemBuilder(before + index),
           ),
         ),
       ],

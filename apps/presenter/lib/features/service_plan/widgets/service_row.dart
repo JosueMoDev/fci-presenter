@@ -15,6 +15,7 @@ class ServiceRow extends StatelessWidget {
     required this.content,
     this.fragment,
     this.canProject = true,
+    this.hasLiveButton = false,
     this.leading,
     this.subtitle,
     this.note,
@@ -32,6 +33,7 @@ class ServiceRow extends StatelessWidget {
   final ProjectableContent content;
   final Fragment? fragment;
   final bool canProject;
+  final bool hasLiveButton;
   final Widget? leading;
   final String? subtitle;
   final String? note;
@@ -76,6 +78,7 @@ class ServiceRow extends StatelessWidget {
                     action.icon,
                     action.label,
                     action.onPressed,
+                    isOn: hasLiveButton && isLive,
                   ),
                 ),
               if (canProject)
@@ -115,8 +118,9 @@ class ServiceRow extends StatelessWidget {
     BuildContext context,
     LineIcons icon,
     String tooltip,
-    VoidCallback onPressed,
-  ) => SizedBox.square(
+    VoidCallback onPressed, {
+    bool isOn = false,
+  }) => SizedBox.square(
     dimension: Spacing.tallControlHeight,
     child: IconButton(
       tooltip: tooltip,
@@ -125,7 +129,9 @@ class ServiceRow extends StatelessWidget {
         minimumSize: const Size.square(_iconSide),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.padded,
-        foregroundColor: context.palette.mutedText,
+        foregroundColor: isOn
+            ? context.palette.positive
+            : context.palette.mutedText,
       ),
       icon: LineIcon(icon, size: 18),
       onPressed: onPressed,

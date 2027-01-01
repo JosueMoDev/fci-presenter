@@ -10,6 +10,7 @@ import 'package:presenter/output/output_card.dart';
 import 'package:presenter/output/output_clock.dart';
 import 'package:presenter/output/output_motion.dart';
 import 'package:presenter/output/output_picture.dart';
+import 'package:presenter/output/output_points.dart';
 import 'package:presenter/output/output_text.dart';
 import 'package:presenter/output/output_visitors.dart';
 import 'package:presenter/output/picture_cache.dart';
@@ -64,9 +65,7 @@ class OutputView extends StatelessWidget {
       alignment: Alignment.center,
       fit: StackFit.expand,
       children: [
-        _backdrop(fragment, picture),
-        if (motion == null && image != null && _hasText(fragment))
-          TextScrim(shade: imageShade),
+        ..._backdrop(fragment, picture),
         if (animation case final animation? when !_isObstructed(fragment))
           OutputAnimation(
             key: const ValueKey('output-animation'),
@@ -90,26 +89,33 @@ class OutputView extends StatelessWidget {
   bool _isObstructed(Fragment? fragment) =>
       fragment?.video != null || fragment?.picture?.page != null;
 
-  Widget _backdrop(Fragment? fragment, ui.Image? picture) {
-    if (fragment?.video != null) {
-      if (video case final video?) return video;
-    } else if (fragment?.picture != null && picture != null) {
-      return OutputPicture(picture: picture);
-    }
-    if (motion case final motion?) {
-      return OutputMotion(
-        key: const ValueKey('output-motion'),
-        motion: motion.motion,
-        tempo: motion.tempo,
+  Widget? _covering(Fragment? fragment, ui.Image? picture) {
+    if (fragment?.video != null) return video;
+    return fragment?.picture == null || picture == null
+        ? null
+        : OutputPicture(picture: picture);
+  }
+
+  List<Widget> _backdrop(Fragment? fragment, ui.Image? picture) {
+    if (_covering(fragment, picture) case final covering?) return [covering];
+    return [
+      OutputBackground(
+        key: const ValueKey('output-background'),
         style: background,
-        isAnimated: isAnimated,
-      );
-    }
-    return OutputBackground(
-      style: background,
-      image: image,
-      fadesImage: fadesImage,
-    );
+        image: image,
+        fadesImage: fadesImage,
+      ),
+      if (image != null && _hasText(fragment)) TextScrim(shade: imageShade),
+      if (motion case final motion?)
+        OutputMotion(
+          key: const ValueKey('output-motion'),
+          motion: motion.motion,
+          tempo: motion.tempo,
+          style: background,
+          isOverImage: image != null,
+          isAnimated: isAnimated,
+        ),
+    ];
   }
 
   List<Widget> _words(Fragment? fragment) {
@@ -117,6 +123,9 @@ class OutputView extends StatelessWidget {
         fragment.picture != null ||
         fragment.video != null) {
       return const [];
+    }
+    if (fragment.points case final slide?) {
+      return [OutputPoints(slide: slide, textSize: textSize)];
     }
     return switch (fragment.layout) {
       FragmentLayout.lowerCard => [

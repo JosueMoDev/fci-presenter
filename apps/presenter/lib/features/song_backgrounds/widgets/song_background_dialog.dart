@@ -11,6 +11,7 @@ import 'package:presenter/features/assets/widgets/pace_picker.dart';
 import 'package:presenter/features/clock/service_clock_notifier.dart';
 import 'package:presenter/features/song_backgrounds/song_background_kind.dart';
 import 'package:presenter/features/song_backgrounds/song_backgrounds_notifier.dart';
+import 'package:presenter/features/song_backgrounds/widgets/behind_choice.dart';
 import 'package:presenter/features/song_backgrounds/widgets/general_background_sample.dart';
 import 'package:presenter/features/song_backgrounds/widgets/motion_choice.dart';
 import 'package:presenter/features/song_backgrounds/widgets/song_background_switch.dart';
@@ -49,6 +50,8 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
   late Tempo _tempo;
   BackgroundMotion? _motion;
   Set<String> _marked = const {};
+  Set<String> _behind = const {};
+  bool _isChoosingBehind = false;
   BackgroundPace _pace = BackgroundPace.halfMinute;
 
   @override
@@ -58,9 +61,11 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
     _kind = SongBackgroundKind.of(saved);
     _tempo = Tempo(startedAt: ref.read(clockTimeProvider)());
     switch (saved) {
-      case SongMotion(:final motion):
+      case SongMotion(:final motion, :final behind):
         _motion = motion.motion;
         _tempo = motion.tempo;
+        _behind = {...?behind?.images};
+        _pace = behind?.pace ?? _pace;
       case SongImages(:final group):
         _marked = group.images.toSet();
         _pace = group.pace;
@@ -76,12 +81,24 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
     children: [
       SongBackgroundSwitch(
         selected: _kind,
-        onSelect: (kind) => setState(() => _kind = kind),
+        onSelect: (kind) => setState(() {
+          _kind = kind;
+          _isChoosingBehind = false;
+        }),
       ),
       Expanded(
         child: switch (_kind) {
+          SongBackgroundKind.motion when _isChoosingBehind => _images(
+            _behind,
+            (names) => _behind = names,
+            _backToMotions,
+          ),
           SongBackgroundKind.motion => _motions(),
-          SongBackgroundKind.media => _media(),
+          SongBackgroundKind.media => _images(
+            _marked,
+            (names) => _marked = names,
+            _mediaActions,
+          ),
           SongBackgroundKind.none => _none(),
         },
       ),
@@ -97,15 +114,22 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
         child: MotionChoice(
           motion: _motion,
           tempo: _tempo,
+          imageName: _behind.firstOrNull,
           onMotion: (motion) => setState(() => _motion = motion),
           onTempo: (tempo) => setState(() => _tempo = tempo),
         ),
+      ),
+      BehindChoice(
+        imageCount: _behind.length,
+        onGeneral: () => setState(() => _behind = const {}),
+        onImages: () => setState(() => _isChoosingBehind = true),
       ),
       _actions(
         status: _motion == null ? 'Elige una animación' : '',
         choice: switch (_motion) {
           final motion? => SongBackground.motion(
             MotionBackground(motion: motion, tempo: _tempo),
+            behind: _groupOf(_behind),
           ),
           null => null,
         },
@@ -114,9 +138,19 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
     ],
   );
 
-  Widget _media() => ImageShelf(
-    marked: _marked,
-    onUse: _toggle,
+  Widget _images(
+    Set<String> chosen,
+    ValueChanged<Set<String>> onChange,
+    Widget Function(List<String> marked) actions,
+  ) => ImageShelf(
+    marked: chosen,
+    onUse: (image) => setState(
+      () => onChange(
+        chosen.contains(image.name)
+            ? ({...chosen}..remove(image.name))
+            : {...chosen, image.name},
+      ),
+    ),
     onDelete: (image) => unawaited(deleteImage(image)),
     onAdd: isBusy ? null : () => unawaited(addImages()),
     footer: (_, marked) => Column(
@@ -129,26 +163,55 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
             selected: _pace,
             onSelect: (pace) => setState(() => _pace = pace),
           ),
-        _actions(
-          status: switch (marked.length) {
-            0 => 'Elige una o más',
-            1 => '1 elegida',
-            final count => '$count elegidas',
-          },
-          choice: marked.isEmpty
-              ? null
-              : SongBackground.images(
-                  BackgroundGroup(images: marked, pace: _pace),
-                ),
-          canSave: marked.isNotEmpty,
-          extra: OutlinedButton(
-            onPressed: isBusy ? null : () => unawaited(addImages()),
-            child: const Text('Agregar imágenes'),
-          ),
-        ),
+        actions(marked),
       ],
     ),
   );
+
+  Widget _mediaActions(List<String> marked) => _actions(
+    status: _countOf(marked),
+    choice: switch (_groupOf(marked)) {
+      final group? => SongBackground.images(group),
+      null => null,
+    },
+    canSave: marked.isNotEmpty,
+    extra: _addButton(),
+  );
+
+  Widget _backToMotions(List<String> marked) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: Spacing.small,
+    runSpacing: Spacing.small,
+    children: [
+      Semantics(liveRegion: true, child: Text(_countOf(marked))),
+      Wrap(
+        spacing: Spacing.small,
+        children: [
+          _addButton(),
+          FilledButton(
+            key: const ValueKey('behind-done'),
+            onPressed: () => setState(() => _isChoosingBehind = false),
+            child: const Text('Listo'),
+          ),
+        ],
+      ),
+    ],
+  );
+
+  Widget _addButton() => OutlinedButton(
+    onPressed: isBusy ? null : () => unawaited(addImages()),
+    child: const Text('Agregar imágenes'),
+  );
+
+  String _countOf(List<String> marked) => switch (marked.length) {
+    0 => 'Elige una o más',
+    1 => '1 elegida',
+    final count => '$count elegidas',
+  };
+
+  BackgroundGroup? _groupOf(Iterable<String> names) =>
+      names.isEmpty ? null : BackgroundGroup(images: [...names], pace: _pace);
 
   Widget _none() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,12 +254,6 @@ class _SongBackgroundDialogState extends ConsumerState<SongBackgroundDialog>
         ],
       ),
     ],
-  );
-
-  void _toggle(StoredImage image) => setState(
-    () => _marked = _marked.contains(image.name)
-        ? ({..._marked}..remove(image.name))
-        : {..._marked, image.name},
   );
 
   Future<void> _save(SongBackground? choice) => whileBusy(() async {

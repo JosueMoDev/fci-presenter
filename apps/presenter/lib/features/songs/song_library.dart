@@ -17,41 +17,29 @@ class SongLibrary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final matches = ref.watch(songMatchesProvider);
-    final contents = [
-      for (final match in matches.value ?? const <SongMatch>[])
-        (match, match.song.toProjectable()),
-    ];
+    final found = matches.value ?? const <SongMatch>[];
+    final isSimilar = found.isNotEmpty && found.first.isSimilar;
     return ContentLibrary(
       section: LibrarySection.songs,
       searchFocus: searchFocus,
       searchHint: 'Buscar una canción…',
-      heading: 'Canciones · ${matches.value?.length ?? 0}',
+      heading: '${isSimilar ? 'Parecidas' : 'Canciones'} · ${found.length}',
       emptyMessage: 'Aún no hay canciones. Agrega la primera.',
       createLabel: 'Nueva canción',
       onCreate: () => showSongEditor(context),
       extraAction: const ImportSongsButton(),
-      items: [
-        for (final (match, content) in contents)
-          markableContent(
-            context,
-            content,
-            fragment: _matchingLine(match, content),
-          ),
-      ],
-      tiles: matches.whenData(
-        (_) => [for (final (match, content) in contents) _tile(match, content)],
-      ),
+      items: [for (final match in found) markableSong(context, match)],
+      count: matches.whenData((matches) => matches.length),
+      tileBuilder: (index) => _tile(found[index]),
     );
   }
 
-  Fragment? _matchingLine(SongMatch match, ProjectableContent content) =>
-      switch (match.lineIndex) {
-        null => null,
-        final index => content.fragments[index],
-      };
-
-  Widget _tile(SongMatch match, ProjectableContent content) {
-    final matchingLine = _matchingLine(match, content);
+  Widget _tile(SongMatch match) {
+    final content = match.song.toProjectable();
+    final matchingLine = switch (match.lineIndex) {
+      null => null,
+      final index => content.fragments[index],
+    };
     return LibraryTile(
       key: ValueKey('open-${match.song.id}'),
       content: content,

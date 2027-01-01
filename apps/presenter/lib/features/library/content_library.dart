@@ -20,7 +20,8 @@ class ContentLibrary extends ConsumerWidget {
     required this.emptyMessage,
     required this.createLabel,
     required this.onCreate,
-    required this.tiles,
+    required this.count,
+    required this.tileBuilder,
     required this.items,
     this.extraAction,
     super.key,
@@ -33,7 +34,8 @@ class ContentLibrary extends ConsumerWidget {
   final String emptyMessage;
   final String createLabel;
   final VoidCallback onCreate;
-  final AsyncValue<List<Widget>> tiles;
+  final AsyncValue<int> count;
+  final Widget Function(int index) tileBuilder;
   final List<Markable> items;
   final Widget? extraAction;
 
@@ -50,7 +52,7 @@ class ContentLibrary extends ConsumerWidget {
   Widget _library(
     BuildContext context,
     WidgetRef ref,
-    Widget Function(List<Widget> tiles) list,
+    Widget Function(int count) list,
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -93,32 +95,30 @@ class ContentLibrary extends ConsumerWidget {
     ],
   );
 
-  Widget _results(WidgetRef ref, Widget Function(List<Widget> tiles) list) {
-    final tiles = this.tiles.value;
-    if (tiles == null) {
-      return this.tiles.hasError
+  Widget _results(WidgetRef ref, Widget Function(int count) list) {
+    final count = this.count.value;
+    if (count == null) {
+      return this.count.hasError
           ? const _Message('No se pudo abrir la biblioteca.')
           : const SizedBox.shrink();
     }
-    if (tiles.isEmpty) {
+    if (count == 0) {
       final isSearching = ref
           .watch(libraryQueryProvider(section))
           .trim()
           .isNotEmpty;
       return _Message(isSearching ? 'Sin resultados' : emptyMessage);
     }
-    return list(tiles);
+    return list(count);
   }
 
-  Widget Function(List<Widget> tiles) _list(
-    ScrollController scroll,
-    int firstRow,
-  ) =>
-      (tiles) => JumpingList(
+  Widget Function(int count) _list(ScrollController scroll, int firstRow) =>
+      (count) => JumpingList(
         key: PageStorageKey(section),
         controller: scroll,
         firstRow: firstRow,
-        children: tiles,
+        itemCount: count,
+        itemBuilder: tileBuilder,
       );
 }
 
