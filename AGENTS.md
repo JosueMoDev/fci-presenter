@@ -6,6 +6,8 @@ Se inspira en la forma de operar de Church Presenter: el contenido completo a la
 
 Si una tarea contradice este documento, el agente se detiene y pregunta.
 
+La versión nativa para High Sierra es otra app, en paralelo. Dentro de `apps/presenter_high_sierra/` manda el `AGENTS.md` de esa carpeta.
+
 ## Documentos
 
 Leer el que corresponda antes de empezar la tarea. No hace falta leerlos todos.

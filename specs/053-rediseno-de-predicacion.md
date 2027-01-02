@@ -1,6 +1,6 @@
 # 053 - Rediseño de Predicación
 
-Estado: **implementada, a la espera de tu revisión**. Diseño aprobado por Jonás el 2027-01-01. Plan aprobado e implementado el mismo día.
+Estado: **terminada**. El equipo la dio por cerrada el 2027-01-01. Diseño aprobado por Jonás el 2027-01-01. Plan aprobado e implementado el mismo día.
 
 ## Objetivo
 

@@ -1,6 +1,6 @@
 # 052 - Buscar canciones sin trabas
 
-Estado: **implementada, a la espera de tu revisión**. Aprobada e implementada el 2027-01-01, con los tests relacionados en verde. CA-08 y CA-10 se prueban en la app instalada.
+Estado: **terminada**. El equipo la dio por cerrada el 2027-01-01. Aprobada e implementada el 2027-01-01, con los tests relacionados en verde. CA-08 y CA-10 se prueban en la app instalada.
 
 ## Problema
 

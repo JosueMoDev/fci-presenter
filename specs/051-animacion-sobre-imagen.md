@@ -1,6 +1,6 @@
 # 051 - La animación de la canción sobre una imagen
 
-Estado: **implementada, a la espera de tu revisión**. Aprobada e implementada el 2027-01-01, con los tests relacionados en verde. CA-09 se revisa en la iMac.
+Estado: **terminada**. El equipo la dio por cerrada el 2027-01-01. Aprobada e implementada el 2027-01-01, con los tests relacionados en verde. CA-09 se revisa en la iMac.
 
 Continúa la spec 050, que obliga a elegir entre animación e imagen.
 
