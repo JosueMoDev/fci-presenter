@@ -107,12 +107,13 @@ final class ProjectionKeyboardTests: XCTestCase {
 
   func testCA15ItExpires3SecondsAfterTheLastValidDigit() throws {
     let app = try openPanel()
+    let typed = Date()
     app.typeDigits("1")
 
-    app.settle(2.9)
+    app.pause(until: typed.addingTimeInterval(2.9))
     XCTAssertTrue(app.hasPendingNumber)
     app.typeDigits("9")
-    app.settle(0.2)
+    app.pause(until: typed.addingTimeInterval(3.1))
 
     XCTAssertFalse(app.hasPendingNumber)
     XCTAssertNil(app.liveText)

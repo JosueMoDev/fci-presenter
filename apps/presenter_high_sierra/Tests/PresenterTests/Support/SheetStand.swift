@@ -69,7 +69,11 @@ extension NSWindow {
   @objc fileprivate func stand_keyDown(with event: NSEvent) {
     let isCancel = event.keyCode == 53 || (event.charactersIgnoringModifiers == "." && event.modifierFlags.contains(.command))
     let cancel = #selector(NSResponder.cancelOperation(_:))
-    guard SheetStand.isNeeded, isCancel, responds(to: cancel) else { return stand_keyDown(with: event) }
+    guard SheetStand.isNeeded else { return stand_keyDown(with: event) }
+    if event.keyCode == 48 {
+      return event.modifierFlags.contains(.shift) ? selectPreviousKeyView(nil) : selectNextKeyView(nil)
+    }
+    guard isCancel, responds(to: cancel) else { return stand_keyDown(with: event) }
     perform(cancel, with: nil)
   }
 

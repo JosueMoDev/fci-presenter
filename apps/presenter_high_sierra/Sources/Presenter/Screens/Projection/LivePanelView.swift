@@ -24,6 +24,7 @@ public final class LivePanelView: LiveView {
     _ = gridHolder.pin(grid)
     _ = gridHolder.pin(noOutputs)
     let scroll = visibleScroll(gridHolder, padding: Insets.all(Spacing.medium))
+    grid.availableHeight = (scroll.contentView, Spacing.medium * 2)
     let summaryBox = FlippedView()
     summaryBox.translatesAutoresizingMaskIntoConstraints = false
     _ = summaryBox.pin(column([summary, failure], spacing: 0), Insets(top: 0, left: Spacing.medium, bottom: 12, right: Spacing.medium))

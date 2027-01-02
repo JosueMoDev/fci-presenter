@@ -8,11 +8,16 @@ public enum AppIcon: CaseIterable {
   case volumeOff, film, screenPlay, screenPlayOff, power, pencil, openOutside, history, party, coins
 
   public func image(size: CGFloat = 24) -> NSImage {
-    if let name = systemName, let system = NSImage(named: name)?.copy() as? NSImage {
-      system.isTemplate = true
+    if let name = systemName, let system = NSImage(named: name) {
       let scale = size / max(system.size.width, system.size.height, 1) * 0.8
-      system.size = NSSize(width: system.size.width * scale, height: system.size.height * scale)
-      return system
+      let drawn = NSSize(width: system.size.width * scale, height: system.size.height * scale)
+      let square = NSImage(size: NSSize(width: size, height: size), flipped: false) { bounds in
+        let origin = NSPoint(x: (bounds.width - drawn.width) / 2, y: (bounds.height - drawn.height) / 2)
+        system.draw(in: NSRect(origin: origin, size: drawn))
+        return true
+      }
+      square.isTemplate = true
+      return square
     }
     let drawing = SVGPath.path(lineData)
     let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { bounds in

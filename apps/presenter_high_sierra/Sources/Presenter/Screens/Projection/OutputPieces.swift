@@ -21,6 +21,7 @@ public final class DeviceIconView: BoxView {
     iconView = IconView(deviceIconOf(output), size: 22, color: { isProjecting ? $0.accent : $0.mutedText })
     super.init { BoxLook(fill: isProjecting ? $0.accentSurface : $0.panel, radius: Spacing.controlRadius) }
     translatesAutoresizingMaskIntoConstraints = false
+    setAccessibilityIdentifier("output-device-\(DeviceIconView.deviceName(output))")
     addSubview(iconView)
     iconView.translatesAutoresizingMaskIntoConstraints = false
     NSLayoutConstraint.activate([
@@ -30,6 +31,14 @@ public final class DeviceIconView: BoxView {
   }
 
   public required init?(coder: NSCoder) { nil }
+
+  private static func deviceName(_ output: Output) -> String {
+    switch deviceIconOf(output) {
+    case .tablet: return "tablet"
+    case .television: return "television"
+    default: return "monitor"
+    }
+  }
 }
 
 public final class StatusDot: NSView, PaletteObserver {
@@ -94,6 +103,10 @@ public final class NoOutputsView: BoxView {
 }
 
 public final class OutputStageView: LiveView {
+  public static let leastHeight: CGFloat = 72
+  public static let fittedRowPriority = NSLayoutConstraint.Priority(740)
+  private static let wholePriority = NSLayoutConstraint.Priority(700)
+  private static let fitPriority = NSLayoutConstraint.Priority(650)
   private let output: Output
   private let live: LiveOutputView
   private let dim = BoxView { _ in BoxLook(fill: NSColor(hex: 0x9900_0000)) }
@@ -108,13 +121,19 @@ public final class OutputStageView: LiveView {
     addSubview(dim)
     dim.translatesAutoresizingMaskIntoConstraints = false
     dim.isHidden = isProjecting
+    setAccessibilityIdentifier("output-stage-\(output.id)")
+    live.setAccessibilityIdentifier("output-drawing-\(output.id)")
+    dim.setAccessibilityIdentifier("output-dim-\(output.id)")
     let ratio = CGFloat(output.width) / CGFloat(max(1, output.height))
     let fits = live.widthAnchor.constraint(equalTo: widthAnchor)
-    fits.priority = .defaultHigh
+    fits.priority = OutputStageView.fitPriority
     let fitsHeight = live.heightAnchor.constraint(equalTo: heightAnchor)
-    fitsHeight.priority = .defaultHigh
+    fitsHeight.priority = OutputStageView.fitPriority
+    let wholeHeight = heightAnchor.constraint(equalTo: widthAnchor, multiplier: 9.0 / 16.0)
+    wholeHeight.priority = OutputStageView.wholePriority
     NSLayoutConstraint.activate([
-      heightAnchor.constraint(equalTo: widthAnchor, multiplier: 9.0 / 16.0),
+      wholeHeight, heightAnchor.constraint(lessThanOrEqualTo: widthAnchor, multiplier: 9.0 / 16.0),
+      heightAnchor.constraint(greaterThanOrEqualToConstant: OutputStageView.leastHeight),
       live.centerXAnchor.constraint(equalTo: centerXAnchor), live.centerYAnchor.constraint(equalTo: centerYAnchor),
       live.widthAnchor.constraint(equalTo: live.heightAnchor, multiplier: ratio),
       live.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor),

@@ -68,8 +68,8 @@ public func themeOptions(_ context: AppContext, theme: ProjectionTheme, fits: Bo
   let top: NSView
   if fits {
     let right = stretchedColumn([family, spacer(), thickness])
-    right.heightAnchor.constraint(greaterThanOrEqualTo: sample.heightAnchor).isActive = true
     top = SettingsColumns.make(sample, right, fits: true)
+    right.heightAnchor.constraint(greaterThanOrEqualTo: sample.heightAnchor).isActive = true
   } else {
     sample.widthAnchor.constraint(lessThanOrEqualToConstant: 420).isActive = true
     let wide = sample.widthAnchor.constraint(equalToConstant: 420)

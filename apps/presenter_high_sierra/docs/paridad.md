@@ -104,6 +104,7 @@ Punto de partida: las specs 001 a 053, como estaban el 2027-01-01. Las etapas da
 | Sin los tests de los canales de Flutter, los permisos de carpeta ni los plazos de 5 s de las ventanas | Aquí las pantallas se leen de `NSScreen`, la carpeta es una ruta y `NSWindow` abre y cierra en el acto, sin esperar a un plugin |
 | La lectura de cada pantalla es una función pura (`ScreenDetails`) | Para probar marcas, conexión y tableta sin pantallas reales, como en `externalOutputsFromJson` |
 | Los tests de Display y Presenter compilan en debug | Usan `@testable import` |
+| Los tamaños repartidos se comparan con 1 pt de tolerancia | AppKit redondea los marcos a píxeles enteros. Dos tarjetas de 262,5 pt quedan en 262 y 263 |
 | Sin pantallas, los tests muestran las hojas como ventanas sueltas | En el sandbox del agente xctest corre sin pantallas, y ahí `beginSheet` no adjunta nada. `Tests/PresenterTests/Support/SheetStand.swift` cambia, solo en los tests y solo sin pantalla, `beginSheet`, `endSheet`, `attachedSheet`, `sheetParent`, `sheets` y `constrainFrameRect`. La app no cambia |
 | Los tests de búsqueda de canciones miden sobre el código optimizado | `tool/test.sh` compila en release por defecto, como se entrega la app. En debug, dos búsquedas pasan de 50 ms |
 

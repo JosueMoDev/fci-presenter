@@ -55,20 +55,36 @@ public final class ProjectionScreen: LiveView {
     if let tab = tabs.tabs[screen.context.workspace.state.section] { window?.makeFirstResponder(tab) }
   }
 
+  public override func setFrameSize(_ newSize: NSSize) {
+    super.setFrameSize(newSize)
+    needsLayout = true
+  }
+
   public override func layout() {
-    let width = area.bounds.width
+    super.layout()
+    let before = (shownLayout, shownShare, previewWidth?.constant)
+    adapt()
+    if before.0 != shownLayout || before.1 != shownShare || before.2 != previewWidth?.constant { super.layout() }
+  }
+
+  private var areaSize: NSSize {
+    NSSize(
+      width: bounds.width - Spacing.medium * 2, height: bounds.height - Spacing.medium * 3 - tabs.frame.height)
+  }
+
+  private func adapt() {
+    let width = areaSize.width
     let next: ScreenLayout = width >= ProjectionScreen.minWidthSideBySide ? .sideBySide : .stacked(isSplit: width >= ProjectionScreen.minWidthSplit)
     let hasVideo = screen.context.video.state.clip != nil
     if case .stacked(let isSplit) = next {
       let share = isSplit || hasVideo ? ProjectionScreen.tallPanelShare : ProjectionScreen.stackedPanelShare
       if next != shownLayout || share != shownShare { arrange(next, share: share) }
-      clock.isCompact = !isSplit && area.bounds.height * share < ProjectionScreen.minTallHeight
+      clock.isCompact = !isSplit && areaSize.height * share < ProjectionScreen.minTallHeight
     } else {
       if next != shownLayout { arrange(next, share: 1) }
       previewWidth?.constant = ProjectionScreen.panelBase + (width - ProjectionScreen.minWidthSideBySide) / 2
-      clock.isCompact = area.bounds.height < ProjectionScreen.minTallHeight
+      clock.isCompact = areaSize.height < ProjectionScreen.minTallHeight
     }
-    super.layout()
   }
 
   private func arrange(_ layout: ScreenLayout, share: CGFloat) {

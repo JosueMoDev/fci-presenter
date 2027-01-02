@@ -76,6 +76,12 @@ extension OperatorHarness {
 
   func tap(_ target: NSView?, file: StaticString = #filePath, line: UInt = #line) {
     guard let target = target else { return XCTFail("nothing to tap", file: file, line: line) }
+    window.contentView?.layoutSubtreeIfNeeded()
+    if let button = target as? NSButton {
+      window.onPointerDown?()
+      if button.isEnabled { button.performClick(nil) }
+      return settle()
+    }
     let point = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
     guard let frame = window.contentView?.superview, let hit = frame.hitTest(point) else {
       return XCTFail("nothing under the pointer", file: file, line: line)
@@ -220,4 +226,39 @@ extension OperatorHarness {
     window.setContentSize(size)
     settle()
   }
+}
+
+extension XCTestCase {
+  func openOutputCards(_ outputs: [Output], window: NSSize = NSSize(width: 1280, height: 800)) throws -> OperatorHarness {
+    let displays = FakeDisplayGateway([])
+    let app = try openPanel(displays: displays)
+    app.tapLine(1)
+    app.resize(window)
+    displays.connect(outputs)
+    app.settle()
+    return app
+  }
+}
+
+extension OperatorHarness {
+  func frameOf(_ view: NSView?) -> NSRect {
+    guard let view = view else { return .zero }
+    return view.convert(view.bounds, to: nil)
+  }
+
+  func statusLabel(_ id: String, _ text: String) -> AppLabel? {
+    OperatorHarness.views(AppLabel.self, in: identified("output-status-\(id)")).first { $0.stringValue == text }
+  }
+
+  func drawing(_ id: String) -> LiveOutputView? { identified("output-drawing-\(id)") as? LiveOutputView }
+}
+
+func contrast(_ one: NSColor, _ other: NSColor) -> CGFloat {
+  func luminance(_ color: NSColor) -> CGFloat {
+    guard let rgb = color.usingColorSpace(.sRGB) else { return 0 }
+    func channel(_ value: CGFloat) -> CGFloat { value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+    return 0.2126 * channel(rgb.redComponent) + 0.7152 * channel(rgb.greenComponent) + 0.0722 * channel(rgb.blueComponent)
+  }
+  let lights = [luminance(one), luminance(other)].sorted()
+  return (lights[1] + 0.05) / (lights[0] + 0.05)
 }

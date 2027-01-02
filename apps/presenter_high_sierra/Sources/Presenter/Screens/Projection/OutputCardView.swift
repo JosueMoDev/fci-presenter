@@ -33,6 +33,7 @@ public final class OutputCardView: LiveView {
       look.borderWidth = isProjecting ? 2 : 1
       return look
     }
+    card.setAccessibilityIdentifier("output-frame-\(output.id)")
     card.wantsLayer = true
     card.layer?.cornerRadius = 16
     card.layer?.masksToBounds = true
@@ -95,10 +96,10 @@ public final class OutputCardView: LiveView {
   }
 
   private func factsView(_ apart: ProjectionState?) -> NSView {
-    let name = AppLabel(output.name, font: AppFont.semibold(15))
+    let name = AppLabel(output.name, font: AppFont.semibold(15), lines: 0)
     name.toolTip = ([output.name] + (output.brand.map { [$0] } ?? [])).joined(separator: " · ")
     let heading = row(
-      [DeviceIconView(output: output, isProjecting: isProjecting), column([name, outputStatusView(isProjecting: isProjecting)], spacing: 2)],
+      [DeviceIconView(output: output, isProjecting: isProjecting), column([name, statusView()], spacing: 2)],
       spacing: 12, alignment: .top)
     var parts: [NSView] = [
       heading, gap(Spacing.small), BoxView { BoxLook(fill: $0.border) }.fixed(height: 1), gap(Spacing.small),
@@ -114,6 +115,12 @@ public final class OutputCardView: LiveView {
       parts.append(gap(Spacing.small))
     }
     return stretchedColumn(parts)
+  }
+
+  private func statusView() -> NSView {
+    let status = outputStatusView(isProjecting: isProjecting)
+    status.setAccessibilityIdentifier("output-status-\(output.id)")
+    return status
   }
 
   private func fact(_ label: String, _ value: NSView) -> NSView {
@@ -284,6 +291,7 @@ public final class OutputGridView: LiveView {
   private static let maxPerRow = 4
 
   private let screen: Screen
+  public var availableHeight: (clip: NSView, inset: CGFloat)?
   private var lastKey: String?
   private var lastWidth: CGFloat = 0
 
@@ -347,9 +355,24 @@ public final class OutputGridView: LiveView {
       line.alignment = .top
       line.spacing = OutputGridView.gapSize
       line.translatesAutoresizingMaskIntoConstraints = false
+      if let first = cards.first {
+        NSLayoutConstraint.activate(cards.dropFirst().map { $0.widthAnchor.constraint(equalTo: first.widthAnchor) })
+      }
+
       rows.append(line)
       start += perRow
     }
     _ = pin(stretchedColumn(rows, spacing: OutputGridView.gapSize))
+    fit(rows)
+  }
+
+  private func fit(_ rows: [NSView]) {
+    guard let available = availableHeight, isDescendant(of: available.clip) else { return }
+    NSLayoutConstraint.activate(
+      rows.map { line in
+        let fitted = line.heightAnchor.constraint(lessThanOrEqualTo: available.clip.heightAnchor, constant: -available.inset)
+        fitted.priority = OutputStageView.fittedRowPriority
+        return fitted
+      })
   }
 }

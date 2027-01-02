@@ -76,8 +76,29 @@ final class OperatorHarness {
 
   func settle(_ seconds: TimeInterval = 0.05) {
     RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    var last = snapshot
+    var calm = 0
+    let limit = Date().addingTimeInterval(1)
+    while calm < 2 && Date() < limit {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+      let now = snapshot
+      calm = now == last ? calm + 1 : 0
+      last = now
+    }
     window.contentView?.layoutSubtreeIfNeeded()
     window.display()
+  }
+
+  func pause(until moment: Date) {
+    RunLoop.main.run(until: moment)
+    window.contentView?.layoutSubtreeIfNeeded()
+  }
+
+  private var snapshot: String {
+    [
+      "\(context.projection.state)", "\(context.apart.state)", "\(context.outputs.state)", "\(context.workspace.state)",
+      "\(context.servicePlan.state)", "\(context.bible.state.chapter?.title ?? "")", "\(window.attachedSheet != nil)",
+    ].joined(separator: "|")
   }
 
   func waitUntil(_ test: XCTestCase, _ what: String, timeout: TimeInterval = 5, _ condition: @escaping () -> Bool) throws {

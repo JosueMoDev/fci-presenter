@@ -47,7 +47,10 @@ open class PaletteWindow: NSWindow, PaletteHost {
   private let focusRing = FocusRingView()
 
   open override var contentView: NSView? {
-    didSet { attachFocusRing() }
+    didSet {
+      autorecalculatesKeyViewLoop = true
+      attachFocusRing()
+    }
   }
 
   public func usePalette(_ newPalette: Palette) {

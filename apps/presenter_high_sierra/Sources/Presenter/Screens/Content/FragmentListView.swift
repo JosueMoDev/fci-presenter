@@ -23,6 +23,7 @@ public final class FragmentTileView: LiveView {
     setAccessibilityElement(true)
     setAccessibilityRole(.button)
     setAccessibilityLabel("Línea \(value): \(words)")
+    setAccessibilitySelected(live)
     paletteDidChange()
   }
 

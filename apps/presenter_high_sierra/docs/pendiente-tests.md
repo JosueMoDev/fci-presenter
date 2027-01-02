@@ -2,7 +2,7 @@
 
 Nota de avance. Se borra cuando todos los tests estén traducidos y en verde.
 
-## Dónde quedó (2027-01-01)
+## Dónde quedó (2027-01-02, 09:30)
 
 En verde:
 
@@ -11,67 +11,48 @@ En verde:
 | CoreTests | 187 |
 | InfrastructureTests | 82 |
 | DisplayTests | 12 |
-| PresenterTests | 58 |
+| PresenterTests | 99 |
 
-Detalle de PresenterTests:
+PresenterTests tiene 13 archivos traducidos, en `Tests/PresenterTests/Projection/` y `Startup/`.
 
-- `Startup/HarnessTests`: 1
-- `Projection/ProjectionKeyboardTests`: 14
-- `Projection/ClearScreenTests`: 15
-- `Projection/CloseGuardTests`: 4
-- `Projection/SessionKeeperTests`: 4
-- `Projection/StuckOutputsTests`: 5
-- `Projection/ProjectToTests`: 22 tests, con 25 fallos
+Sigue: `output_image_shade_test.dart`.
 
-### Se quedó en `Projection/ProjectToTests.swift`
+## Errores de la app corregidos con estos tests
 
-El archivo está traducido completo de `project_to_test.dart`, pero todavía no pasa.
+- **La ventana se achicaba sola** al abrir Anuncios y en ventanas angostas. `gap()` fijaba ancho y alto obligatorios. Dentro de una columna estirada chocaba con el ancho de la columna, y AppKit angostaba la ventana. Ahora `GapView` fija solo el eje de la pila que lo contiene.
+- **Los iconos del sistema se veían deformados.** No son cuadrados y se dibujaban estirados en un cuadrado. Ahora `AppIcon.image` los centra en un lienzo cuadrado.
 
-Casi todos los fallos son del mismo tipo: después de `send(app, 0, "band")`, la salida «band» sigue mostrando la bienvenida, y en su tarjeta no aparecen «Siguiente en Músicos» ni «Volver a lo general». Es decir, confirmar en la hoja «Proyectar en…» no está mandando el contenido a una sola pantalla.
+- **Ajustes se caía al abrirlo en una ventana ancha.** Se activaba una restricción entre vistas sin padre común (`SettingsPieces.swift`).
+- **Tarjetas de salida:**
+  - Una tarjeta podía quedar de 32 px de ancho. Ahora cada fila fuerza anchos iguales.
+  - Los nombres largos se cortaban. Ahora parten en varias líneas.
+  - No cabían en ventanas chicas. Se tradujeron `FittedHeight` y `ShrinkableHeight` de Dart: la vista previa se achica hasta 72 px.
+- **Tab no llegaba a los botones** que aparecen después de abrir la app. `PaletteWindow` activa `autorecalculatesKeyViewLoop`.
+- **El panel de proyección no cambiaba de ancho** al cambiar el tamaño de la ventana. `ProjectionScreen` ahora calcula desde su propio marco.
 
-Lo primero que hay que revisar mañana:
+## Cambios del arnés (`Tests/PresenterTests/Support/`)
 
-1. `tapInSheet(inSheet("Proyectar"))`, en `Support/HarnessActions.swift`. Puede estar pulsando otro botón con el mismo texto, o la hoja puede cerrarse antes de que `finish` entregue el destino. En `askWhereToProject` (`Sources/Presenter/Screens/Projection/ProjectToSheet.swift`) la respuesta sale en el cierre de `sheet.close`.
-2. `shown(id)` lee `LiveOutputView.canvas.scene`. Hay que confirmar que la tarjeta vuelve a dibujar cuando cambia `context.apart`.
-3. Si el arnés está bien y aun así falla, es un error de la app. En ese caso se corrige la app, nunca lo esperado de Dart.
-
-## Cambios de esta sesión
-
-En la app:
-
-- `OutputCardView` tiene los identificadores `output-card-<id>` y `output-toggle`.
-- `TargetOption` tiene `target-<id|all>`, y la hoja «Proyectar en…» tiene `project-to`. Son las mismas claves que en Dart.
-- `OutputCanvas.scene` pasó a `private(set)`, para que los tests lo puedan leer.
-
-En los tests (`Tests/PresenterTests/Support/`):
-
-- `HarnessActions.swift`: teclas, clics, `openLibrary`, `openPanel` y helpers de tarjetas y hojas.
-- `HarnessBible.swift`: Biblia, `command`, `clear` y pasos del servicio.
-- `ServiceApp.swift`: traducción de `service_app.dart`, con `StoredService` y `StoredSession`. El reloj arranca el 3 de enero de 2027 a las 9:00 y avanza con el tiempo real.
-- `FloatingPrompts.swift`: preguntas reales sin ventana madre. Lo usa CloseGuard.
-- `SheetStand.swift`: doble del servidor de ventanas para cuando no hay pantalla (ver `paridad.md`).
-- `FakePorts.swift`: salidas `monitor` y `tablet`, y la posibilidad de trabar (`stick`) o romper (`broken`) una salida.
+- `settle()` espera hasta que el estado de la app deja de cambiar, como `pumpAndSettle`. Para los tiempos exactos está `pause(until:)`.
+- `tap` pulsa directo los botones.
+- Las teclas pasan por `performKeyEquivalent` y llegan a la hoja abierta, si hay una.
+- `SheetStand.swift`, el doble del servidor de ventanas para cuando no hay pantalla, ahora también hace:
+  - que Esc llame a `cancelOperation`;
+  - que Tab y ⇧Tab muevan el foco;
+  - que los marcos no se recorten.
 
 ## Lo que falta
 
-En `apps/presenter/test/features/projection`, por traducir:
+En `apps/presenter/test/features/projection`:
 
-- `output_cards_fit_test.dart`
-- `output_cards_test.dart`
-- `output_device_test.dart` (el widget; la lógica ya está en DisplayTests)
-- `output_image_shade_test.dart`
-- `output_previews_test.dart`
-- `output_text_size_test.dart`
-- `outputs_panel_test.dart`
-- `projection_screen_test.dart`
+- Traducir `output_image_shade_test.dart` y `output_text_size_test.dart`.
 
-Los 17 archivos de `apps/presenter/test/features/service_plan`, todos por traducir. Para ellos ya está `ServiceApp`.
+Los 17 archivos de `apps/presenter/test/features/service_plan`, todos por traducir. Ya está `ServiceApp`.
 
-Después, el resto de `apps/presenter/test`, unos 781 tests en 86 archivos, más el recorrido de integración y los de estrés de `docs/arquitectura.md`.
+Después, el resto de `apps/presenter/test`, el recorrido de integración y los tests de estrés.
 
 Al final, con todo en verde:
 
-1. Correr la suite completa (`tool/test.sh`).
+1. Correr la suite completa.
 2. Actualizar `docs/paridad.md`.
 3. Crear la app y probarla en la iMac.
 

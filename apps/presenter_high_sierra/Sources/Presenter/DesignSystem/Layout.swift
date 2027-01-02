@@ -65,13 +65,7 @@ public func spacer(minimum: CGFloat = 0) -> NSView {
   return view
 }
 
-public func gap(_ size: CGFloat) -> NSView {
-  let view = NSView()
-  view.translatesAutoresizingMaskIntoConstraints = false
-  view.widthAnchor.constraint(equalToConstant: size).isActive = true
-  view.heightAnchor.constraint(equalToConstant: size).isActive = true
-  return view
-}
+public func gap(_ size: CGFloat) -> NSView { GapView(size: size) }
 
 extension NSView {
   @discardableResult
